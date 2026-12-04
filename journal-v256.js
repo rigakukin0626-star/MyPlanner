@@ -201,14 +201,14 @@
     if(syncing){rerun=true;return;}
     syncing=true;const uid=owner;status(dict.syncing);
     try{
-      const remote=new Map();let offset=0;
+      const remote=new Map(),rawRemote=new Map();let offset=0;
       while(true){
         const {data,error}=await supabaseClient.from("journal_entries")
           .select("id,entry_date,title,body,mood,created_at,updated_at,deleted_at").eq("user_id",uid)
           .order("id",{ascending:true}).range(offset,offset+499);
         if(error)throw error;
         if(owner!==uid)return;
-        for(const row of data||[]){const v=fromCloud(row);if(v)remote.set(v.id,v);}
+        for(const row of data||[]){const v=fromCloud(row);if(v){remote.set(v.id,v);rawRemote.set(v.id,row);}}
         if(!data||data.length<500)break;
         offset+=500;
       }
@@ -237,8 +237,8 @@
           else{
             // Compare the actual observed row contents, not the device clock.
             let q=supabaseClient.from("journal_entries").update(toCloud(item.next,uid)).eq("id",id).eq("user_id",uid);
-            const old=toCloud(other,uid);
-            for(const key of ["entry_date","title","body","mood","deleted_at"])q=old[key]==null?q.is(key,null):q.eq(key,old[key]);
+            const old=rawRemote.get(id);
+            for(const key of ["updated_at","deleted_at","entry_date","mood"])q=old[key]==null?q.is(key,null):q.eq(key,old[key]);
             result=await q.select("id");
           }
           if(owner!==uid)return;
