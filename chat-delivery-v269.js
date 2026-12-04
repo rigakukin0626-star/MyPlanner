@@ -1,0 +1,173 @@
+/* SOVEREIGN v269: durable chat delivery and multi-image composer. */
+const delivery=(()=>{
+ const entries=new Map(),urls=new Map();
+ let dbPromise=null,owner=null,epoch=0,ready=null,busy=false,selection=null;
+ const L=(zh,ja,en)=>chatText(zh,ja,en);
+ const active=(uid,e=epoch)=>!!uid&&owner===uid&&currentUser?.id===uid&&epoch===e;
+ const db=()=>dbPromise||(dbPromise=new Promise((resolve,reject)=>{
+  const r=indexedDB.open("sovereign-chat-outbox-v269",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("messages",{keyPath:"id"});
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error("Storage blocked"));
+ }).catch(e=>{dbPromise=null;throw e}));
+ async function tx(mode,fn){
+  const database=await db();return new Promise((resolve,reject)=>{
+   const t=database.transaction("messages",mode),r=fn(t.objectStore("messages"));
+   t.oncomplete=()=>resolve(r?.result);t.onerror=()=>reject(t.error||r?.error);t.onabort=()=>reject(t.error||Error("Storage aborted"));
+  });
+ }
+ const save=e=>tx("readwrite",s=>s.put(e)),del=id=>tx("readwrite",s=>s.delete(id));
+ const target=g=>g?chatActiveGroup?.id:chatPeer;
+ const table=e=>e.group?"chat_group_messages":"chat_messages";
+ const fields=e=>"id,sender_id,body,created_at"+(e.group?"":",recipient_id,read_at");
+ const report=(g,e)=>(g?groupError:chatError)(e);
+ function release(id){if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.delete(id)}
+ function photoURL(e){if(!urls.has(e.id))urls.set(e.id,URL.createObjectURL(e.file));return urls.get(e.id)}
+ function pending(g,peer){return [...entries.values()].filter(e=>e.uid===currentUser?.id&&e.group===g&&e.peer===peer).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))}
+ function paint(){
+  if(chatPeer){chatLastSignature="";chatRenderMessages()}
+  if(chatActiveGroup){groupPending();groupReceiptPaint()}
+ }
+ async function activate(uid){
+  if(uid===owner&&ready)return ready;
+  const generation=++epoch;owner=uid||null;closePhotos();for(const id of urls.keys())release(id);entries.clear();
+  ready=(async()=>{if(!uid)return;const rows=await tx("readonly",s=>s.getAll());
+   if(!active(uid,generation))return;
+   for(const e of rows||[])if(e.uid===uid){if(e.status==="sending"||e.status==="uploading")e.status="uncertain";entries.set(e.id,e)}
+   paint();void drain();
+  })().catch(e=>{if(active(uid,generation))report(false,L("发送队列无法读取","送信キューを読み込めません","Unable to read outbox"));ready=null;throw e});
+  return ready;
+ }
+ function status(e){return e.status==="failed"?L("发送失败","送信失敗","Failed"):e.status==="uncertain"?L("待确认 · 可重试","送信確認待ち","Unconfirmed · retry"):e.status==="queued"?L("等待发送","送信待ち","Queued"):e.status==="uploading"?L("照片上传中…","写真を送信中…","Uploading…"):L("发送中…","送信中…","Sending…")}
+ function bubble(e,g){
+  const d=document.createElement("div");d.className="chat-bubble mine";d.dataset.pendingKey=e.id;chatBubbleAvatar(d,e.uid,g);
+  const body=document.createElement("span");
+  if(e.file){const img=document.createElement("img");img.className="chat-photo";img.src=photoURL(e);img.alt=L("待发送照片","送信待ちの写真","Pending photo");body.append(img)}
+  else if(g){const reply=groupParseReply(e.body);if(reply){chatMarkReplyBubble(d);chatBuildReplyBody(body,reply)}else body.textContent=e.body}
+  else chatDisplayBody(body,e.body);
+  const clock=document.createElement("small");clock.textContent=formatChatClock(e.at)+" · "+status(e);d.append(body,clock);
+  const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="chat-outbox-action";b.textContent=label;b.onclick=fn;d.append(b)};
+  if(["failed","uncertain"].includes(e.status))add(L("重试","再送信","Retry"),()=>void retry(e.id));
+  if(["queued","failed","uncertain"].includes(e.status))add(L("取消","キャンセル","Cancel"),()=>void cancel(e.id));
+  return d;
+ }
+ function groupPending(){
+  if(!chatActiveGroup)return;const root=$("chatGroupMessages");
+  const near=root.scrollHeight-root.scrollTop-root.clientHeight<140;
+  const confirmed=new Set([...root.querySelectorAll("[data-group-message-id]")].map(n=>n.dataset.groupMessageId));
+  for(const n of [...root.querySelectorAll(":scope > [data-pending-key]")])n.remove();
+  for(const e of pending(true,chatActiveGroup.id))if(!confirmed.has(e.id))root.append(bubble(e,true));
+  if(near&&groupScrollFollow.followLatest)groupScrollPin();
+ }
+ async function patch(e,change){Object.assign(e,change);await save(e);if(active(e.uid)&&entries.has(e.id)){entries.set(e.id,e);paint()}}
+ function timed(run,ms=20000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);return Promise.resolve().then(()=>run(controller.signal)).finally(()=>clearTimeout(timer))}
+ async function find(e){
+  const {data,error}=await timed(signal=>supabaseClient.from(table(e)).select(fields(e)).eq("id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
+  if(error)throw error;return data;
+ }
+ function transient(error){const s=Number(error?.status||error?.statusCode||0);return navigator.onLine===false||error?.name==="AbortError"||/timeout|abort|network|fetch|connection|offline/i.test(String(error?.message||error))||s===408||s===429||s>=500}
+ async function confirmSent(e,row,generation){
+  if(!active(e.uid,generation))return;
+  await del(e.id);if(!active(e.uid,generation))return;entries.delete(e.id);release(e.id);
+  if(target(e.group)===e.peer){
+   if(e.group){groupLastSignature="";groupScheduleRefresh()}else{chatAppendRealtime(row);scheduleChatReconcile()}
+  }
+  paint();
+ }
+ async function send(e,generation){
+  const valid=()=>active(e.uid,generation);
+  try{
+   let row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}
+   if(e.file&&!e.path){
+    await patch(e,{status:"uploading"});if(!valid())return;
+    const file=await chatPrepareUploadFile(e.file);if(!valid())return;
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":file.type==="image/gif"?"gif":"jpg";
+    const path=e.uid+"/"+e.peer+"/"+e.id+"."+ext;
+    await patch(e,{file,path,body:(e.group?"[myplanner-group-image]:":CHAT_IMAGE_PREFIX)+path});if(!valid())return;
+   }
+   if(e.file&&!e.uploaded){
+    await patch(e,{status:"uploading"});if(!valid())return;
+    const {error}=await supabaseClient.storage.from("chat-photos").upload(e.path,e.file,{contentType:e.file.type,upsert:false});
+    if(!valid())return;
+    if(error&&!(/already exists|duplicate/i.test(String(error.message||""))||Number(error.statusCode||error.status)===409))throw error;
+    await patch(e,{uploaded:true});if(!valid())return;
+   }
+   await patch(e,{status:"sending"});if(!valid())return;
+   const payload={id:e.id,sender_id:e.uid,body:e.body,[e.group?"group_id":"recipient_id"]:e.peer};
+   const {data,error}=await timed(signal=>supabaseClient.from(table(e)).insert(payload).select(fields(e)).single().abortSignal(signal));
+   if(!valid())return;
+   if(error){if(String(error.code)==="23505"||transient(error)){row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}}throw error}
+   if(!data||String(data.id)!==e.id)throw Error("Server did not acknowledge message UUID");
+   await confirmSent(e,data,generation);
+  }catch(error){
+   if(!valid())return;
+   const attempts=(e.attempts||0)+1,retryable=transient(error);
+   await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:String(error?.message||error)});
+   if(target(e.group)===e.peer)report(e.group,error);
+  }
+ }
+ async function drain(){
+  if(busy||!owner||navigator.onLine===false||document.hidden)return;
+  const uid=owner,generation=epoch;busy=true;
+  try{for(const e of [...entries.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
+   if(!active(uid,generation)||navigator.onLine===false)break;
+   if(e.uid===uid&&["queued","uncertain"].includes(e.status)&&!(e.next>Date.now()))await send(e,generation);
+  }}catch(e){console.warn("Chat outbox",e)}finally{busy=false}
+ }
+ async function retry(id){const e=entries.get(id);if(!e||!active(e.uid)||!["failed","uncertain"].includes(e.status))return;try{await patch(e,{status:"queued",next:0});void drain()}catch(err){report(e.group,err)}}
+ function photoPath(body){for(const prefix of [CHAT_IMAGE_PREFIX,"[myplanner-group-image]:"])if(String(body||"").startsWith(prefix))return body.slice(prefix.length);return null}
+ async function clean(path,uid){if(!path||currentUser?.id!==uid||!path.startsWith(uid+"/")||!/^[-a-f0-9]{36}\/[-a-f0-9]{36}\/[-a-f0-9]{36}\.(jpg|png|webp|gif)$/i.test(path))return;const {error}=await supabaseClient.storage.from("chat-photos").remove([path]);if(error)throw error}
+ async function cancel(id){
+  const e=entries.get(id);if(!e||!active(e.uid)||busy||!["queued","failed","uncertain"].includes(e.status))return;
+  if(!confirm(L("取消这条待发送消息？","送信待ちのメッセージを取り消しますか？","Cancel this pending message?")))return;
+  const generation=epoch;busy=true;
+  try{
+   if(navigator.onLine!==false){const row=await find(e);if(!active(e.uid,generation))return;if(row){await confirmSent(e,row,generation);return}}
+   else if(e.attempts||e.path)throw Error(L("请联网确认后再取消","接続して送信状況を確認してください","Reconnect before cancelling"));
+   if(!active(e.uid,generation))return;if(e.path)await clean(e.path,e.uid);
+   await del(id);if(!active(e.uid,generation))return;entries.delete(id);release(id);paint();
+  }catch(err){report(e.group,err)}finally{busy=false}
+ }
+ async function enqueue(batch){
+  const uid=batch[0]?.uid;if(!uid||uid!==currentUser?.id)return false;
+  await activate(uid);const generation=epoch;if(!active(uid,generation))return false;
+  await tx("readwrite",s=>{for(const e of batch)s.put(e)});
+  if(!active(uid,generation))return false;
+  for(const e of batch)entries.set(e.id,e);paint();void drain();return true;
+ }
+ const drafts={p:null,g:null},draftKey=(uid,g,peer)=>"sovereign-chat-draft-v269:"+uid+":"+(g?"g":"p")+":"+peer;
+ function input(g){return $(g?"chatGroupMessageInput":"chatMessageInput")}
+ function bindDraft(g,peer){const uid=currentUser?.id;drafts[g?"g":"p"]=uid&&peer?{uid,peer}:null;try{input(g).value=uid&&peer?localStorage.getItem(draftKey(uid,g,peer))||"":""}catch{input(g).value=""}input(g).dispatchEvent(new Event("input",{bubbles:true}))}
+ function saveDraft(g){const o=drafts[g?"g":"p"];if(!o||o.uid!==currentUser?.id)return;try{const k=draftKey(o.uid,g,o.peer);if(input(g).value)localStorage.setItem(k,input(g).value);else localStorage.removeItem(k)}catch{}}
+ const textBusy={p:false,g:false};
+ function reveal(g,peer){if(g){groupScrollFollow.followLatest=true;groupScrollFollow.gesture=false;groupScrollFollow.blockAutoUntil=0;groupScrollPin(peer,true)}else{chatAutoScrollUntil=Date.now()+800;chatScrollToLatest()}}
+ async function text(g){
+  const uid=currentUser?.id,peer=target(g),el=input(g),original=el.value,value=original.trim(),key=g?"g":"p";if(!uid||!peer||!value||textBusy[key])return;
+  const reply=g?(groupReplyTarget?.groupId===peer?groupReplyTarget:null):(chatReplyTarget?.peer===peer?chatReplyTarget:null);
+  const body=reply?(g?GROUP_REPLY_PREFIX:CHAT_REPLY_PREFIX)+JSON.stringify({id:reply.id,quote:g?groupQuote(reply.body):chatQuoteText(reply.body),text:value}):value;
+  textBusy[key]=true;
+  try{
+   if(!await enqueue([{id:crypto.randomUUID(),uid,peer,group:g,body,at:Date.now(),status:"queued",attempts:0,next:0}]))return;
+   if(currentUser?.id===uid&&target(g)===peer){if(el.value===original){el.value="";saveDraft(g);el.style.height="40px";el.scrollTop=0}if(g){groupReplyTarget=null;groupUpdateReplyPreview()}else{chatReplyTarget=null;chatUpdateReplyPreview()}reveal(g,peer)}
+  }catch(e){report(g,L("待发送消息保存失败，原文已保留。","入力内容は保持されました。","Unable to save outgoing message; text preserved.")+" "+String(e?.message||e))}finally{textBusy[key]=false}
+ }
+ function closePhotos(){if(!selection)return;const s=selection;selection=null;for(const x of s.items)URL.revokeObjectURL(x.url);if(s.dialog.open)s.dialog.close();s.dialog.remove()}
+ function photos(event,g){
+  const files=Array.from(event.target.files||[]);event.target.value="";const uid=currentUser?.id,peer=target(g);
+  if(!uid||!peer||!files.length)return;
+  if(files.length>9){report(g,L("一次最多9张，请重新选择","一度に9枚まで選択できます","Select at most nine photos"));return}
+  if(files.some(f=>!f.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|gif)$/i.test(f.name))){report(g,L("请选择图片","画像を選択してください","Select images"));return}
+  closePhotos();const dialog=document.createElement("dialog"),items=files.map(file=>({file,url:URL.createObjectURL(file)}));dialog.className="chat-send-photo-dialog";
+  const s={uid,peer,g,dialog,items};selection=s;
+  const h=document.createElement("h2"),grid=document.createElement("div"),footer=document.createElement("div"),cancelButton=document.createElement("button"),sendButton=document.createElement("button");
+  h.textContent=L("发送照片","写真を送信","Send photos");grid.className="chat-send-photo-grid";footer.className="chat-send-photo-actions";cancelButton.type=sendButton.type="button";cancelButton.textContent=L("取消","キャンセル","Cancel");sendButton.className="button button-primary";
+  function render(){grid.replaceChildren();for(const item of items){const cell=document.createElement("div"),img=document.createElement("img"),remove=document.createElement("button");img.src=item.url;img.alt=item.file.name;remove.type="button";remove.textContent="×";remove.setAttribute("aria-label",L("移除照片","写真を削除","Remove photo"));remove.onclick=()=>{URL.revokeObjectURL(item.url);items.splice(items.indexOf(item),1);render()};cell.append(img,remove);grid.append(cell)}sendButton.textContent=L("发送","送信","Send")+" ("+items.length+"/9)";sendButton.disabled=!items.length}
+  cancelButton.onclick=closePhotos;dialog.addEventListener("cancel",e=>{e.preventDefault();if(!cancelButton.disabled)closePhotos()});
+  sendButton.onclick=async()=>{if(sendButton.disabled||selection!==s||currentUser?.id!==uid||target(g)!==peer)return;sendButton.disabled=cancelButton.disabled=true;grid.querySelectorAll("button").forEach(b=>b.disabled=true);
+   try{const now=Date.now(),batch=items.map((x,i)=>({id:crypto.randomUUID(),uid,peer,group:g,file:x.file,body:"",at:now+i,status:"queued",attempts:0,next:0}));if(await enqueue(batch)){if(selection===s)closePhotos();if(currentUser?.id===uid&&target(g)===peer)reveal(g,peer)}}
+   catch(e){report(g,L("照片队列保存失败，未发送","写真を保存できません。未送信です","Photo queue not saved; not sent"));if(selection===s){cancelButton.disabled=false;render()}}
+  };
+  footer.append(cancelButton,sendButton);dialog.append(h,grid,footer);document.body.append(dialog);render();dialog.showModal();
+ }
+ function init(){window.addEventListener("online",()=>void drain());document.addEventListener("visibilitychange",()=>{if(!document.hidden)void drain()});setInterval(()=>void drain(),3000);input(false).addEventListener("input",()=>saveDraft(false));input(true).addEventListener("input",()=>saveDraft(true))}
+ return {activate,init,pending,bubble,groupPending,text,photos,closePhotos,bindDraft,clean,photoPath,epoch:()=>epoch};
+})();
