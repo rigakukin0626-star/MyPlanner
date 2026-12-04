@@ -66,7 +66,7 @@ const nativeMonthData=(ym=nowDate().slice(0,7))=>doc.transactions.filter(x=>x.da
 },{income:0,expense:0});
 const conversionNote=()=>language==='zh'?'其他币种缺少汇率，无法准确合计。':language==='ja'?'他通貨の為替レートがないため合計できません。':'Some currencies lack exchange rates; totals are unavailable.';
 const spentFor=(category,currency,month=nowDate().slice(0,7))=>
- doc.transactions.filter(x=>x.kind==='expense'&&x.category===category&&x.date.startsWith(month))
+ doc.transactions.filter(x=>x.kind==='expense'&&(x.category||'other')===category&&x.date.startsWith(month))
  .reduce((sum,x)=>sum+currencyValue(x.amount,account(x.from)?.currency||'JPY',currency),0);
 const budgetCurrency=b=>CURRENCIES.includes(b?.currency)?b.currency:'JPY';
 
@@ -201,7 +201,10 @@ function accounts(){
 function entries(limit=80){
  return section(t('transactions'),button('＋ '+t('addTx'),'tx'),doc.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
   const name=x.kind==='transfer'?(account(x.from)?.name||'?')+' → '+(account(x.to)?.name||'?'):(account(x.from||x.to)?.name||'?');
-  return '<div class="fin-entry"><span><b>'+h(x.note||t(x.category||x.kind))+'</b><small>'+h(x.date)+' · '+h(name)+'</small></span><span><strong class="'+(x.kind==='income'?'fin-positive':'')+'">'+(x.kind==='income'?'+':x.kind==='expense'?'−':'↔')+recordMoney(x)+(recordTargetMoney(x)?' → '+recordTargetMoney(x):'')+'</strong><button data-fin-delete="'+h(x.id)+'" aria-label="'+t('delete')+'">×</button></span></div>';
+  const category=x.kind==='transfer'||x.kind==='adjust'?x.kind:(x.category||'other');
+  const glyph=x.kind==='income'?'M12 4v15m-5-5 5 5 5-5':x.kind==='transfer'?'M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4':x.kind==='adjust'?'M5 12h14M12 5v14':({food:'M5 3v7a3 3 0 0 0 6 0V3M8 3v18M19 3c-3 0-4 4-4 7v3h4m0-10v18',transport:'M5 16V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9M5 10h14M5 16h14M8 16l-2 4m10-4 2 4',shopping:'M4 8h16l-1 13H5L4 8m4 0V6a4 4 0 0 1 8 0v2',housing:'m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7',utilities:'m13 2-8 12h7l-1 8 8-12h-7l1-8',medical:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',entertainment:'M4 8h16l2 10-4 2-4-4h-4l-4 4-4-2L4 8m3 3v4m-2-2h4m7 0h.01m3 2h.01'})[category]||'M5 12h14M12 5v14';
+  const title=x.note?.trim()||t(category),meta=(x.note?.trim()?t(category)+' · ':'')+name;
+  return '<div class="fin-entry fin-entry-refined"><span class="fin-entry-identity"><span class="fin-entry-icon '+(x.kind==='income'?'is-income':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph+'"/></svg></span><span class="fin-entry-copy"><b>'+h(title)+'</b><small>'+h(meta)+'</small><small class="fin-entry-date">'+h(x.date)+'</small></span></span><span class="fin-entry-value"><strong class="'+(x.kind==='income'?'fin-positive':'')+'">'+(x.kind==='income'?'+':x.kind==='expense'?'−':'↔')+recordMoney(x)+(recordTargetMoney(x)?' → '+recordTargetMoney(x):'')+'</strong><button data-fin-delete="'+h(x.id)+'" aria-label="'+t('delete')+'">×</button></span></div>';
  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 function cashFlow(){
@@ -218,7 +221,7 @@ function categoryBreakdown(){
  for(const x of doc.transactions){
   if(x.kind!=='expense'||!x.date.startsWith(nowDate().slice(0,7)))continue;
   const category=x.category||'other',v=currencyValue(x.amount,account(x.from)?.currency||'JPY',target);
-  totals[category]=(totals[category]||0)+v;
+  totals[category]=(totals[category]??0)+v;
  }
  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
  if(rows.some(([,v])=>!Number.isFinite(v)))return section(t('spending'),'','<p class="fin-note">'+conversionNote()+'</p>');
@@ -585,12 +588,12 @@ function budgetView(){
  const month=nowDate().slice(0,7);
  const body=doc.budgets.map(b=>{
   const currency=budgetCurrency(b),used=spentFor(b.category,currency,month);
-  const valid=Number.isFinite(used),pct=valid?Math.min(100,Math.max(0,used/Number(b.limit)*100)):0;
+  const valid=Number.isFinite(used),ratio=valid&&Number(b.limit)>0?Math.max(0,used/Number(b.limit)*100):0,pct=Math.min(100,ratio);
   return '<button class="fin-budget" data-fin-budget="'+h(b.category)+'"><div><strong>'+t(b.category)+' · '+h(currency)+'</strong><small>'+(valid?nativeMoney(used,currency):'—')+' / '+nativeMoney(b.limit,currency)+'</small></div>'+
-   '<div class="fin-track"><span class="'+(valid&&used>b.limit?'over':'')+'" style="width:'+pct+'%"></span></div></button>';
+   '<div class="fin-track"><span class="'+(valid&&used>b.limit?'over':'')+'" style="width:'+pct+'%"></span></div><div class="fin-budget-detail"><small>'+chartString('剩余','残り','Remaining')+' '+(valid?nativeMoney(Number(b.limit)-used,currency):'—')+'</small><small>'+(valid?ratio.toFixed(1)+'%':'—')+'</small></div></button>';
  }).join('');
  return section(t('budgets'),button('＋ '+t('budgets'),'budget'),
-  body||'<p class="fin-empty">'+t('noData')+'</p>')+categoryBreakdown();
+  '<div class="fin-budget-month"><span>'+h(month)+' · '+chartString('本月预算','今月の予算','Monthly budget')+'</span>'+button('＋ '+t('addTx'),'tx')+'</div>'+(body||'<p class="fin-empty">'+t('noData')+'</p>'))+categoryBreakdown();
 }
 function alerts(){
  const today=new Date(),now=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
@@ -667,7 +670,7 @@ function dialog(title,body,onSave,after){
  document.body.append(box);modal=box;
  box.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>box.close());
  box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));try{if(onSave(v)!==false){box.close();save()}}catch(err){alert(err.message||t('invalid'))}};
- box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});box.showModal();after?.(box);
+ box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});box.showModal();after?.(box);const fields=box.querySelector('.fin-dialog-fields');if(fields)fields.scrollTop=0;
 }
 function addAccount(existing){
  const options=['bank','cash','broker','credit','other'].map(k=>[k,t(k)]);
