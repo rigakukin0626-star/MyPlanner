@@ -23,12 +23,23 @@
   const stamp = () => new Date().toISOString();
   const day = () => {const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
   const storeKey = () => KEY+(owner || "guest");
-  const draftKey = () => storeKey()+":draft";
+  const draftKey = (id=editing) => storeKey()+":draft:"+(id||"new");
+  const legacyDraftKey=()=>storeKey()+":draft";
+  const outboxKey=()=>storeKey()+":outbox-v268";
+  const migrationKey=()=>storeKey()+":migration-v268";
+  let editingBase=null;
+  function validDate(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;}
+  function canonicalTime(value){const n=Date.parse(value);return Number.isFinite(n)?new Date(n).toISOString():null;}
+  function sameRecord(a,b){if(!a||!b)return !a&&!b;return a.id===b.id&&a.date===b.date&&a.title===b.title&&a.body===b.body&&a.mood===b.mood&&!!a.deletedAt===!!b.deletedAt;}
+  function readPending(){try{return JSON.parse(localStorage.getItem(outboxKey())||"{}")||{}}catch{return {}}}
+  function writePending(p){localStorage.setItem(outboxKey(),JSON.stringify(p));}
+  function queueChange(before,next){if(!owner)return;const p=readPending(),id=next.id;p[id]={base:Object.hasOwn(p,id)?p[id].base:before,next,token:crypto.randomUUID()};writePending(p);}
+  function localized(zh,ja,en){return lang==="zh"?zh:lang==="ja"?ja:en;}
   function validRecord(v) {
-    if (!v || typeof v !== "object" || typeof v.id !== "string" || !/^[0-9a-f-]{36}$/i.test(v.id) || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return null;
+    if (!v || typeof v !== "object" || typeof v.id !== "string" || !/^[0-9a-f-]{36}$/i.test(v.id) || !validDate(v.date)) return null;
     return {id:v.id,date:v.date,title:String(v.title||"").slice(0,120),body:String(v.body||"").slice(0,30000),
-      mood:MOODS.includes(v.mood)?v.mood:"normal",createdAt:String(v.createdAt||v.updatedAt||stamp()),
-      updatedAt:String(v.updatedAt||v.createdAt||stamp()),deletedAt:v.deletedAt?String(v.deletedAt):null};
+      mood:MOODS.includes(v.mood)?v.mood:"normal",createdAt:canonicalTime(v.createdAt||v.updatedAt)||stamp(),
+      updatedAt:canonicalTime(v.updatedAt||v.createdAt)||stamp(),deletedAt:v.deletedAt?(canonicalTime(v.deletedAt)||stamp()):null};
   }
   function readLocal() {
     try {const arr=JSON.parse(localStorage.getItem(storeKey())||"[]"); return new Map((Array.isArray(arr)?arr:[]).map(validRecord).filter(Boolean).map(x=>[x.id,x]));}
@@ -79,7 +90,7 @@
   open.addEventListener("click",()=>showJournal(true));
   el("journalBack").addEventListener("click",()=>showJournal(false));
   function draft() {
-    try {const raw=JSON.parse(localStorage.getItem(draftKey())||"null");return raw&&typeof raw==="object"?raw:null;}catch{return null;}
+    try{let raw=JSON.parse(localStorage.getItem(draftKey())||"null");if(!raw){const legacy=JSON.parse(localStorage.getItem(legacyDraftKey())||"null");if(legacy&&legacy.id===(editing||null)){raw=legacy;localStorage.setItem(draftKey(),JSON.stringify(raw));localStorage.removeItem(legacyDraftKey());}}return raw&&typeof raw==="object"?raw:null;}catch{return null;}
   }
   function writeDraft() {
     if(el("journalForm").hidden)return;
@@ -89,7 +100,7 @@
   function editRecord(id) {
     const record=id?entries.get(id):null;
     if(id&&(!record||record.deletedAt))return;
-    editing=record?.id||null;
+    editing=record?.id||null;editingBase=record?{...record}:null;
     const pending=draft();
     const saved=pending?.id===(id||null)?pending:null;
     el("journalDate").value=saved?.date||record?.date||day();
@@ -101,18 +112,18 @@
     el("journalForm").scrollIntoView({block:"start",behavior:"smooth"});
   }
   el("journalNew").addEventListener("click",()=>editRecord(null));
-  el("journalCancel").addEventListener("click",()=>{el("journalForm").hidden=true;editing=null;try{localStorage.removeItem(draftKey());}catch{}});
+  el("journalCancel").addEventListener("click",()=>{el("journalForm").hidden=true;try{localStorage.removeItem(draftKey());}catch{}editing=null;editingBase=null;});
   for(const id of ["journalDate","journalHeading","journalBody","journalMood"])el(id).addEventListener("input",writeDraft);
   el("journalForm").addEventListener("submit",event=>{
     event.preventDefault();
     const date=el("journalDate").value,body=el("journalBody").value.trim();
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!body)return;
+    if(!validDate(date)||!body)return;
     const previous=editing?entries.get(editing):null;
     const now=stamp(),id=previous?.id||(crypto.randomUUID?.()||"");
     if(!id)return;
-    entries.set(id,{id,date,title:el("journalHeading").value.trim(),body,mood:el("journalMood").value,
-      createdAt:previous?.createdAt||now,updatedAt:now,deletedAt:null});
-    if(!persist())return;
+    const next={id,date,title:el("journalHeading").value.trim(),body,mood:el("journalMood").value,createdAt:previous?.createdAt||now,updatedAt:now,deletedAt:null};
+    try{queueChange(editingBase||previous||null,next);}catch{status(dict.storageError);return;}
+    entries.set(id,next);if(!persist())return;
     try{localStorage.removeItem(draftKey());}catch{}
     editing=null;el("journalForm").hidden=true;renderList();status(dict.saved);scheduleSync();
   });
@@ -147,7 +158,7 @@
     if(btn.dataset.action==="edit")editRecord(id);
     else if(confirm(dict.confirm)){
       const original=entries.get(id);if(!original)return;
-      const now=stamp();entries.set(id,{...original,deletedAt:now,updatedAt:now});
+      const now=stamp(),next={...original,deletedAt:now,updatedAt:now};try{queueChange(original,next)}catch{status(dict.storageError);return}entries.set(id,next);
       if(persist()){renderList();status(dict.deleted);scheduleSync();}
     }
   });
@@ -163,7 +174,12 @@
       const data=JSON.parse(await file.text());
       if(data.type!=="sovereign-journal"||!Array.isArray(data.entries))throw Error("invalid format");
       const next=new Map(entries);
-      for(const raw of data.entries.slice(0,5000)){const v=validRecord(raw);if(!v)continue;const old=next.get(v.id);if(!old||v.updatedAt>old.updatedAt)next.set(v.id,v);}
+      const incoming=data.entries.map(validRecord);
+      if(incoming.some(v=>!v)||new Set(incoming.map(v=>v.id)).size!==incoming.length)throw Error("invalid or duplicate record");
+      const changed=incoming.filter(v=>!sameRecord(next.get(v.id),v));
+      if(changed.some(v=>next.has(v.id))&&!confirm(localized("备份与现有日记有差异，是否采用导入版本？","バックアップで既存の日記を置換しますか？","Replace conflicting entries with the imported versions?")))return;
+      localStorage.setItem(storeKey()+":backup:"+Date.now(),JSON.stringify([...entries.values()]));
+      for(const v of changed){queueChange(next.get(v.id)||null,v);next.set(v.id,v);}
       entries=next;if(!persist())return;renderList();status(dict.imported);scheduleSync();
     }catch(err){console.warn("Journal import failed",err);status(dict.badFile);}
     finally{e.target.value="";}
@@ -196,23 +212,46 @@
         if(!data||data.length<500)break;
         offset+=500;
       }
-      const merged=new Map(remote),pending=[];
-      for(const local of entries.values()){
-        const other=merged.get(local.id);
-        if(!other||local.updatedAt>other.updatedAt){merged.set(local.id,local);pending.push(local);}
+      const merged=new Map(remote);
+      let pending=readPending();
+      if(!localStorage.getItem(migrationKey())){
+        localStorage.setItem(storeKey()+":migration-backup",JSON.stringify({local:[...entries.values()],remote:[...remote.values()]}));
+        for(const local of entries.values())if(!pending[local.id]&&!sameRecord(local,remote.get(local.id))){
+          if(!remote.has(local.id)||confirm(localized("本机和云端日记不同，使用本机版本？（取消保留云端，本机已备份）","端末とクラウドの日記が異なります。端末版を採用しますか？","Journal differs from cloud. Use local version? Cancel keeps cloud; local is backed up.")+"\n"+local.date+" "+local.title))pending[local.id]={base:remote.get(local.id)||null,next:local,token:crypto.randomUUID()};
+        }
+        writePending(pending);localStorage.setItem(migrationKey(),"1");
       }
-      if(owner!==uid)return;
-      entries=merged;if(!persist())throw Error("Unable to persist journal merge");
-      for(let i=0;i<pending.length;i+=50){
+      let blocked=false;
+      for(const [id,item] of Object.entries(pending)){
         if(owner!==uid)return;
-        const {error}=await supabaseClient.from("journal_entries").upsert(pending.slice(i,i+50).map(v=>toCloud(v,uid)),{onConflict:"id"});
-        if(error)throw error;
+        const other=remote.get(id)||null;
+        if(!sameRecord(item.next,other)){
+          if(!sameRecord(item.base,other)){
+            localStorage.setItem(storeKey()+":conflict:"+id,JSON.stringify({local:item.next,remote:other}));
+            if(!confirm(localized("另一台设备修改了日记，使用本机版本？（取消保留云端，本机已备份）","別の端末の日記と競合しました。端末版を採用しますか？","Journal changed on another device. Keep local version? Cancel keeps cloud; local is backed up.")+"\n"+item.next.date+" "+item.next.title)){
+              const p=readPending();if(p[id]?.token===item.token){delete p[id];writePending(p)}continue;
+            }
+          }
+          let result;
+          if(!other)result=await supabaseClient.from("journal_entries").insert(toCloud(item.next,uid)).select("id");
+          else{
+            // Compare the actual observed row contents, not the device clock.
+            let q=supabaseClient.from("journal_entries").update(toCloud(item.next,uid)).eq("id",id).eq("user_id",uid);
+            const old=toCloud(other,uid);
+            for(const key of ["entry_date","title","body","mood","deleted_at"])q=old[key]==null?q.is(key,null):q.eq(key,old[key]);
+            result=await q.select("id");
+          }
+          if(owner!==uid)return;
+          if(result.error||!result.data?.length){blocked=true;continue;}
+          merged.set(id,item.next);
+        }
+        const p=readPending();if(p[id]?.token===item.token)delete p[id];else if(p[id])p[id].base=item.next;writePending(p);
       }
       if(owner!==uid)return;
-      // An edit made during network sync is retained and uploaded by the next pass.
-      const latest=readLocal();
-      for(const [id,v] of latest){const old=entries.get(id);if(!old||v.updatedAt>old.updatedAt)entries.set(id,v);}
-      persist();renderList();cloudAvailable=true;hasSynced=true;status(dict.synced);
+      for(const [id,item] of Object.entries(readPending()))merged.set(id,item.next);
+      entries=merged;if(!persist())throw Error("Unable to persist journal merge");
+      renderList();cloudAvailable=true;hasSynced=!blocked&&!Object.keys(readPending()).length;
+      status(hasSynced?dict.synced:localized("变更已保存在本机，等待重新同步","変更を端末に保存済み・再同期待ち","Changes saved locally; awaiting retry"));
     }catch(err){
       if(owner!==uid)return;
       console.warn("Journal sync unavailable",err);
@@ -234,7 +273,8 @@
   }
   el("languageSelect")?.addEventListener("change",()=>queueMicrotask(()=>{localize();status(owner?(hasSynced?dict.synced:cloudAvailable?dict.offline:dict.missing):dict.guest);}));
   window.addEventListener("online",()=>{if(owner){cloudAvailable=true;scheduleSync();}});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&owner&&cloudAvailable&&!hasSynced)scheduleSync();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&owner&&cloudAvailable)scheduleSync();});
+  setInterval(()=>{if(!document.hidden&&owner&&cloudAvailable&&!hasSynced)scheduleSync()},30000);
   supabaseClient.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>setOwner(session?.user?.id||null),0);});
   supabaseClient.auth.getSession().then(({data})=>setOwner(data.session?.user?.id||null)).catch(()=>setOwner(null));
   entries=readLocal();localize();status(dict.guest);
