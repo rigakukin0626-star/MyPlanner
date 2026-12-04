@@ -3,9 +3,9 @@
 'use strict';
 const BASE='mpfinance-v196-',META='mpfinance-meta-v196-';
 const translations={
-zh:{title:'资产',overview:'总览',history:'流水',invest:'投资',budgets:'预算',manage:'设置',net:'净资产',assets:'总资产',debt:'总负债',addAccount:'添加账户',addTx:'记一笔',addHolding:'添加持仓',addTrade:'记录买卖',accounts:'账户',transactions:'交易记录',income:'收入',expense:'支出',transfer:'转账',adjust:'余额校准',bank:'银行',cash:'现金',broker:'证券',credit:'信用卡',other:'其他',name:'名称',type:'类型',amount:'金额（日元）',opening:'初始余额 / 欠款',actual:'实际余额',date:'日期',note:'备注',from:'付款账户',to:'收款账户',transferFrom:'转出账户',transferTo:'转入账户',category:'分类',save:'保存',cancel:'取消',delete:'删除',ticker:'股票代码',qty:'股数',price:'每股价格',cost:'每股成本',fx:'兑日元汇率',fees:'手续费',buy:'买入',sell:'卖出',spending:'分类支出',trend:'净资产趋势',chart:'最近六个月收支',food:'餐饮',transport:'交通',shopping:'购物',housing:'住房',utilities:'水电通信',medical:'医疗',entertainment:'娱乐',salary:'工资',refund:'退款',noData:'暂无数据',noAccounts:'请先添加账户',noHoldings:'暂无持仓',limit:'月度预算',used:'已使用',remaining:'剩余',dueDay:'每月还款日（1–28）',due:'信用卡还款日临近，请核对账单',over:'预算已超额',local:'仅本机保存',synced:'云端已同步',missing:'Supabase 财务表尚未创建',failed:'同步失败，保存在本机',conflict:'云端与本机有冲突',sync:'同步',useCloud:'保留云端数据',useDevice:'上传本机数据',export:'导出 JSON 备份',import:'导入 JSON 备份',csv:'导出 CSV',guest:'导入访客数据',manual:'行情未取得时使用手动价格；汇率仍需手动设置。',warning:'不要在此输入银行密码。未启用云同步前请定期备份。',confirm:'确定删除？',replace:'确认覆盖另一份财务数据？',invalid:'请输入有效数值',different:'请选择不同账户',reconcile:'对账',noSell:'卖出数量超过持仓',edit:'编辑',perMonth:'本月'},
-ja:{title:'資産',overview:'概要',history:'取引',invest:'投資',budgets:'予算',manage:'管理',net:'純資産',assets:'総資産',debt:'負債',addAccount:'口座追加',addTx:'取引記録',addHolding:'銘柄追加',addTrade:'売買記録',accounts:'口座',transactions:'取引履歴',income:'収入',expense:'支出',transfer:'振替',adjust:'残高調整',bank:'銀行',cash:'現金',broker:'証券',credit:'クレジットカード',other:'その他',name:'名前',type:'種類',amount:'金額（円）',opening:'開始残高 / 未払額',actual:'現在の残高',date:'日付',note:'メモ',from:'支払口座',to:'入金口座',transferFrom:'振替元口座',transferTo:'振替先口座',category:'カテゴリー',save:'保存',cancel:'キャンセル',delete:'削除',ticker:'銘柄コード',qty:'数量',price:'現在株価',cost:'取得単価',fx:'円換算レート',fees:'手数料',buy:'買付',sell:'売却',spending:'支出内訳',trend:'純資産推移',chart:'過去6か月の収支',food:'食費',transport:'交通',shopping:'買い物',housing:'家賃',utilities:'水道光熱・通信',medical:'医療',entertainment:'娯楽',salary:'給与',refund:'返金',noData:'データなし',noAccounts:'口座を登録してください',noHoldings:'保有銘柄なし',limit:'月間予算',used:'使用済み',remaining:'残り',dueDay:'毎月引落日（1–28）',due:'カードの引落日が近づいています。明細をご確認ください',over:'予算超過',local:'端末のみ保存',synced:'クラウド同期済み',missing:'Supabase の資産テーブルが未設定',failed:'同期失敗。端末に保存',conflict:'クラウドと端末のデータが競合',sync:'同期',useCloud:'クラウド版を使用',useDevice:'端末版をアップロード',export:'JSON バックアップ',import:'JSON 読込',csv:'CSV 出力',guest:'端末データを読込',manual:'参考株価を取得できない場合は手入力価格を使用します。為替は手動です。',warning:'銀行パスワードを入力しないでください。同期前はバックアップしてください。',confirm:'削除しますか？',replace:'別のデータを上書きしますか？',invalid:'正しい数値を入力',different:'異なる口座を選択',reconcile:'残高照合',noSell:'売却数量が保有数量を超過',edit:'編集',perMonth:'今月'},
-en:{title:'Assets',overview:'Summary',history:'Records',invest:'Investing',budgets:'Budget',manage:'More',net:'Net worth',assets:'Assets',debt:'Liabilities',addAccount:'Add account',addTx:'New entry',addHolding:'Holding',addTrade:'New trade',accounts:'Accounts',transactions:'Transactions',income:'Income',expense:'Expense',transfer:'Transfer',adjust:'Reconcile',bank:'Bank',cash:'Cash',broker:'Brokerage',credit:'Credit card',other:'Other',name:'Name',type:'Type',amount:'Amount (JPY)',opening:'Opening balance / owed',actual:'Actual balance',date:'Date',note:'Note',from:'Payment account',to:'Receiving account',transferFrom:'From account',transferTo:'To account',category:'Category',save:'Save',cancel:'Cancel',delete:'Delete',ticker:'Ticker',qty:'Quantity',price:'Latest share price',cost:'Cost basis',fx:'JPY conversion rate',fees:'Fees',buy:'Buy',sell:'Sell',spending:'Spending by category',trend:'Net worth history',chart:'Six-month cash flow',food:'Food',transport:'Transport',shopping:'Shopping',housing:'Housing',utilities:'Utilities',medical:'Medical',entertainment:'Entertainment',salary:'Salary',refund:'Refund',noData:'No records yet',noAccounts:'Add an account first',noHoldings:'No holdings',limit:'Monthly limit',used:'Spent',remaining:'Remaining',dueDay:'Monthly due day (1–28)',due:'Card due date near. Verify your statement',over:'Budget exceeded',local:'Device only',synced:'Cloud synced',missing:'Supabase finance table not configured',failed:'Sync failed; saved on device',conflict:'Cloud and device data conflict',sync:'Sync',useCloud:'Use cloud data',useDevice:'Upload device data',export:'Export JSON backup',import:'Import JSON backup',csv:'Export CSV',guest:'Import guest records',manual:'Manual prices are used when quotes are unavailable; FX rates are manual.',warning:'Never enter banking passwords here. Export backups before cloud sync is available.',confirm:'Delete?',replace:'Overwrite another finance dataset?',invalid:'Enter a valid number',different:'Choose different accounts',reconcile:'Reconcile',noSell:'Cannot sell more shares than held',edit:'Edit',perMonth:'This month'}
+zh:{title:'资产',overview:'总览',history:'流水',invest:'投资',budgets:'预算',manage:'设置',net:'净资产',assets:'总资产',debt:'总负债',addAccount:'添加账户',addTx:'记一笔',addHolding:'添加持仓',addTrade:'记录买卖',accounts:'账户',transactions:'交易记录',income:'收入',expense:'支出',transfer:'转账',adjust:'余额校准',bank:'银行',cash:'现金',broker:'证券',credit:'信用卡',other:'其他',name:'名称',type:'类型',amount:'金额（日元）',opening:'初始余额 / 欠款',actual:'实际余额',date:'日期',note:'备注',from:'付款账户',to:'收款账户',transferFrom:'转出账户',transferTo:'转入账户',category:'分类',save:'保存',cancel:'取消',delete:'删除',ticker:'股票代码',qty:'股数',price:'每股价格',cost:'每股成本',fx:'兑日元汇率',fees:'手续费',buy:'买入',sell:'卖出',spending:'分类支出',trend:'净资产趋势',chart:'最近六个月收支',food:'餐饮',transport:'交通',shopping:'购物',housing:'住房',utilities:'水电通信',medical:'医疗',entertainment:'娱乐',salary:'工资',refund:'退款',noData:'暂无数据',noAccounts:'请先添加账户',noHoldings:'暂无持仓',limit:'月度预算',used:'已使用',remaining:'剩余',dueDay:'每月还款日（1–31）',due:'信用卡还款日临近，请核对账单',over:'预算已超额',local:'仅本机保存',synced:'云端已同步',missing:'Supabase 财务表尚未创建',failed:'同步失败，保存在本机',conflict:'云端与本机有冲突',sync:'同步',useCloud:'保留云端数据',useDevice:'上传本机数据',export:'导出 JSON 备份',import:'导入 JSON 备份',csv:'导出 CSV',guest:'导入访客数据',manual:'行情未取得时使用手动价格；汇率仍需手动设置。',warning:'不要在此输入银行密码。未启用云同步前请定期备份。',confirm:'确定删除？',replace:'确认覆盖另一份财务数据？',invalid:'请输入有效数值',different:'请选择不同账户',reconcile:'对账',noSell:'卖出数量超过持仓',edit:'编辑',perMonth:'本月'},
+ja:{title:'資産',overview:'概要',history:'取引',invest:'投資',budgets:'予算',manage:'管理',net:'純資産',assets:'総資産',debt:'負債',addAccount:'口座追加',addTx:'取引記録',addHolding:'銘柄追加',addTrade:'売買記録',accounts:'口座',transactions:'取引履歴',income:'収入',expense:'支出',transfer:'振替',adjust:'残高調整',bank:'銀行',cash:'現金',broker:'証券',credit:'クレジットカード',other:'その他',name:'名前',type:'種類',amount:'金額（円）',opening:'開始残高 / 未払額',actual:'現在の残高',date:'日付',note:'メモ',from:'支払口座',to:'入金口座',transferFrom:'振替元口座',transferTo:'振替先口座',category:'カテゴリー',save:'保存',cancel:'キャンセル',delete:'削除',ticker:'銘柄コード',qty:'数量',price:'現在株価',cost:'取得単価',fx:'円換算レート',fees:'手数料',buy:'買付',sell:'売却',spending:'支出内訳',trend:'純資産推移',chart:'過去6か月の収支',food:'食費',transport:'交通',shopping:'買い物',housing:'家賃',utilities:'水道光熱・通信',medical:'医療',entertainment:'娯楽',salary:'給与',refund:'返金',noData:'データなし',noAccounts:'口座を登録してください',noHoldings:'保有銘柄なし',limit:'月間予算',used:'使用済み',remaining:'残り',dueDay:'毎月引落日（1–31）',due:'カードの引落日が近づいています。明細をご確認ください',over:'予算超過',local:'端末のみ保存',synced:'クラウド同期済み',missing:'Supabase の資産テーブルが未設定',failed:'同期失敗。端末に保存',conflict:'クラウドと端末のデータが競合',sync:'同期',useCloud:'クラウド版を使用',useDevice:'端末版をアップロード',export:'JSON バックアップ',import:'JSON 読込',csv:'CSV 出力',guest:'端末データを読込',manual:'参考株価を取得できない場合は手入力価格を使用します。為替は手動です。',warning:'銀行パスワードを入力しないでください。同期前はバックアップしてください。',confirm:'削除しますか？',replace:'別のデータを上書きしますか？',invalid:'正しい数値を入力',different:'異なる口座を選択',reconcile:'残高照合',noSell:'売却数量が保有数量を超過',edit:'編集',perMonth:'今月'},
+en:{title:'Assets',overview:'Summary',history:'Records',invest:'Investing',budgets:'Budget',manage:'More',net:'Net worth',assets:'Assets',debt:'Liabilities',addAccount:'Add account',addTx:'New entry',addHolding:'Holding',addTrade:'New trade',accounts:'Accounts',transactions:'Transactions',income:'Income',expense:'Expense',transfer:'Transfer',adjust:'Reconcile',bank:'Bank',cash:'Cash',broker:'Brokerage',credit:'Credit card',other:'Other',name:'Name',type:'Type',amount:'Amount (JPY)',opening:'Opening balance / owed',actual:'Actual balance',date:'Date',note:'Note',from:'Payment account',to:'Receiving account',transferFrom:'From account',transferTo:'To account',category:'Category',save:'Save',cancel:'Cancel',delete:'Delete',ticker:'Ticker',qty:'Quantity',price:'Latest share price',cost:'Cost basis',fx:'JPY conversion rate',fees:'Fees',buy:'Buy',sell:'Sell',spending:'Spending by category',trend:'Net worth history',chart:'Six-month cash flow',food:'Food',transport:'Transport',shopping:'Shopping',housing:'Housing',utilities:'Utilities',medical:'Medical',entertainment:'Entertainment',salary:'Salary',refund:'Refund',noData:'No records yet',noAccounts:'Add an account first',noHoldings:'No holdings',limit:'Monthly limit',used:'Spent',remaining:'Remaining',dueDay:'Monthly due day (1–31)',due:'Card due date near. Verify your statement',over:'Budget exceeded',local:'Device only',synced:'Cloud synced',missing:'Supabase finance table not configured',failed:'Sync failed; saved on device',conflict:'Cloud and device data conflict',sync:'Sync',useCloud:'Use cloud data',useDevice:'Upload device data',export:'Export JSON backup',import:'Import JSON backup',csv:'Export CSV',guest:'Import guest records',manual:'Manual prices are used when quotes are unavailable; FX rates are manual.',warning:'Never enter banking passwords here. Export backups before cloud sync is available.',confirm:'Delete?',replace:'Overwrite another finance dataset?',invalid:'Enter a valid number',different:'Choose different accounts',reconcile:'Reconcile',noSell:'Cannot sell more shares than held',edit:'Edit',perMonth:'This month'}
 };
 const CURRENCIES=['JPY','CNY','USD','EUR','TWD','HKD','KRW','GBP','SGD','AUD'];
 const currencySymbol=c=>({JPY:'¥',CNY:'¥',USD:'$',EUR:'€',TWD:'NT$',HKD:'HK$',KRW:'₩',GBP:'£',SGD:'S$',AUD:'A$'})[c]||c;
@@ -47,6 +47,13 @@ const currencyValue=(amount,code,target=selectedRecordCurrency())=>{
  const source=rate(code),dest=rate(target);
  return source===null||dest===null?NaN:n*source/dest;
 };
+const bookedValue=(x,target=selectedRecordCurrency())=>{
+ const source=recordCurrency(x),n=Number(x.amount);
+ if(source===target)return n;
+ const fx=x.bookingRates?.[source]??x.fx??rate(source),dest=target==='JPY'?1:(x.bookingRates?.[target]??rate(target));
+ const jpy=x.jpy!=null?Number(x.jpy):(fx==null?NaN:n*fx);
+ return Number.isFinite(jpy)&&Number.isFinite(dest)&&dest>0?jpy/dest:NaN;
+};
 const currencyMoney=value=>Number.isFinite(value)?nativeMoney(value,selectedRecordCurrency()):'—';
 const nativeTotals=()=>{
  const b=balances();let assets=0,debt=0;
@@ -61,13 +68,13 @@ const nativeTotals=()=>{
  return {assets,debt,net:assets-debt};
 };
 const nativeMonthData=(ym=nowDate().slice(0,7))=>doc.transactions.filter(x=>x.date.startsWith(ym)).reduce((sum,x)=>{
- if(x.kind==='income'||x.kind==='expense')sum[x.kind]+=currencyValue(x.amount,account(x.from||x.to)?.currency||'JPY');
+ if(x.kind==='income'||x.kind==='expense')sum[x.kind]+=bookedValue(x);
  return sum;
 },{income:0,expense:0});
 const conversionNote=()=>language==='zh'?'其他币种缺少汇率，无法准确合计。':language==='ja'?'他通貨の為替レートがないため合計できません。':'Some currencies lack exchange rates; totals are unavailable.';
 const spentFor=(category,currency,month=nowDate().slice(0,7))=>
  doc.transactions.filter(x=>x.kind==='expense'&&(x.category||'other')===category&&x.date.startsWith(month))
- .reduce((sum,x)=>sum+currencyValue(x.amount,account(x.from)?.currency||'JPY',currency),0);
+ .reduce((sum,x)=>sum+bookedValue(x,currency),0);
 const budgetCurrency=b=>CURRENCIES.includes(b?.currency)?b.currency:'JPY';
 
 const converted=jpy=>{
@@ -171,7 +178,7 @@ function balances(){
   if(x.kind==='transfer'){const toAmount=x.toAmount==null?n:Number(x.toAmount);change(a,credit(a)?n:-n);change(b,credit(b)?-toAmount:toAmount)}
   if(x.kind==='adjust')change(a,n);
  }
- for(const x of doc.trades){const a=account(x.account);if(!a)continue;const gross=x.qty*x.price*x.fx;const accountFX=Number(x.accountFx)||1;change(a,(x.side==='buy'?-gross-x.fees:gross-x.fees)/accountFX)}
+ for(const x of doc.trades){const a=account(x.account);if(!a)continue;const gross=x.qty*x.price*x.fx;const accountFX=Number(x.accountFx)||1;change(a,(x.side==='buy'?-gross:gross)/accountFX-(x.feeUnit==='account'?Number(x.fees):Number(x.fees)/accountFX))}
  return sums;
 }
 const qty=x=>doc.trades.filter(y=>y.holding===x.id).reduce((n,y)=>n+(y.side==='buy'?y.qty:-y.qty),Number(x.openingQty)||0);
@@ -220,7 +227,7 @@ function categoryBreakdown(){
  const totals={},target=selectedRecordCurrency();
  for(const x of doc.transactions){
   if(x.kind!=='expense'||!x.date.startsWith(nowDate().slice(0,7)))continue;
-  const category=x.category||'other',v=currencyValue(x.amount,account(x.from)?.currency||'JPY',target);
+  const category=x.category||'other',v=bookedValue(x,target);
   totals[category]=(totals[category]??0)+v;
  }
  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
@@ -244,7 +251,7 @@ const dateNumber=d=>{
 function captureFinanceDay(persist=true,force=false){
  if(!hasRecords()||cloud==="conflict")return false;
  const today=japanFinanceDate(),netValue=totals().net;
- const investedValue=doc.holdings.length?doc.holdings.reduce((sum,x)=>sum+priceValue(x),0):null;
+ const investedValue=doc.holdings.length?doc.holdings.reduce((sum,x)=>sum+priceValue(x),0):(doc.investmentSnapshots?.length?0:null);
  const quoteCount=doc.holdings.filter(x=>qty(x)>0&&liveQuote(x)).length;
  const heldCount=doc.holdings.filter(x=>qty(x)>0).length;
  let changed=false;
@@ -600,8 +607,9 @@ function alerts(){
  const due=doc.accounts.filter(a=>{
   if(!credit(a)||!a.dueDay||balances().get(a.id)<=0)return false;
   let year=today.getFullYear(),month=today.getMonth();
-  if(a.dueDay<today.getDate()){month++;if(month===12){year++;month=0}}
-  const days=(Date.UTC(year,month,a.dueDay)-now)/86400000;
+  const dueIn=(y,m)=>Math.min(a.dueDay,new Date(y,m+1,0).getDate());
+  if(dueIn(year,month)<today.getDate()){month++;if(month===12){year++;month=0}}
+  const days=(Date.UTC(year,month,dueIn(year,month))-now)/86400000;
   return days>=0&&days<=7;
  });
  const over=doc.budgets.filter(b=>{const used=spentFor(b.category,budgetCurrency(b));return Number.isFinite(used)&&used>b.limit});
@@ -680,11 +688,11 @@ function addAccount(existing){
   pick(t('type'),'type',options,existing?.type||'bank')+
   '<input type="hidden" name="currency" value="'+h(current)+'">'+
   (existing?'':field(t('opening'),'opening','number',0,'step="any" min="0"'))+
-  '<label class="fin-field fin-credit-due"'+((existing?.type||'bank')==='credit'?'':' hidden')+'><span>'+t('dueDay')+'</span><input name="dueDay" type="number" min="1" max="28" value="'+(existing?.dueDay||'')+'"></label>',
+  '<label class="fin-field fin-credit-due"'+((existing?.type||'bank')==='credit'?'':' hidden')+'><span>'+t('dueDay')+'</span><input name="dueDay" type="number" min="1" max="31" value="'+(existing?.dueDay||'')+'"></label>',
  v=>{
   if(!v.name.trim()||(!existing&&!number(v.opening,true)))return false;
   const due=(existing?.type||v.type)==='credit'&&v.dueDay?Number(v.dueDay):null;
-  if(due!==null&&(!Number.isInteger(due)||due<1||due>28))return false;
+  if(due!==null&&(!Number.isInteger(due)||due<1||due>31))return false;
   if(existing){existing.name=v.name.trim().slice(0,70);existing.dueDay=due;return true}
   if(!CURRENCIES.includes(v.currency))return false;
   doc.preferences.record=v.currency;
@@ -700,12 +708,11 @@ function addAccount(existing){
    box.querySelector('.fin-danger').onclick=()=>{
     const tx=doc.transactions.filter(x=>x.from===existing.id||x.to===existing.id).length;
     const trades=doc.trades.filter(x=>x.account===existing.id).length;
-    const warning=language==='zh'?'确定删除「'+existing.name+'」吗？'+(tx||trades?'\n将同时删除关联的 '+tx+' 条流水和 '+trades+' 条交易记录。':'')+'\n删除后无法恢复。':language==='ja'?'「'+existing.name+'」を削除しますか？関連する履歴 '+tx+' 件、売買 '+trades+' 件も削除されます。':'Delete "'+existing.name+'"? '+tx+' linked records and '+trades+' trades will also be removed.';
-    if(confirm(warning)){
-     doc.transactions=doc.transactions.filter(x=>x.from!==existing.id&&x.to!==existing.id);
-     doc.trades=doc.trades.filter(x=>x.account!==existing.id);
-     doc.accounts=doc.accounts.filter(a=>a.id!==existing.id);
-     box.close();save();
+    if(tx||trades){alert(chartString('此账户有关联流水或买卖记录，不能删除，以免破坏历史和持仓。','履歴または売買がある口座は削除できません。','An account with linked transactions or trades cannot be deleted.'));return}
+     if(confirm(t('confirm'))){
+      try{localStorage.setItem(BASE+owner+'.backup.account-delete.'+Date.now(),JSON.stringify({format:'mpfinance-v196',doc}))}catch{alert(t('failed'));return}
+      doc.accounts=doc.accounts.filter(a=>a.id!==existing.id);
+      box.close();save();
     }
    };
   }
@@ -741,7 +748,7 @@ function addTx(){
   doc.transactions.push({
    id:id(),kind:v.kind,from:v.kind==='income'?null:from.id,
    to:v.kind==='income'?from.id:v.kind==='transfer'?target.id:null,
-   amount:n,toAmount,fx:fromRate,jpy:fromRate===null?null:Number((n*fromRate).toFixed(6)),
+   amount:n,toAmount,fx:fromRate,bookingRates:{...doc.preferences.rates},jpy:fromRate===null?null:Number((n*fromRate).toFixed(6)),
    date:v.date,created:Date.now(),category:v.category,note:(v.note||'').trim().slice(0,140)
   });
  },box=>{
@@ -774,12 +781,12 @@ function addHolding(x){
  dialog(x?chartString('编辑持仓','保有銘柄の編集','Edit holding'):t('addHolding'),
   field(t('ticker'),'symbol','text',x?.symbol||'','maxlength="20"')+
   field(t('name'),'name','text',x?.name||'','maxlength="70"')+
-  pick(t('type'),'currency',currencyOptions(),current)+
+  (x?'<label class="fin-field"><span>'+ct('account')+'</span><input value="'+h(current)+'" readonly></label><input type="hidden" name="currency" value="'+h(current)+'">':pick(t('type'),'currency',currencyOptions(),current))+
   (x?'':field(t('qty'),'openingQty','number',0,'min="0" step="0.0001"')+
     field(t('cost'),'cost','number',0,'min="0" step="0.0001"'))+
   field(t('price'),'price','number',x?.price||0,'min="0" step="0.0001"'),
  v=>{
-  if(!v.symbol.trim()||!CURRENCIES.includes(v.currency)||!number(v.price,true)||
+  if(!v.symbol.trim()||!CURRENCIES.includes(v.currency)||(x&&v.currency!==current)||!number(v.price,true)||
      (!x&&(!number(v.openingQty,true)||!number(v.cost,true))))return false;
   const oldFx=x&&x.currency===v.currency&&x.fx!=null&&Number(x.fx)>0?Number(x.fx):null;
   const fx=rate(v.currency)??oldFx;
@@ -830,6 +837,15 @@ function addHolding(x){
   });
  });
 }
+function validTradeTimeline(holding,rows){
+ let shares=Number(holding.openingQty)||0;
+ for(const row of rows.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))){
+  if(!Number.isFinite(dateNumber(row.date)))return false;
+  shares+=(row.side==='buy'?1:-1)*Number(row.qty);
+  if(shares< -1e-8)return false;
+ }
+ return true;
+}
 function addTrade(){
  if(!doc.holdings.length)return alert(t('noHoldings'));
  const accountList=doc.accounts.filter(a=>!credit(a));
@@ -847,14 +863,18 @@ function addTrade(){
   field(t('date'),'date','date',nowDate()),v=>{
    const x=holding(v.holding),unlinked=v.account==='__unlinked__',a=unlinked?null:account(v.account);
    if(!x||(!unlinked&&(!a||credit(a)))||!number(v.qty)||!number(v.price,true)||!number(v.fees,true))return false;
-   if(v.side==='sell'&&Number(v.qty)>qty(x)+1e-8)return alert(t('noSell')),false;
+   if(!validTradeTimeline(x,[...doc.trades.filter(row=>row.holding===x.id),{date:v.date,side:v.side,qty:Number(v.qty)}]))return alert(t('noSell')),false;
    const sameCurrency=a&&x.currency===a.currency;
    const stockFX=holdingFX(x),accountFX=a?rate(a.currency):null;
    if(a&&!sameCurrency&&(stockFX===null||accountFX===null)){alert(ct('missing'));return false}
    doc.trades.push({id:id(),holding:x.id,side:v.side,qty:Number(v.qty),price:Number(v.price),
-    fees:Number(v.fees),fx:unlinked?stockFX:sameCurrency?1:stockFX,
+    fees:Number(v.fees),feeUnit:'account',fx:unlinked?stockFX:sameCurrency?1:stockFX,
     accountFx:unlinked?null:sameCurrency?1:accountFX,account:a?.id||null,date:v.date});
-  });
+   },box=>{
+    const a=box.querySelector('[name="account"]'),s=box.querySelector('[name="holding"]'),fee=box.querySelector('[name="fees"]').closest('label').querySelector('span');
+    const update=()=>fee.textContent=t('fees')+' · '+(account(a.value)?.currency||holding(s.value)?.currency||'JPY');
+    a.addEventListener('change',update);s.addEventListener('change',update);update();
+   });
 }
 function addBudget(category){
  const old=doc.budgets.find(b=>b.category===category);
@@ -911,7 +931,13 @@ function importJSON(){
   if(d.snapshots.some(z=>!z||typeof z.date!=='string'||!finite(z.value)))throw Error('Invalid snapshot');
    if(d.investmentSnapshots!==undefined&&(!Array.isArray(d.investmentSnapshots)||d.investmentSnapshots.length>366||d.investmentSnapshots.some(z=>!z||!Number.isFinite(dateNumber(z.date))||!finite(z.value))))throw Error('Invalid investment history');
   if(!confirm(t('replace')))return;
-  doc=d;ensurePrefs();save();
+  const accounts=new Set(d.accounts.map(a=>a.id)),holdings=new Set(d.holdings.map(a=>a.id));
+   if(accounts.size!==d.accounts.length||holdings.size!==d.holdings.length||new Set(d.transactions.map(z=>z.id)).size!==d.transactions.length)throw Error('Duplicate record ID');
+   if(d.transactions.some(z=>!Number.isFinite(dateNumber(z.date))||(z.from!=null&&!accounts.has(z.from))||(z.to!=null&&!accounts.has(z.to))||(z.kind==='income'&&!accounts.has(z.to))||(['expense','adjust','transfer'].includes(z.kind)&&!accounts.has(z.from))||(z.kind==='transfer'&&(!accounts.has(z.to)||z.from===z.to))))throw Error('Invalid transaction date or account');
+   if(d.trades.some(z=>!Number.isFinite(dateNumber(z.date))||!holdings.has(z.holding)||(z.account!=null&&!accounts.has(z.account)))||d.holdings.some(z=>!validTradeTimeline(z,d.trades.filter(row=>row.holding===z.id))))throw Error('Invalid trade date, account or position');
+   if(d.snapshots.some(z=>!Number.isFinite(dateNumber(z.date))))throw Error('Invalid history date');
+   localStorage.setItem(BASE+owner+'.backup.before-import.'+Date.now(),JSON.stringify({format:'mpfinance-v196',doc}));
+   doc=d;ensurePrefs();save();
  }catch(e){alert(e.message||t('invalid'))}};
  file.click();
 }
