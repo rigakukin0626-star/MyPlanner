@@ -193,3 +193,20 @@ html[data-theme="dark"] body[data-active-page="finance"] .bottom-tabs .tab.activ
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   }
 }
+
+
+/* v263: one continuous card surface; do not restart the gradient in each ledger row. */
+html[data-theme="dark"] #pageFinance .fin-card > .fin-entry,
+html:not([data-theme="dark"]) #pageFinance .fin-card > .fin-entry,
+#pageFinance .fin-card > .fin-entry > :is(.fin-entry-identity,.fin-entry-value),
+#pageFinance .fin-card > .fin-entry .fin-entry-copy,
+#pageFinance .fin-card > .fin-entry .fin-entry-copy :is(b,small) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] #pageFinance .fin-entry .fin-entry-icon {
+  background: rgba(255,255,255,.018) !important;
+  border-color: rgba(182,164,202,.13) !important;
+  box-shadow: none !important;
+}
