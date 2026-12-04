@@ -267,7 +267,7 @@ async function refreshAuthUI(){
   currentUser=session?.user||null;
   activateTaskOwner(currentUser?.id||null);
   if(previousUserId!==currentUser?.id){
-   chatConfirmedCache=[];chatPending.clear();chatLastSignature="";
+   delivery.closePhotos();delivery.bindDraft(false,null);delivery.bindDraft(true,null);chatConfirmedCache=[];chatPending.clear();chatLastSignature="";void delivery.activate(currentUser?.id||null).catch(console.warn);
    chatRevokeImageBlobUrls();chatImageUrlCache.clear();chatImageUrlRequests.clear();chatClearMediaWarmup();
    groupListSignature="";groupListLastLoaded=0;groupLastSignature="";
    if(chatActiveGroup)groupClose();
@@ -771,7 +771,7 @@ function updateChatLanguage(){
 }
 function chatStatus(message){const status=$("chatStatus");if(status.textContent!==message)status.textContent=message;if(!/^(好友列表已同步|友達一覧を同期しました|Friends synced)/.test(message))delete status.dataset.friendsSyncedCount}
 function chatError(error){chatStatus(error?.message||String(error))}
-function chatShowList(){chatReplyTarget=null;chatUpdateReplyPreview();if(chatActiveGroup)groupClose();const leaving=chatPeer;document.body.classList.remove("chat-open");chatConfirmedCache=[];chatCachePeer=null;chatReadLastId=null;chatLastSignature="";chatPeer=null;$("chatConversation").hidden=true;$("chatFriends").hidden=false;chatStopRealtime();if(leaving){chatFriendsLastLoaded=0;queueMicrotask(()=>void loadChatFriends())}}
+function chatShowList(){delivery.closePhotos();delivery.bindDraft(false,null);chatReplyTarget=null;chatUpdateReplyPreview();if(chatActiveGroup)groupClose();const leaving=chatPeer;document.body.classList.remove("chat-open");chatConfirmedCache=[];chatCachePeer=null;chatReadLastId=null;chatLastSignature="";chatPeer=null;$("chatConversation").hidden=true;$("chatFriends").hidden=false;chatStopRealtime();if(leaving){chatFriendsLastLoaded=0;queueMicrotask(()=>void loadChatFriends())}}
 let chatRecallChannel=null;
 function chatRecallTopic(a,b){return "chat-recall-"+[a,b].sort().join("-")}
 function chatStopRealtime(){
@@ -922,14 +922,10 @@ async function loadChatFriends(){
 }
 function chatAppendRealtime(item){
  if(!currentUser||!chatPeer||!item||!(item.sender_id===chatPeer&&item.recipient_id===currentUser.id||item.sender_id===currentUser.id&&item.recipient_id===chatPeer))return;
- const root=$("chatMessages");
- if(root.querySelector('[data-message-id="'+item.id+'"]'))return;
- const bubble=document.createElement("div");bubble.className="chat-bubble"+(item.sender_id===currentUser.id?" mine":"");
- bubble.dataset.messageId=String(item.id);
- const body=document.createElement("span");chatDisplayBody(body,item.body);
- const time=document.createElement("small");time.textContent=formatChatClock(item.created_at)+(item.sender_id===currentUser.id&&item.read_at?" · "+chatText("已读","既読","Read"):"");
- bubble.append(body,time);root.append(bubble);root.scrollTop=root.scrollHeight;
- chatLastSignature="";
+ if(chatCachePeer!==chatPeer){chatCachePeer=chatPeer;chatConfirmedCache=[]}
+ const rows=new Map(chatConfirmedCache.map(m=>[String(m.id),m]));rows.set(String(item.id),item);
+ chatConfirmedCache=[...rows.values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)));
+ chatLastSignature="";chatRenderMessages();
 }
 function chatUpdatePeerHeader(id,name){
  const title=$("chatPeerName"),subtitle=$("chatPeerSub");
@@ -967,7 +963,7 @@ async function fetchMessageWindow(makeQuery,count){
 async function openChat(id,name){
  privateHistoryLimit=200;historyButton(false).hidden=true;
  chatStopRealtime();
- chatReplyTarget=null;chatUpdateReplyPreview();chatShowBuildVersion();chatLastSignature="";chatConfirmedCache=chatRestoreSnapshot(id);chatCachePeer=id;chatReadLastId=null;chatPeer=id;chatAutoScrollUntil=Date.now()+8000;document.body.classList.add("chat-open");
+ chatReplyTarget=null;chatUpdateReplyPreview();chatShowBuildVersion();chatLastSignature="";chatConfirmedCache=chatRestoreSnapshot(id);chatCachePeer=id;chatReadLastId=null;chatPeer=id;delivery.bindDraft(false,id);void delivery.activate(currentUser.id).catch(console.warn);chatAutoScrollUntil=Date.now()+8000;document.body.classList.add("chat-open");
  $("chatInviteSection").hidden=true;$("chatToggleAdd").setAttribute("aria-expanded","false");
  chatUpdatePeerHeader(id,name);$("chatFriends").hidden=true;$("chatConversation").hidden=false;
  chatRenderMessages();chatScrollToLatest();
@@ -1019,12 +1015,12 @@ function chatRememberPhotoUrl(path,url,ttl){
  }
 }
 async function chatDownloadImageUrl(path){
- const requestedBy=currentUser?.id;
+ const requestedBy=currentUser?.id,generation=delivery.epoch();
  // Authenticated fallback: unlike public URLs, this is still checked against
  // storage.objects SELECT policies for the currently signed-in chat participant.
  const {data,error}=await supabaseClient.storage.from("chat-photos").download(path);
  if(error||!data)throw error||new Error("Photo download unavailable");
- if(!requestedBy||currentUser?.id!==requestedBy)throw new Error("Photo request session changed");
+ if(!requestedBy||currentUser?.id!==requestedBy||generation!==delivery.epoch())throw new Error("Photo request session changed");
  const url=URL.createObjectURL(data);
  chatImageBlobUrls.add(url);
  chatRememberPhotoUrl(path,url,6*60*1000);
@@ -1130,8 +1126,11 @@ function groupShowPrefetchedMessages(groupId){
 }
 
 async function chatGetSignedImageUrl(path){
+ const uid=currentUser?.id,generation=delivery.epoch();const active=()=>uid&&currentUser?.id===uid&&delivery.epoch()===generation;
+ if(!active())throw Error("Photo session changed");
  const preloading=chatPhotoWarmTasks.get(path);
  if(preloading)try{await preloading}catch{}
+ if(!active())throw Error("Photo session changed");
  const cached=chatImageUrlCache.get(path);
  if(cached?.expires>Date.now())return cached.url;
  if(chatImageUrlRequests.has(path))return chatImageUrlRequests.get(path);
@@ -1139,12 +1138,13 @@ async function chatGetSignedImageUrl(path){
   try{
    const {data,error}=await supabaseClient.storage.from("chat-photos").createSignedUrl(path,3600);
    if(error||!data?.signedUrl)throw error||new Error("Photo URL unavailable");
-   chatRememberPhotoUrl(path,data.signedUrl,50*60*1000);
+   if(!active())throw Error("Photo session changed");
+    chatRememberPhotoUrl(path,data.signedUrl,50*60*1000);
    return data.signedUrl;
   }catch(signedError){
    // Some iOS/network configurations fail signed-URL issuance or delivery.
    // Try the authenticated download method before showing an error.
-   try{return await chatDownloadImageUrl(path)}
+   try{if(!active())throw Error("Photo session changed");return await chatDownloadImageUrl(path)}
    catch(downloadError){
     const error=new Error("Photo access failed. Storage SELECT permission or the original photo may be missing.");
     error.cause={signed:signedError?.message,download:downloadError?.message};
@@ -1153,7 +1153,7 @@ async function chatGetSignedImageUrl(path){
   }
  })();
  chatImageUrlRequests.set(path,request);
- try{return await request}finally{chatImageUrlRequests.delete(path)}
+ try{const url=await request;if(!active())throw Error("Photo session changed");return url}finally{if(chatImageUrlRequests.get(path)===request)chatImageUrlRequests.delete(path)}
 }
 function chatFitMediaFrame(wrap,img){
  // Display photos at their actual aspect ratio instead of leaving a wide,
@@ -1233,8 +1233,9 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
  queueMicrotask(load);
 }
 async function chatPrepareUploadFile(file){
- if(["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))return file;
- if(!file.type.startsWith("image/"))throw Error(chatText("请选择图片文件","画像を選択してください","Select an image"));
+ if(["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)&&file.size<=8*1024*1024)return file;
+ if(file.type==="image/gif")throw Error(chatText("超过8MB的动图请先压缩","8MBを超えるGIFは圧縮してください","Compress GIFs larger than 8MB first"));
+ if(!file.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp)$/i.test(file.name))throw Error(chatText("请选择图片文件","画像を選択してください","Select an image"));
  // iPhone HEIC/HEIF photos need real JPEG encoding, not only a .jpg suffix.
  const objectUrl=URL.createObjectURL(file);
  try{
@@ -1249,8 +1250,9 @@ async function chatPrepareUploadFile(file){
   canvas.height=Math.max(1,Math.round(photo.naturalHeight*scale));
   const ctx=canvas.getContext("2d");if(!ctx)throw Error("Image conversion unavailable");
   ctx.drawImage(photo,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.88));
-  if(!blob)throw Error("JPEG conversion unavailable");
+  let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.88));
+  for(const quality of [.72,.55,.35]){if(blob&&blob.size<=8*1024*1024)break;blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality))}
+  if(!blob||blob.size>8*1024*1024)throw Error("JPEG conversion or compression unavailable");
   return new File([blob],(file.name||"photo").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
  }finally{URL.revokeObjectURL(objectUrl)}
 }
@@ -1368,7 +1370,8 @@ async function chatRemoveMessage(item,recall){
   const {data,error}=await supabaseClient.from("chat_messages").delete().eq("id",item.id).eq("sender_id",userId).eq("recipient_id",peer).select("id");
   if(error)throw error;
   if(!data?.length)throw new Error(chatText("服务器未授权删除。请在 Supabase 中配置 chat_messages 的 DELETE 权限。","サーバーに削除権限がありません。Supabase の DELETE ポリシーを確認してください。","Server did not authorize deletion. Check the chat_messages DELETE policy in Supabase."));
-  if(currentUser?.id!==userId||chatPeer!==peer)return;
+  if(currentUser?.id===userId){void delivery.clean(delivery.photoPath(item.body),userId).catch(e=>console.warn("Photo cleanup failed",e))}
+   if(currentUser?.id!==userId||chatPeer!==peer)return;
   chatConfirmedCache=chatConfirmedCache.filter(m=>String(m.id)!==id);
   chatSaveSnapshot(peer,chatConfirmedCache);
   chatLastSignature="";chatRenderMessages();
@@ -1504,10 +1507,7 @@ function chatRenderMessages(){
  const root=$("chatMessages");
  const hidden=chatHiddenIds();
  const confirmed=(chatCachePeer===chatPeer?chatConfirmedCache:[]).filter(m=>!hidden.has(String(m.id)));
- for(const [key,item] of chatPending){
-  if(item.peer===chatPeer&&((item.serverId&&confirmed.some(m=>String(m.id)===String(item.serverId)))||(item.status==="uncertain"&&confirmed.some(m=>m.sender_id===currentUser.id&&m.recipient_id===item.peer&&m.body===item.body&&Math.abs(new Date(m.created_at).getTime()-item.createdAt)<120000))))chatPending.delete(key);
- }
- const pending=[...chatPending.entries()].filter(([,item])=>item.peer===chatPeer);
+ const pending=delivery.pending(false,chatPeer).filter(e=>!confirmed.some(m=>String(m.id)===e.id)).map(e=>[e.id,e]);
  const signature=uiLanguage+"|"+confirmed.map(m=>m.id+":"+(m.read_at||"")+":"+m.body).join(",")+"|"+pending.map(([key,item])=>key+":"+item.status).join(",");
  if(signature===chatLastSignature)return;
  chatLastSignature=signature;
@@ -1516,9 +1516,9 @@ function chatRenderMessages(){
  const structure=JSON.stringify([
   uiLanguage,
   confirmed.map(m=>[m.id,m.sender_id,m.created_at,m.body,m.photoUrl||""]),
-  pending.map(([key,m])=>[key,m.body,m.photoUrl||"",m.createdAt])
+  pending.map(([key,m])=>[key,m.body,m.status,m.at])
  ]);
- if(root.dataset.chatStructure===structure&&root.children.length===confirmed.length+pending.length){
+ if(!pending.length&&root.dataset.chatStructure===structure&&root.children.length===confirmed.length){
   let sameKeys=true;
   for(let i=0;i<confirmed.length;i++){
    if(root.children[i].dataset.messageId!==String(confirmed[i].id)){sameKeys=false;break}
@@ -1555,19 +1555,7 @@ function chatRenderMessages(){
   const time=document.createElement("small");time.textContent=formatChatClock(item.created_at)+(item.sender_id===currentUser.id&&item.read_at?" · "+chatText("已读","既読","Read"):"");
   div.append(body,time);chatMessageActions(div,item);fragment.append(div);
  }
- for(const [key,item] of pending){
-  const div=document.createElement("div");div.className="chat-bubble mine";div.dataset.pendingKey=key;chatBubbleAvatar(div,currentUser.id);
-  const replying=!item.photoUrl&&Boolean(chatParseReply(item.body));
-  const body=document.createElement(replying?"div":"span");
-  if(replying)chatMarkReplyBubble(div);
-  if(item.photoUrl){const img=document.createElement("img");img.className="chat-photo";img.src=item.photoUrl;img.alt=chatText("聊天照片","チャット写真","Chat photo");body.append(img)}
-  else chatDisplayBody(body,item.body);
-  const time=document.createElement("small");
-  const sentAt=formatChatClock(item.createdAt);
-  const state=item.status==="failed"?chatText("发送失败","送信失敗","Failed"):item.status==="uncertain"?chatText("发送超时·待确认","送信確認中","Delivery unconfirmed"):item.status==="sent"?"":chatText("发送中…","送信中…","Sending...");
-  time.textContent=sentAt+(state?" · "+state:"");
-  div.append(body,time);fragment.append(div);
- }
+ for(const [key,item] of pending)fragment.append(delivery.bubble(item,false));
  const wasNearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<130;
  // Append new messages without recreating existing image nodes or restarting their downloads.
  const oldNodes=[...root.children];
@@ -1588,6 +1576,7 @@ function chatRenderMessages(){
 // v216: read receipts are server-acknowledged; never hide badges on a failed update.
 async function chatMarkRead(){
  if(chatReadBusy||!currentUser||!chatPeer||document.hidden||document.body.dataset.activePage!=="chat")return;
+ const root=$("chatMessages");if(root.scrollHeight-root.scrollTop-root.clientHeight>130)return;
  const peer=chatPeer,userId=currentUser.id;
  const unread=(chatCachePeer===peer?chatConfirmedCache:[]).filter(m=>m.sender_id===peer&&m.recipient_id===userId&&!m.read_at);
  if(!unread.length)return;
@@ -1715,57 +1704,9 @@ $("chatAddFriend").addEventListener("click",async()=>{
  $("chatFriendCode").value="";chatStatus(chatText("好友添加成功！","友達を追加しました。","Friend added."));window.closeChatActionScreen?.();await loadChatFriends();
 });
 $("chatBack").addEventListener("click",chatShowList);
-$("chatPhotoInput").addEventListener("change",async e=>{
- const file=e.target.files?.[0];e.target.value="";
- if(!file||!currentUser||!chatPeer)return;
- if(!file.type.startsWith("image/")){chatStatus(chatText("请选择图片","画像を選択してください","Select an image"));return}
- if(file.size>8*1024*1024){chatStatus(chatText("图片不能超过8MB","画像は8MB以下にしてください","Image must be under 8MB"));return}
- const peer=chatPeer,key="photo-"+crypto.randomUUID();
- const localUrl=URL.createObjectURL(file);
- chatPending.set(key,{peer,body:"",photoUrl:localUrl,status:"sending",serverId:null,createdAt:Date.now()});
- chatRenderMessages();
- try{
-  const preparedFile=await chatPrepareUploadFile(file);
-  const type=preparedFile.type==="image/png"?"png":preparedFile.type==="image/webp"?"webp":preparedFile.type==="image/gif"?"gif":"jpg";
-  const path=currentUser.id+"/"+peer+"/"+crypto.randomUUID()+"."+type;
-  const {error:uploadError}=await supabaseClient.storage.from("chat-photos").upload(path,preparedFile,{contentType:preparedFile.type,upsert:false});
-  if(uploadError)throw uploadError;
-  const body=CHAT_IMAGE_PREFIX+path;
-  const {data,error}=await supabaseClient.from("chat_messages").insert({sender_id:currentUser.id,recipient_id:peer,body}).select("id").single();
-  if(error)throw error;
-  const pending=chatPending.get(key);if(pending){pending.serverId=data.id;pending.status="sent";pending.body=body}
-  if(chatPeer===peer){chatRenderMessages();loadChatMessages()}
- }catch(error){
-  const pending=chatPending.get(key);if(pending)pending.status="failed";
-  if(chatPeer===peer){chatRenderMessages();chatError(error)}
- }
-});
-$("chatSendForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!currentUser||!chatPeer)return;
- const input=$("chatMessageInput"),textBody=input.value.trim();if(!textBody)return;
- const peer=chatPeer;
- const reply=chatReplyTarget?.peer===peer?chatReplyTarget:null;
- const body=reply?CHAT_REPLY_PREFIX+JSON.stringify({id:reply.id,quote:chatQuoteText(reply.body),text:textBody}):textBody;
- const key="pending-"+Date.now()+"-"+Math.random().toString(36).slice(2);
- chatPending.set(key,{peer,body,status:"sending",serverId:null,createdAt:Date.now()});
- input.value="";input.style.height="40px";input.scrollTop=0;chatReplyTarget=null;chatUpdateReplyPreview();chatAutoScrollUntil=Date.now()+850;
- // Render locally without waiting on the network, then reveal the last bubble.
- chatRenderMessages();chatScrollToLatest();
- try{
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
-  let data,error;
-  try{({data,error}=await supabaseClient.from("chat_messages").insert({sender_id:currentUser.id,recipient_id:peer,body}).select("id").single().abortSignal(controller.signal))}finally{clearTimeout(timeout)}
-  if(error)throw error;
-  const pending=chatPending.get(key);if(pending){pending.serverId=data.id;pending.status="sent"}
-  if(chatPeer===peer){chatRenderMessages();scheduleChatReconcile()}
- }catch(error){
-  const pending=chatPending.get(key);if(pending)pending.status=error?.name==="AbortError"?"uncertain":"failed";
-  if(chatPeer===peer){chatRenderMessages();chatError(error?.name==="AbortError"?chatText("网络超时，正在核实消息是否送达，请勿重复发送。","通信がタイムアウトしました。送信状況を確認中です。","Network timeout. Checking delivery; do not resend yet."):error);scheduleChatReconcile()}
- }
-
-});
-
+$("chatPhotoInput").addEventListener("change",e=>delivery.photos(e,false));
+$("chatSendForm").addEventListener("submit",e=>{e.preventDefault();void delivery.text(false)});
+$("chatMessages").addEventListener("scroll",()=>void chatMarkRead(),{passive:true});
 /* v74: batch bursts of realtime events into one reconciliation request. */
 let chatReconcileTimer=null;
 function scheduleChatReconcile(){
@@ -1899,7 +1840,7 @@ async function groupReceiptMarkRead(){
     ||!groupReceiptNearBottom()||state.writing
     ||Date.now()-state.lastWrite<6000)return;
  const root=$("chatGroupMessages");
- const latest=root?.querySelector(".chat-bubble[data-group-message-id]:last-child");
+ const latest=[...(root?.querySelectorAll(".chat-bubble[data-group-message-id]")||[])].at(-1);
  const latestId=latest?.dataset.groupMessageId;
  if(!latestId||state.lastRecordedMessageId===latestId)return;
  state.lastWrite=Date.now();
@@ -2158,7 +2099,10 @@ async function groupRecallMessage(item){
   const {data,error}=await supabaseClient.from("chat_group_messages").delete().eq("id",item.id).eq("group_id",groupId).eq("sender_id",userId).select("id");
   if(error)throw error;
   if(!data?.length)throw new Error(chatText("服务器未授权删除，请检查群消息 DELETE 权限。","グループメッセージの削除権限を確認してください。","Group message DELETE permission is missing."));
-  if(chatActiveGroup?.id!==groupId)return;
+  if(currentUser?.id===userId){void delivery.clean(delivery.photoPath(item.body),userId).catch(e=>console.warn("Group photo cleanup failed",e))}
+   if(currentUser?.id!==userId)return;
+   for(const storage of [sessionStorage,localStorage])try{const key="myplanner-group-msg-"+userId+"-"+groupId,cached=JSON.parse(storage.getItem(key)||"null");if(Array.isArray(cached?.items)){cached.items=cached.items.filter(x=>String(x.id)!==id);storage.setItem(key,JSON.stringify(cached))}}catch{}
+   if(chatActiveGroup?.id!==groupId)return;
   document.querySelectorAll("#chatGroupMessages [data-group-message-id]").forEach(el=>{if(el.dataset.groupMessageId===id)el.remove()});
   groupLastSignature="";
   try{
@@ -2205,6 +2149,7 @@ function groupMessageActions(bubble,item){
  bubble.addEventListener("contextmenu",e=>{e.preventDefault();open()});
 }
 function groupClose(){
+ delivery.closePhotos();delivery.bindDraft(true,null);
  groupReplyTarget=null;groupUpdateReplyPreview();
  if(groupMessageRefreshTimer){clearTimeout(groupMessageRefreshTimer);groupMessageRefreshTimer=null}
  $("chatGroupMembersPanel").hidden=true;$("chatGroupInvitePanel").hidden=true;
@@ -2394,7 +2339,7 @@ async function groupOpen(group){
  if(groupMessageRefreshTimer){clearTimeout(groupMessageRefreshTimer);groupMessageRefreshTimer=null}
  if(groupChannel){supabaseClient.removeChannel(groupChannel);groupChannel=null}
  groupReplyTarget=null;groupUpdateReplyPreview();
- chatActiveGroup=group;groupLastSignature="";groupMessageLastFetched=0;
+ chatActiveGroup=group;delivery.bindDraft(true,group.id);void delivery.activate(currentUser.id).catch(console.warn);groupLastSignature="";groupMessageLastFetched=0;
  groupScrollBegin(group.id);
  groupReceiptReset(group.id);
  groupMarkSeen(group.id);
@@ -2432,19 +2377,10 @@ function groupRenderMessages(items){
   item.body.startsWith("[myplanner-group-image]:")).slice(-2).map(item=>String(item.id)));
  /* Ignore temporary sends when comparing the visible server-message prefix.
     This preserves existing photo nodes rather than rebuilding the whole list. */
- const localPreviews=[...root.children].filter(node=>node.dataset.localSendBody!==undefined);
+ for(const node of [...root.querySelectorAll(":scope > [data-pending-key]")])node.remove();
  const oldNodes=[...root.children].filter(node=>node.dataset.groupMessageId!==undefined);
  const oldIds=oldNodes.map(node=>node.dataset.groupMessageId);
- const freshItems=visibleItems.filter(item=>!oldIds.includes(String(item.id)));
- const usedMatches=new Set();
- const keepLocal=localPreviews.filter(node=>{
-  const sentAt=Number(node.dataset.localSendAt||0);
-  const match=freshItems.find(item=>!usedMatches.has(String(item.id))&&
-   item.sender_id===currentUser?.id&&item.body===node.dataset.localSendBody&&
-   Math.abs(Date.parse(item.created_at)-sentAt)<90000);
-  if(!match)return true;
-  usedMatches.add(String(match.id));return false;
- });
+ const keepLocal=[],localPreviews=[];
  const context=uiLanguage+"|"+[...new Set(visibleItems.map(item=>item.sender_id))]
    .map(id=>id+":"+chatRemarkFor(id)).join(",");
  const canAppend=oldIds.length>0&&root.dataset.renderContext===context
@@ -2487,6 +2423,7 @@ function groupRenderMessages(items){
  if(canPrepend&&!groupScrollFollow.followLatest)
   root.scrollTop=beforeTop+Math.max(0,root.scrollHeight-beforeHeight);
  root.dataset.renderContext=context;
+ delivery.groupPending();
  if(groupScrollFollow.followLatest&&!groupScrollFollow.gesture&&Date.now()>=groupScrollFollow.blockAutoUntil)
   root.scrollTop=Math.max(0,root.scrollHeight-root.clientHeight);
  root.dataset.loaded="1";
@@ -2739,56 +2676,9 @@ $("chatGroupLeave").addEventListener("click",async()=>{
  if(error){groupError(error);return}
  groupClose();
 });
-$("chatGroupPhotoInput").addEventListener("change",async event=>{
- const file=event.target.files?.[0];event.target.value="";
- if(!file||!currentUser||!chatActiveGroup)return;
- if(!file.type.startsWith("image/")||file.size>8*1024*1024){groupError(chatText("请选择8MB以内的照片","8MB以下の写真を選択","Choose a photo under 8MB"));return}
- const groupId=chatActiveGroup.id,btn=$("chatGroupPhotoInput");
- btn.disabled=true;
- const preview=document.createElement("div");preview.className="chat-bubble mine";
- const img=document.createElement("img");img.className="chat-photo";img.src=URL.createObjectURL(file);
- const status=document.createElement("small");status.textContent=chatText("照片发送中…","写真を送信中…","Sending photo...");
- preview.append(img,status);$("chatGroupMessages").append(preview);$("chatGroupMessages").scrollTop=$("chatGroupMessages").scrollHeight;
- try{
-  const preparedFile=await chatPrepareUploadFile(file);
-  const type=preparedFile.type==="image/png"?"png":preparedFile.type==="image/webp"?"webp":preparedFile.type==="image/gif"?"gif":"jpg";
-  const path=currentUser.id+"/"+groupId+"/"+crypto.randomUUID()+"."+type;
-  const {error:uploadError}=await supabaseClient.storage.from("chat-photos").upload(path,preparedFile,{contentType:preparedFile.type,upsert:false});
-  if(uploadError)throw uploadError;
-  const {error}=await supabaseClient.from("chat_group_messages").insert({group_id:groupId,sender_id:currentUser.id,body:"[myplanner-group-image]:"+path});
-  if(error)throw error;
-  status.textContent=new Date().toLocaleString();
-  groupLastSignature="";await groupLoadMessages();
- }catch(error){status.textContent=chatText("发送失败","送信失敗","Failed");groupError(error)}
- finally{btn.disabled=false;setTimeout(()=>URL.revokeObjectURL(img.src),30000)}
-});
-$("chatGroupSendForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!currentUser||!chatActiveGroup)return;
- const input=$("chatGroupMessageInput"),textBody=input.value.trim();if(!textBody)return;
- const groupId=chatActiveGroup.id;
- const reply=groupReplyTarget?.groupId===groupId?groupReplyTarget:null;
- const body=reply?GROUP_REPLY_PREFIX+JSON.stringify({id:reply.id,quote:groupQuote(reply.body),text:textBody}):textBody;
- input.value="";input.style.height="40px";input.scrollTop=0;groupReplyTarget=null;groupUpdateReplyPreview();
- const root=$("chatGroupMessages"),bubble=document.createElement("div");bubble.className="chat-bubble mine";
- const localSentAt=Date.now();
- bubble.dataset.localSendAt=String(localSentAt);bubble.dataset.localSendBody=body;
- chatBubbleAvatar(bubble,currentUser.id,true);
- const parsedReply=groupParseReply(body),label=document.createElement(parsedReply?"div":"span");
- if(parsedReply){chatMarkReplyBubble(bubble);chatBuildReplyBody(label,parsedReply)}
- else label.textContent=textBody;
- const time=document.createElement("small");time.className="chat-clock";
- time.textContent=formatChatClock(localSentAt)+" · "+chatText("发送中…","送信中…","Sending...");
- bubble.append(label,time);
- // Sending is an intentional return to latest; manual scrolling can disengage.
- if(groupScrollFollow.groupId===groupId){
-  groupScrollFollow.followLatest=true;groupScrollFollow.gesture=false;groupScrollFollow.blockAutoUntil=0;
- }
- root.append(bubble);root.scrollTop=root.scrollHeight;groupScrollPin(groupId,true);
- const {error}=await supabaseClient.from("chat_group_messages").insert({group_id:groupId,sender_id:currentUser.id,body});
- if(chatActiveGroup?.id!==groupId)return;
- if(error){time.textContent=formatChatClock(localSentAt)+" · "+chatText("发送失败","送信失敗","Failed");groupError(error);return}
- time.textContent=formatChatClock(localSentAt);groupLastSignature="";void groupLoadMessages();groupScheduleRefresh();
-});
+$("chatGroupPhotoInput").addEventListener("change",e=>delivery.photos(e,true));
+$("chatGroupSendForm").addEventListener("submit",e=>{e.preventDefault();void delivery.text(true)});
+delivery.init();
 setInterval(()=>{if(!document.hidden&&document.body.dataset.activePage==="chat"&&chatActiveGroup)groupLoadMessages()},5000);
 /* Chat V43: LINE-style friend management drawer. */
 $("chatToggleAdd").addEventListener("click",()=>{
