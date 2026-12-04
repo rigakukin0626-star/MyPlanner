@@ -1,6 +1,7 @@
 /* SOVEREIGN v269: durable chat delivery and multi-image composer. */
 const delivery=(()=>{
  const entries=new Map(),urls=new Map();
+ const schemaMode=new Map();
  let dbPromise=null,owner=null,epoch=0,ready=null,busy=false,selection=null;
  const L=(zh,ja,en)=>chatText(zh,ja,en);
  const active=(uid,e=epoch)=>!!uid&&owner===uid&&currentUser?.id===uid&&epoch===e;
@@ -19,6 +20,12 @@ const delivery=(()=>{
  const target=g=>g?chatActiveGroup?.id:chatPeer;
  const table=e=>e.group?"chat_group_messages":"chat_messages";
  const fields=e=>"id,sender_id,body,created_at"+(e.group?"":",recipient_id,read_at");
+ // Existing server IDs are generated bigint values; the UUID identifies the local outbox item.
+ const missingColumn=error=>["42703","PGRST204"].includes(String(error?.code))&&/client_message_id/i.test(String(error?.message||"")+String(error?.details||""));
+ function stamp(e){if(e.stamp)return e.stamp;const suffix=String(parseInt(e.id.replace(/-/g,"").slice(-6),16)%1000).padStart(3,"0");return new Date(e.at).toISOString().replace(/Z$/,suffix+"Z")}
+ function timeKey(value){const s=String(value||""),m=s.match(/\.(\d+)(?:Z|[+-]\d\d(?::?\d\d)?)$/);const ms=Date.parse(s);return Number.isFinite(ms)?String(ms)+":"+(m?.[1]||"").padEnd(6,"0").slice(3,6):""}
+ function matches(e,row){return !!row&&String(row.sender_id)===e.uid&&String(row.body)===String(e.body)&&((row.client_message_id&&String(row.client_message_id)===e.id)||!!e.stamp&&timeKey(row.created_at)===timeKey(e.stamp))}
+ function isConfirmed(e,rows){return rows.some(row=>matches(e,row))}
  const report=(g,e)=>(g?groupError:chatError)(e);
  function release(id){if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.delete(id)}
  function photoURL(e){if(!urls.has(e.id))urls.set(e.id,URL.createObjectURL(e.file));return urls.get(e.id)}
@@ -53,17 +60,27 @@ const delivery=(()=>{
  function groupPending(){
   if(!chatActiveGroup)return;const root=$("chatGroupMessages");
   const near=root.scrollHeight-root.scrollTop-root.clientHeight<140;
-  const confirmed=new Set([...root.querySelectorAll("[data-group-message-id]")].map(n=>n.dataset.groupMessageId));
+  const confirmed=groupConfirmedItems;
   for(const n of [...root.querySelectorAll(":scope > [data-pending-key]")])n.remove();
-  for(const e of pending(true,chatActiveGroup.id))if(!confirmed.has(e.id))root.append(bubble(e,true));
+  for(const e of pending(true,chatActiveGroup.id))if(!isConfirmed(e,confirmed))root.append(bubble(e,true));
   if(near&&groupScrollFollow.followLatest)groupScrollPin();
  }
  async function patch(e,change){Object.assign(e,change);await save(e);if(active(e.uid)&&entries.has(e.id)){entries.set(e.id,e);paint()}}
  function timed(run,ms=20000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);return Promise.resolve().then(()=>run(controller.signal)).finally(()=>clearTimeout(timer))}
  function boundedUpload(run){let timer;return Promise.race([Promise.resolve().then(run),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo upload timeout")),60000)})]).finally(()=>clearTimeout(timer))}
  async function find(e){
-  const {data,error}=await timed(signal=>supabaseClient.from(table(e)).select(fields(e)).eq("id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
-  if(error)throw error;return data;
+  const kind=table(e),known=schemaMode.get(kind);
+  if(known!=="legacy"){
+   const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)+",client_message_id").eq("client_message_id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
+   if(!error){schemaMode.set(kind,"token");return data}
+   if(!missingColumn(error))throw error;schemaMode.set(kind,"legacy");
+  }
+  if(!e.stamp||!e.body)return null;
+  const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)).eq("created_at",e.stamp).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).limit(3).abortSignal(signal));
+  if(error)throw error;
+  const matched=(data||[]).find(row=>matches(e,row));
+  if(!matched&&data?.length)throw Error("Message timestamp collision; local message retained");
+  return matched||null;
  }
  function transient(error){const s=Number(error?.status||error?.statusCode||0);return navigator.onLine===false||error?.name==="AbortError"||/timeout|abort|network|fetch|connection|offline/i.test(String(error?.message||error))||s===408||s===429||s>=500}
  async function confirmSent(e,row,generation){
@@ -77,6 +94,7 @@ const delivery=(()=>{
  async function send(e,generation){
   const valid=()=>active(e.uid,generation);
   try{
+   if(!e.stamp){await patch(e,{stamp:stamp(e)});if(!valid())return}
    let row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}
    if(e.file&&!e.path){
     await patch(e,{status:"uploading"});if(!valid())return;
@@ -93,11 +111,12 @@ const delivery=(()=>{
     await patch(e,{uploaded:true});if(!valid())return;
    }
    await patch(e,{status:"sending"});if(!valid())return;
-   const payload={id:e.id,sender_id:e.uid,body:e.body,[e.group?"group_id":"recipient_id"]:e.peer};
+   const payload={sender_id:e.uid,body:e.body,created_at:e.stamp,[e.group?"group_id":"recipient_id"]:e.peer};
+   if(schemaMode.get(table(e))==="token")payload.client_message_id=e.id;
    const {data,error}=await timed(signal=>supabaseClient.from(table(e)).insert(payload).select(fields(e)).single().abortSignal(signal));
    if(!valid())return;
    if(error){if(String(error.code)==="23505"||transient(error)){row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}}throw error}
-   if(!data||String(data.id)!==e.id)throw Error("Server did not acknowledge message UUID");
+   if(!data||data.id==null||String(data.sender_id)!==e.uid||String(data.body)!==String(e.body))throw Error("Server did not acknowledge the message");
    await confirmSent(e,data,generation);
   }catch(error){
    if(!valid())return;
@@ -113,7 +132,10 @@ const delivery=(()=>{
   const uid=owner,generation=epoch;busy=true;
   try{for(const e of [...entries.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
    if(!active(uid,generation)||navigator.onLine===false)break;
-   if(e.uid===uid&&["queued","uncertain"].includes(e.status)&&!(e.next>Date.now()))await send(e,generation);
+   if(e.uid===uid&&["queued","uncertain"].includes(e.status)&&!(e.next>Date.now())){
+    if(navigator.locks?.request)await navigator.locks.request("sovereign-chat-send:"+e.id,{ifAvailable:true},async lock=>{if(lock&&active(uid,generation))await send(e,generation)});
+    else await send(e,generation);
+   }
   }}catch(e){console.warn("Chat outbox",e)}finally{busy=false}
  }
  async function retry(id){const e=entries.get(id);if(!e||!active(e.uid)||!["failed","uncertain"].includes(e.status))return;try{await patch(e,{status:"queued",next:0});void drain()}catch(err){report(e.group,err)}}
@@ -133,6 +155,7 @@ const delivery=(()=>{
  async function enqueue(batch){
   const uid=batch[0]?.uid;if(!uid||uid!==currentUser?.id)return false;
   await activate(uid);const generation=epoch;if(!active(uid,generation))return false;
+  for(const e of batch)e.stamp=stamp(e);
   await tx("readwrite",s=>{for(const e of batch)s.put(e)});
   if(!active(uid,generation))return false;
   for(const e of batch)entries.set(e.id,e);paint();void drain();return true;
@@ -172,5 +195,5 @@ const delivery=(()=>{
   footer.append(cancelButton,sendButton);dialog.append(h,grid,footer);document.body.append(dialog);render();dialog.showModal();
  }
  function init(){window.addEventListener("online",()=>void drain());document.addEventListener("visibilitychange",()=>{if(!document.hidden)void drain()});setInterval(()=>void drain(),3000);input(false).addEventListener("input",()=>saveDraft(false));input(true).addEventListener("input",()=>saveDraft(true))}
- return {activate,init,pending,bubble,groupPending,text,photos,closePhotos,bindDraft,clean,photoPath,epoch:()=>epoch};
+ return {activate,init,pending,bubble,groupPending,text,photos,closePhotos,bindDraft,clean,photoPath,isConfirmed,epoch:()=>epoch};
 })();
