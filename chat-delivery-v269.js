@@ -67,6 +67,17 @@ const delivery=(()=>{
  }
  async function patch(e,change){Object.assign(e,change);await save(e);if(active(e.uid)&&entries.has(e.id)){entries.set(e.id,e);paint()}}
  function timed(run,ms=20000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);return Promise.resolve().then(()=>run(controller.signal)).finally(()=>clearTimeout(timer))}
+ // Materialize bytes, not a Safari/IndexedDB file reference. Storage accepts ArrayBuffer.
+ async function photoBytes(file){
+  if(!file||!Number.isFinite(file.size)||file.size<=0)throw Error(L("照片文件为空，请重新选择","写真ファイルが空です。選び直してください","Photo file is empty; select again"));
+  let bytes;
+  try{bytes=await file.arrayBuffer()}catch(error){
+   bytes=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||error);reader.readAsArrayBuffer(file)});
+  }
+  if(!(bytes instanceof ArrayBuffer)||bytes.byteLength===0||bytes.byteLength!==file.size)throw Error(L("无法读取完整照片，请重新选择","写真を完全に読み込めません","Photo content is incomplete; select again"));
+  return bytes;
+ }
+ async function copyPhoto(file){const bytes=await photoBytes(file);return new File([bytes],file.name||"photo",{type:file.type,lastModified:file.lastModified||Date.now()})}
  function boundedUpload(run){let timer;return Promise.race([Promise.resolve().then(run),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo upload timeout")),60000)})]).finally(()=>clearTimeout(timer))}
  async function find(e){
   const kind=table(e),known=schemaMode.get(kind);
@@ -95,10 +106,12 @@ const delivery=(()=>{
  }
  async function send(e,generation){
   const valid=()=>active(e.uid,generation);
+  let stage="check";
   try{
    if(!e.stamp){await patch(e,{stamp:stamp(e)});if(!valid())return}
    let row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}
    if(e.file&&!e.path){
+    stage="prepare";
     await patch(e,{status:"uploading"});if(!valid())return;
     const file=await chatPrepareUploadFile(e.file);if(!valid())return;
     const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":file.type==="image/gif"?"gif":"jpg";
@@ -106,13 +119,17 @@ const delivery=(()=>{
     await patch(e,{file,path,body:(e.group?"[myplanner-group-image]:":CHAT_IMAGE_PREFIX)+path});if(!valid())return;
    }
    if(e.file&&!e.uploaded){
-    await patch(e,{status:"uploading"});if(!valid())return;
-    const {error}=await boundedUpload(()=>supabaseClient.storage.from("chat-photos").upload(e.path,e.file,{contentType:e.file.type,upsert:false}));
+    stage="read";await patch(e,{status:"uploading"});if(!valid())return;
+    const bytes=await photoBytes(e.file);if(!valid())return;
+    const ext=e.path.split(".").pop().toLowerCase(),mime=e.file.type||({"jpg":"image/jpeg","png":"image/png","webp":"image/webp","gif":"image/gif"}[ext]);
+    if(!mime||!mime.startsWith("image/"))throw Error("Invalid photo content type");
+    stage="upload";
+    const {error}=await boundedUpload(()=>supabaseClient.storage.from("chat-photos").upload(e.path,bytes,{contentType:mime,upsert:false}));
     if(!valid())return;
     if(error&&!(/already exists|duplicate/i.test(String(error.message||""))||Number(error.statusCode||error.status)===409))throw error;
     await patch(e,{uploaded:true});if(!valid())return;
    }
-   await patch(e,{status:"sending"});if(!valid())return;
+   stage="insert";await patch(e,{status:"sending"});if(!valid())return;
    const payload={sender_id:e.uid,body:e.body,[e.group?"group_id":"recipient_id"]:e.peer};
    if(!e.file){payload.created_at=e.stamp;if(schemaMode.get(table(e))==="token")payload.client_message_id=e.id;}
    const {data,error}=await timed(signal=>supabaseClient.from(table(e)).insert(payload).select(fields(e)).single().abortSignal(signal));
@@ -125,7 +142,7 @@ const delivery=(()=>{
    const attempts=(e.attempts||0)+1,retryable=transient(error);
    // Only delete an uploaded file after a definitive write rejection and a successful absence check.
    if(!retryable&&e.path&&e.uploaded){try{const row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}await clean(e.path,e.uid);if(!valid())return;e.uploaded=false}catch(cleanupError){console.warn("Photo retained for retry",cleanupError)}}
-   await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:[error?.code||error?.statusCode||error?.status,error?.message||String(error)].filter(Boolean).join(" · ")});
+   await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:[({check:L("检查送达","送信確認","Delivery check"),prepare:L("处理照片","写真処理","Photo preparation"),read:L("读取照片","写真読み込み","Photo read"),upload:L("上传照片","写真アップロード","Photo upload"),insert:L("写入消息","メッセージ保存","Message insert")})[stage],error?.code||error?.statusCode||error?.status,error?.message||String(error)].filter(Boolean).join(" · ")});
    if(target(e.group)===e.peer)report(e.group,error);
   }
  }
@@ -179,11 +196,16 @@ const delivery=(()=>{
   }catch(e){report(g,L("待发送消息保存失败，原文已保留。","入力内容は保持されました。","Unable to save outgoing message; text preserved.")+" "+String(e?.message||e))}finally{textBusy[key]=false}
  }
  function closePhotos(){if(!selection)return;const s=selection;selection=null;for(const x of s.items)URL.revokeObjectURL(x.url);if(s.dialog.open)s.dialog.close();s.dialog.remove()}
- function photos(event,g){
-  const files=Array.from(event.target.files||[]);event.target.value="";const uid=currentUser?.id,peer=target(g);
-  if(!uid||!peer||!files.length)return;
-  if(files.length>9){report(g,L("一次最多9张，请重新选择","一度に9枚まで選択できます","Select at most nine photos"));return}
-  if(files.some(f=>!f.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|gif)$/i.test(f.name))){report(g,L("请选择图片","画像を選択してください","Select images"));return}
+ async function photos(event,g){
+  const picker=event.target,selected=Array.from(picker.files||[]);const uid=currentUser?.id,peer=target(g),generation=epoch;let files=selected;
+  if(!uid||!peer||!files.length){picker.value="";return}
+  if(files.length>9){picker.value="";report(g,L("一次最多9张，请重新选择","一度に9枚まで選択できます","Select at most nine photos"));return}
+  if(files.some(f=>!f.type.startsWith("image/")&&!/\.(heic|heif|jpg|jpeg|png|webp|gif)$/i.test(f.name))){picker.value="";report(g,L("请选择图片","画像を選択してください","Select images"));return}
+  picker.disabled=true;
+  try{files=[];for(const original of selected){files.push(await copyPhoto(original));if(!active(uid,generation)||target(g)!==peer)return}}
+  catch(error){report(g,error);return}
+  finally{picker.value="";picker.disabled=false}
+  if(!active(uid,generation)||target(g)!==peer)return;
   closePhotos();const dialog=document.createElement("dialog"),items=files.map(file=>({file,url:URL.createObjectURL(file)}));dialog.className="chat-send-photo-dialog";
   const s={uid,peer,g,dialog,items};selection=s;
   const h=document.createElement("h2"),grid=document.createElement("div"),footer=document.createElement("div"),cancelButton=document.createElement("button"),sendButton=document.createElement("button");
