@@ -939,29 +939,57 @@ function chatUpdatePeerHeader(id,name){
  if(avatar)avatar.textContent=display.trim().slice(0,1)||"?";
 }
 // v268: expandable history window, fetched in server-sized pages.
-let privateHistoryLimit=200,groupHistoryLimit=150;
+// v269: fetch only the recent window on polling; older pages are fetched on demand.
+let olderPrivate=[],olderGroup=[],groupConfirmedItems=[],privateHistoryMore=false,groupHistoryMore=false,historyBusy=false,privateHistoryExpanded=false,groupHistoryExpanded=false;
+function orderedChatRows(rows){return [...new Map(rows.map(m=>[String(m.id),m])).values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)))}
+function messageQuery(group,uid,peer){
+ const q=supabaseClient.from(group?"chat_group_messages":"chat_messages").select(group?"id,sender_id,body,created_at":"id,sender_id,recipient_id,body,created_at,read_at");
+ return group?q.eq("group_id",peer):q.or("and(sender_id.eq."+uid+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+uid+")");
+}
+async function fetchMessageWindow(makeQuery,count){
+ const {data,error}=await makeQuery().order("created_at",{ascending:false}).order("id",{ascending:false}).limit(count+1);
+ if(error)throw error;return {data:(data||[]).slice(0,count),more:(data||[]).length>count};
+}
 function historyButton(group){
  const id=group?"chatGroupOlder":"chatOlder",root=$(group?"chatGroupMessages":"chatMessages");
  let b=$(id);
- if(!b){b=document.createElement("button");b.id=id;b.type="button";b.className="button button-ghost chat-history-older";b.style.cssText="flex:0 0 auto;align-self:center;min-height:28px;padding:3px 12px;font-size:12px;margin:3px 0";root.before(b);
- b.addEventListener("click",async()=>{if(b.disabled)return;const peer=group?chatActiveGroup?.id:chatPeer,uid=currentUser?.id;if(!peer||!uid)return;const top=root.scrollTop,height=root.scrollHeight;b.disabled=true;
- try{if(group){if(groupPolling)return;groupHistoryLimit+=150;groupScrollFollow.followLatest=false;await groupLoadMessages()}else{if(chatRefreshBusy)return;privateHistoryLimit+=200;chatAutoScrollUntil=0;await loadChatMessages()}
- if((group?chatActiveGroup?.id:chatPeer)===peer&&currentUser?.id===uid)root.scrollTop=top+Math.max(0,root.scrollHeight-height);
- }finally{b.disabled=false}})}
+ if(!b){b=document.createElement("button");b.id=id;b.type="button";b.className="button button-ghost chat-history-older";b.style.cssText="flex:0 0 auto;align-self:center;min-height:28px;padding:3px 12px;font-size:12px;margin:3px 0";root.before(b);b.addEventListener("click",()=>void loadOlderMessages(group))}
  b.textContent=tr("以前のメッセージを読み込む","加载更早的消息","Load earlier messages");return b;
 }
-async function fetchMessageWindow(makeQuery,count){
- const rows=[];
- for(let offset=0;offset<count+1;offset+=200){
-  const size=Math.min(200,count+1-offset);
-  const {data,error}=await makeQuery().order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+size-1);
-  if(error)throw error;rows.push(...(data||[]));if(!data||data.length<size)break;
- }
- const unique=[...new Map(rows.map(m=>[String(m.id),m])).values()];
- return {data:unique.slice(0,count),more:unique.length>count};
+async function loadOlderMessages(group){
+ if(historyBusy)return;const uid=currentUser?.id,peer=group?chatActiveGroup?.id:chatPeer;
+ const items=group?groupConfirmedItems:chatConfirmedCache,first=items[0],root=$(group?"chatGroupMessages":"chatMessages"),b=historyButton(group);
+ if(!uid||!peer||!first)return;
+ const generation=delivery.epoch(),valid=()=>uid===currentUser?.id&&generation===delivery.epoch()&&(group?chatActiveGroup?.id:chatPeer)===peer;
+ if(group?groupPolling:chatRefreshBusy)return;
+ historyBusy=true;b.disabled=true;
+ try{
+  // Keyset pagination, including rows sharing the same creation timestamp.
+  const n=group?150:200;
+  const q=messageQuery(group,uid,peer).or("created_at.lt."+first.created_at+",and(created_at.eq."+first.created_at+",id.lt."+first.id+")");
+  const {data,more}=await fetchMessageWindow(()=>q,n);if(!valid())return;
+  const top=root.scrollTop,height=root.scrollHeight;
+  if(group){groupHistoryExpanded=true;groupHistoryMore=more;olderGroup=orderedChatRows([...olderGroup,...data]);groupScrollFollow.followLatest=false;groupLastSignature="";groupRenderMessages(orderedChatRows([...data,...groupConfirmedItems]))}
+  else{privateHistoryExpanded=true;privateHistoryMore=more;olderPrivate=orderedChatRows([...olderPrivate,...data]);chatAutoScrollUntil=0;chatLastSignature="";chatConfirmedCache=orderedChatRows([...data,...chatConfirmedCache]);chatRenderMessages()}
+  b.hidden=!more;root.scrollTop=top+Math.max(0,root.scrollHeight-height);
+ }catch(error){if(valid())(group?groupError:chatError)(error)}
+ finally{historyBusy=false;b.disabled=false}
+}
+function mergeRecent(group,data,more){
+ const recent=orderedChatRows(data||[]),first=recent[0],expanded=group?groupHistoryExpanded:privateHistoryExpanded;
+ if(!expanded){if(group){olderGroup=[];groupHistoryMore=more}else{olderPrivate=[];privateHistoryMore=more}return recent}
+ const previous=group?groupConfirmedItems:chatConfirmedCache,old=group?olderGroup:olderPrivate;
+ const before=first?orderedChatRows([...old,...previous]).filter(m=>Date.parse(m.created_at)<Date.parse(first.created_at)||(Date.parse(m.created_at)===Date.parse(first.created_at)&&String(m.id)<String(first.id))):[];
+ if(group)olderGroup=before;else olderPrivate=before;
+ return orderedChatRows([...before,...recent]);
+}
+function removeHistoryId(group,id){
+ const key=String(id||"");if(!key)return;
+ if(group){olderGroup=olderGroup.filter(m=>String(m.id)!==key);groupConfirmedItems=groupConfirmedItems.filter(m=>String(m.id)!==key)}
+ else{olderPrivate=olderPrivate.filter(m=>String(m.id)!==key);chatConfirmedCache=chatConfirmedCache.filter(m=>String(m.id)!==key)}
 }
 async function openChat(id,name){
- privateHistoryLimit=200;historyButton(false).hidden=true;
+ olderPrivate=[];privateHistoryExpanded=false;privateHistoryMore=false;historyButton(false).hidden=true;
  chatStopRealtime();
  chatReplyTarget=null;chatUpdateReplyPreview();chatShowBuildVersion();chatLastSignature="";chatConfirmedCache=chatRestoreSnapshot(id);chatCachePeer=id;chatReadLastId=null;chatPeer=id;delivery.bindDraft(false,id);void delivery.activate(currentUser.id).catch(console.warn);chatAutoScrollUntil=Date.now()+8000;document.body.classList.add("chat-open");
  $("chatInviteSection").hidden=true;$("chatToggleAdd").setAttribute("aria-expanded","false");
@@ -974,7 +1002,7 @@ async function openChat(id,name){
   if(!((payload.sender===id&&payload.recipient===userId)||(payload.sender===userId&&payload.recipient===id)))return;
   const recalledId=String(payload.id||"");
   if(!recalledId)return;
-  chatConfirmedCache=chatConfirmedCache.filter(m=>String(m.id)!==recalledId);
+  removeHistoryId(false,recalledId);
   chatSaveSnapshot(id,chatConfirmedCache);
   chatLastSignature="";chatRenderMessages();loadChatMessages();
  }).subscribe();
@@ -982,7 +1010,7 @@ async function openChat(id,name){
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"recipient_id=eq."+userId},payload=>{if(chatPeer===payload.new.sender_id){chatAppendRealtime(payload.new);loadChatMessages()}})
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"sender_id=eq."+userId},payload=>{if(chatPeer===payload.new.recipient_id){chatAppendRealtime(payload.new);loadChatMessages()}})
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"chat_messages",filter:"sender_id=eq."+userId},payload=>{if(chatPeer===payload.new.recipient_id)loadChatMessages()})
- .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},()=>{if(chatPeer===id&&currentUser?.id===userId){chatLastSignature="";loadChatMessages()}})
+ .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},payload=>{if(chatPeer===id&&currentUser?.id===userId){removeHistoryId(false,payload.old?.id);chatLastSignature="";chatRenderMessages();loadChatMessages()}})
  .subscribe(status=>{
   if(chatPeer!==id)return;
   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")chatStatus(chatText("实时连接中断，正在使用备用同步","リアルタイム接続が中断しました","Realtime unavailable; using backup sync"));
@@ -1372,7 +1400,7 @@ async function chatRemoveMessage(item,recall){
   if(!data?.length)throw new Error(chatText("服务器未授权删除。请在 Supabase 中配置 chat_messages 的 DELETE 权限。","サーバーに削除権限がありません。Supabase の DELETE ポリシーを確認してください。","Server did not authorize deletion. Check the chat_messages DELETE policy in Supabase."));
   if(currentUser?.id===userId){void delivery.clean(delivery.photoPath(item.body),userId).catch(e=>console.warn("Photo cleanup failed",e))}
    if(currentUser?.id!==userId||chatPeer!==peer)return;
-  chatConfirmedCache=chatConfirmedCache.filter(m=>String(m.id)!==id);
+  removeHistoryId(false,id);
   chatSaveSnapshot(peer,chatConfirmedCache);
   chatLastSignature="";chatRenderMessages();
   chatBroadcastRecall(peer,id).catch(console.warn);
@@ -1483,7 +1511,7 @@ function chatSetRemarkFor(userId){
  chatLastSignature="";groupLastSignature="";
  if(chatPeer===userId&&$("chatPeerName"))chatUpdatePeerHeader(userId,$("chatPeerName").dataset.originalName);
  if(chatPeer)chatRenderMessages();
- if(chatActiveGroup){groupLastSignature="";try{const cache=JSON.parse(sessionStorage.getItem("myplanner-group-msg-"+currentUser.id+"-"+chatActiveGroup.id)||"null");if(Array.isArray(cache?.items))groupRenderMessages(cache.items)}catch{}}
+ if(chatActiveGroup){groupLastSignature="";groupRenderMessages(groupConfirmedItems)}
 }
 function chatBubbleAvatar(bubble, senderId, isGroup=false){
  const mine=senderId===currentUser?.id;
@@ -1612,9 +1640,9 @@ async function loadChatMessages(){
  chatRefreshBusy=true;
  const requestedPeer=chatPeer,requestedUser=currentUser.id;
  try{
- const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+requestedUser+",recipient_id.eq."+requestedPeer+"),and(sender_id.eq."+requestedPeer+",recipient_id.eq."+requestedUser+")"),privateHistoryLimit);
+ const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+requestedUser+",recipient_id.eq."+requestedPeer+"),and(sender_id.eq."+requestedPeer+",recipient_id.eq."+requestedUser+")"),200);
  if(chatPeer!==requestedPeer||currentUser?.id!==requestedUser)return;
- historyButton(false).hidden=!more;chatConfirmedCache=(data||[]).reverse();
+ chatConfirmedCache=mergeRecent(false,data,more);historyButton(false).hidden=!privateHistoryMore;
  chatSaveSnapshot(requestedPeer,chatConfirmedCache);
  chatLastFetchAt=Date.now();
  chatCachePeer=requestedPeer;
@@ -1979,7 +2007,7 @@ function refreshChatLocalizedViews(){
   groupLastSignature="";
   if(chatPeer)chatRenderMessages();
   if(chatActiveGroup){
-   try{const cached=JSON.parse(sessionStorage.getItem("myplanner-group-msg-"+currentUser.id+"-"+chatActiveGroup.id)||"null");if(Array.isArray(cached?.items))groupRenderMessages(cached.items)}catch{}
+   groupRenderMessages(groupConfirmedItems);
   }
   if(chatMode==="group"&&!chatActiveGroup){
    groupListSignature="";
@@ -2103,7 +2131,7 @@ async function groupRecallMessage(item){
    if(currentUser?.id!==userId)return;
    for(const storage of [sessionStorage,localStorage])try{const key="myplanner-group-msg-"+userId+"-"+groupId,cached=JSON.parse(storage.getItem(key)||"null");if(Array.isArray(cached?.items)){cached.items=cached.items.filter(x=>String(x.id)!==id);storage.setItem(key,JSON.stringify(cached))}}catch{}
    if(chatActiveGroup?.id!==groupId)return;
-  document.querySelectorAll("#chatGroupMessages [data-group-message-id]").forEach(el=>{if(el.dataset.groupMessageId===id)el.remove()});
+  removeHistoryId(true,id);document.querySelectorAll("#chatGroupMessages [data-group-message-id]").forEach(el=>{if(el.dataset.groupMessageId===id)el.remove()});
   groupLastSignature="";
   try{
    const key="myplanner-group-msg-"+userId+"-"+groupId;
@@ -2335,7 +2363,7 @@ function groupScrollWireUserGestures(){
 }
 
 async function groupOpen(group){
- groupHistoryLimit=150;historyButton(true).hidden=true;
+ olderGroup=[];groupConfirmedItems=[];groupHistoryExpanded=false;groupHistoryMore=false;historyButton(true).hidden=true;
  if(groupMessageRefreshTimer){clearTimeout(groupMessageRefreshTimer);groupMessageRefreshTimer=null}
  if(groupChannel){supabaseClient.removeChannel(groupChannel);groupChannel=null}
  groupReplyTarget=null;groupUpdateReplyPreview();
@@ -2354,7 +2382,7 @@ async function groupOpen(group){
  groupReceiptStart(group.id);
  groupChannel=supabaseClient.channel("group-"+group.id)
  .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_group_messages",filter:"group_id=eq."+group.id},()=>groupScheduleRefresh())
- .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_group_messages"},()=>groupScheduleRefresh())
+ .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_group_messages"},payload=>{if(chatActiveGroup?.id===group.id){removeHistoryId(true,payload.old?.id);groupLastSignature="";groupRenderMessages(groupConfirmedItems);groupScheduleRefresh()}})
  .subscribe();
  const messagesRequest=groupLoadMessages();
  groupPreparePanels(group);
@@ -2370,6 +2398,7 @@ function groupShowCachedMessages(groupId){
  try{const key="myplanner-group-msg-"+currentUser.id+"-"+groupId;const cache=JSON.parse(sessionStorage.getItem(key)||localStorage.getItem(key)||"null");if(Array.isArray(cache?.items)&&chatActiveGroup?.id===groupId){groupRenderMessages(cache.items);groupLastSignature=uiLanguage+"|"+cache.items.map(m=>m.id+":"+chatRemarkFor(m.sender_id)).join(",")}}catch{}
 }
 function groupRenderMessages(items){
+ if(!chatActiveGroup)return;groupConfirmedItems=items;
  const root=$("chatGroupMessages"),nearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<140;
  const hidden=groupHiddenIds(chatActiveGroup?.id);
  const visibleItems=items.filter(item=>!hidden.has(String(item.id)));
@@ -2436,9 +2465,9 @@ async function groupLoadMessages(){
  if(groupPolling||!chatActiveGroup||!currentUser)return;
  groupPolling=true;const groupId=chatActiveGroup.id,userId=currentUser.id;groupMessageLastFetched=Date.now();
  try{
-  const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_group_messages").select("id,sender_id,body,created_at").eq("group_id",groupId),groupHistoryLimit);
+  const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_group_messages").select("id,sender_id,body,created_at").eq("group_id",groupId),150);
   if(!chatActiveGroup||chatActiveGroup.id!==groupId||currentUser?.id!==userId)return;
-  historyButton(true).hidden=!more;const items=(data||[]).reverse(),signature=uiLanguage+"|"+items.map(m=>m.id+":"+chatRemarkFor(m.sender_id)+":"+m.body).join(",");
+  const items=mergeRecent(true,data,more);historyButton(true).hidden=!groupHistoryMore;const signature=uiLanguage+"|"+items.map(m=>m.id+":"+chatRemarkFor(m.sender_id)+":"+m.body).join(",");
   if(signature===groupLastSignature){if(groupReceiptState.groupId===groupId)groupReceiptState.messagesReady=true;void groupReceiptMarkRead();return;}
   groupLastSignature=signature;
   groupRenderMessages(items);
