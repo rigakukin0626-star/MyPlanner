@@ -924,7 +924,7 @@ function chatAppendRealtime(item){
  if(!currentUser||!chatPeer||!item||!(item.sender_id===chatPeer&&item.recipient_id===currentUser.id||item.sender_id===currentUser.id&&item.recipient_id===chatPeer))return;
  if(chatCachePeer!==chatPeer){chatCachePeer=chatPeer;chatConfirmedCache=[]}
  const rows=new Map(chatConfirmedCache.map(m=>[String(m.id),m]));rows.set(String(item.id),item);
- chatConfirmedCache=[...rows.values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)));
+ chatConfirmedCache=orderedChatRows([...rows.values()]);
  chatLastSignature="";chatRenderMessages();
 }
 function chatUpdatePeerHeader(id,name){
@@ -941,7 +941,9 @@ function chatUpdatePeerHeader(id,name){
 // v268: expandable history window, fetched in server-sized pages.
 // v269: fetch only the recent window on polling; older pages are fetched on demand.
 let olderPrivate=[],olderGroup=[],groupConfirmedItems=[],privateHistoryMore=false,groupHistoryMore=false,historyBusy=false,privateHistoryExpanded=false,groupHistoryExpanded=false;
-function orderedChatRows(rows){return [...new Map(rows.map(m=>[String(m.id),m])).values()].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.id).localeCompare(String(b.id)))}
+function compareChatId(a,b){const x=String(a),y=String(b);if(/^\d+$/.test(x)&&/^\d+$/.test(y)){const i=BigInt(x),j=BigInt(y);return i<j?-1:i>j?1:0}return x.localeCompare(y)}
+function compareChatTime(a,b){const x=Date.parse(a),y=Date.parse(b);if(x!==y)return x-y;const part=s=>(String(s).match(/\.(\d+)/)?.[1]||"").padEnd(6,"0").slice(0,6);return part(a).localeCompare(part(b))}
+function orderedChatRows(rows){return [...new Map(rows.map(m=>[String(m.id),m])).values()].sort((a,b)=>compareChatTime(a.created_at,b.created_at)||compareChatId(a.id,b.id))}
 function messageQuery(group,uid,peer){
  const q=supabaseClient.from(group?"chat_group_messages":"chat_messages").select(group?"id,sender_id,body,created_at":"id,sender_id,recipient_id,body,created_at,read_at");
  return group?q.eq("group_id",peer):q.or("and(sender_id.eq."+uid+",recipient_id.eq."+peer+"),and(sender_id.eq."+peer+",recipient_id.eq."+uid+")");
@@ -979,7 +981,7 @@ function mergeRecent(group,data,more){
  const recent=orderedChatRows(data||[]),first=recent[0],expanded=group?groupHistoryExpanded:privateHistoryExpanded;
  if(!expanded){if(group){olderGroup=[];groupHistoryMore=more}else{olderPrivate=[];privateHistoryMore=more}return recent}
  const previous=group?groupConfirmedItems:chatConfirmedCache,old=group?olderGroup:olderPrivate;
- const before=first?orderedChatRows([...old,...previous]).filter(m=>Date.parse(m.created_at)<Date.parse(first.created_at)||(Date.parse(m.created_at)===Date.parse(first.created_at)&&String(m.id)<String(first.id))):[];
+ const before=first?orderedChatRows([...old,...previous]).filter(m=>compareChatTime(m.created_at,first.created_at)<0||(compareChatTime(m.created_at,first.created_at)===0&&compareChatId(m.id,first.id)<0)):[];
  if(group)olderGroup=before;else olderPrivate=before;
  return orderedChatRows([...before,...recent]);
 }
@@ -1535,7 +1537,7 @@ function chatRenderMessages(){
  const root=$("chatMessages");
  const hidden=chatHiddenIds();
  const confirmed=(chatCachePeer===chatPeer?chatConfirmedCache:[]).filter(m=>!hidden.has(String(m.id)));
- const pending=delivery.pending(false,chatPeer).filter(e=>!confirmed.some(m=>String(m.id)===e.id)).map(e=>[e.id,e]);
+ const pending=delivery.pending(false,chatPeer).filter(e=>!delivery.isConfirmed(e,confirmed)).map(e=>[e.id,e]);
  const signature=uiLanguage+"|"+confirmed.map(m=>m.id+":"+(m.read_at||"")+":"+m.body).join(",")+"|"+pending.map(([key,item])=>key+":"+item.status).join(",");
  if(signature===chatLastSignature)return;
  chatLastSignature=signature;
