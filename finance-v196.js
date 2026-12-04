@@ -626,7 +626,14 @@ function editRate(currency,setDisplayAfter=false){
   field('1 '+currency+' = JPY','newRate','number',rate(currency)||'','min="0.000001" step="any"'),v=>{
    const n=Number(v.newRate);
    if(!Number.isFinite(n)||n<=0||n>=1e7){alert(t('invalid'));return false}
-   ensurePrefs();doc.preferences.rates[currency]=n;
+   ensurePrefs();
+   // Preserve previously known rates before changing them. Never invent a past rate.
+   const previous=rate(currency);
+   if(previous!==null)for(const tx of doc.transactions){
+    tx.bookingRates={...(tx.bookingRates||{})};
+    if(tx.bookingRates[currency]==null)tx.bookingRates[currency]=recordCurrency(tx)===currency&&tx.fx!=null?Number(tx.fx):previous;
+   }
+   doc.preferences.rates[currency]=n;
    if(setDisplayAfter)doc.preferences.display=currency;
   });
 }
