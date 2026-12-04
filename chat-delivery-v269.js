@@ -21,10 +21,10 @@ const delivery=(()=>{
  const table=e=>e.group?"chat_group_messages":"chat_messages";
  const fields=e=>"id,sender_id,body,created_at"+(e.group?"":",recipient_id,read_at");
  // Existing server IDs are generated bigint values; the UUID identifies the local outbox item.
- const missingColumn=error=>["42703","PGRST204"].includes(String(error?.code))&&/client_message_id/i.test(String(error?.message||"")+String(error?.details||""));
+ const missingColumn=error=>/client_message_id/i.test(String(error?.message||"")+String(error?.details||""))&&(["42703","PGRST204"].includes(String(error?.code))||/does not exist|not found|schema cache/i.test(String(error?.message||"")));
  function stamp(e){if(e.stamp)return e.stamp;const suffix=String(parseInt(e.id.replace(/-/g,"").slice(-6),16)%1000).padStart(3,"0");return new Date(e.at).toISOString().replace(/Z$/,suffix+"Z")}
  function timeKey(value){const s=String(value||""),m=s.match(/\.(\d+)(?:Z|[+-]\d\d(?::?\d\d)?)$/);const ms=Date.parse(s);return Number.isFinite(ms)?String(ms)+":"+(m?.[1]||"").padEnd(6,"0").slice(3,6):""}
- function matches(e,row){return !!row&&String(row.sender_id)===e.uid&&String(row.body)===String(e.body)&&((row.client_message_id&&String(row.client_message_id)===e.id)||!!e.stamp&&timeKey(row.created_at)===timeKey(e.stamp))}
+ function matches(e,row){return !!row&&String(row.sender_id)===e.uid&&String(row.body)===String(e.body)&&((row.client_message_id&&String(row.client_message_id)===e.id)||!!e.file&&!!e.path&&e.body===(e.group?"[myplanner-group-image]:":CHAT_IMAGE_PREFIX)+e.path||!!e.stamp&&timeKey(row.created_at)===timeKey(e.stamp))}
  function isConfirmed(e,rows){return rows.some(row=>matches(e,row))}
  const report=(g,e)=>(g?groupError:chatError)(e);
  function release(id){if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.delete(id)}
@@ -53,7 +53,7 @@ const delivery=(()=>{
   else chatDisplayBody(body,e.body);
   const clock=document.createElement("small");clock.textContent=formatChatClock(e.at)+" · "+status(e);d.append(body,clock);
   const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.className="chat-outbox-action";b.textContent=label;b.onclick=fn;d.append(b)};
-  if(["failed","uncertain"].includes(e.status))add(L("重试","再送信","Retry"),()=>void retry(e.id));
+  if(["failed","uncertain"].includes(e.status)){if(e.error){const detail=document.createElement("small");detail.style.cssText="white-space:normal;overflow-wrap:anywhere;text-align:left;max-width:100%;opacity:.8";detail.textContent=e.error;d.append(detail)}add(L("重试","再送信","Retry"),()=>void retry(e.id));}
   if(["queued","failed","uncertain"].includes(e.status))add(L("取消","キャンセル","Cancel"),()=>void cancel(e.id));
   return d;
  }
@@ -70,6 +70,8 @@ const delivery=(()=>{
  function boundedUpload(run){let timer;return Promise.race([Promise.resolve().then(run),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo upload timeout")),60000)})]).finally(()=>clearTimeout(timer))}
  async function find(e){
   const kind=table(e),known=schemaMode.get(kind);
+  // Photos already have a globally unique storage path. Reconcile by that path, without requiring new DB columns or client timestamps.
+  if(e.file){if(!e.path||!e.body)return null;const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)).eq("body",e.body).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).limit(2).abortSignal(signal));if(error)throw error;return (data||[]).find(row=>matches(e,row))||null;}
   if(known!=="legacy"){
    const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)+",client_message_id").eq("client_message_id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
    if(!error){schemaMode.set(kind,"token");if(data)return data}
@@ -111,8 +113,8 @@ const delivery=(()=>{
     await patch(e,{uploaded:true});if(!valid())return;
    }
    await patch(e,{status:"sending"});if(!valid())return;
-   const payload={sender_id:e.uid,body:e.body,created_at:e.stamp,[e.group?"group_id":"recipient_id"]:e.peer};
-   if(schemaMode.get(table(e))==="token")payload.client_message_id=e.id;
+   const payload={sender_id:e.uid,body:e.body,[e.group?"group_id":"recipient_id"]:e.peer};
+   if(!e.file){payload.created_at=e.stamp;if(schemaMode.get(table(e))==="token")payload.client_message_id=e.id;}
    const {data,error}=await timed(signal=>supabaseClient.from(table(e)).insert(payload).select(fields(e)).single().abortSignal(signal));
    if(!valid())return;
    if(error){if(String(error.code)==="23505"||transient(error)){row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}}throw error}
@@ -123,7 +125,7 @@ const delivery=(()=>{
    const attempts=(e.attempts||0)+1,retryable=transient(error);
    // Only delete an uploaded file after a definitive write rejection and a successful absence check.
    if(!retryable&&e.path&&e.uploaded){try{const row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}await clean(e.path,e.uid);if(!valid())return;e.uploaded=false}catch(cleanupError){console.warn("Photo retained for retry",cleanupError)}}
-   await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:String(error?.message||error)});
+   await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:[error?.code||error?.statusCode||error?.status,error?.message||String(error)].filter(Boolean).join(" · ")});
    if(target(e.group)===e.peer)report(e.group,error);
   }
  }
@@ -148,7 +150,7 @@ const delivery=(()=>{
   try{
    if(navigator.onLine!==false){const row=await find(e);if(!active(e.uid,generation))return;if(row){await confirmSent(e,row,generation);return}}
    else if(e.attempts||e.path)throw Error(L("请联网确认后再取消","接続して送信状況を確認してください","Reconnect before cancelling"));
-   if(!active(e.uid,generation))return;if(e.path)await clean(e.path,e.uid);
+   if(!active(e.uid,generation))return;if(e.path&&e.uploaded){try{await clean(e.path,e.uid)}catch(err){console.warn("Pending photo cleanup requires permission",err)}}
    await del(id);if(!active(e.uid,generation))return;entries.delete(id);release(id);paint();
   }catch(err){report(e.group,err)}finally{busy=false}
  }
