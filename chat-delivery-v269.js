@@ -36,7 +36,7 @@ const delivery=(()=>{
  }
  async function activate(uid){
   if(uid===owner&&ready)return ready;
-  const generation=++epoch;owner=uid||null;closePhotos();for(const id of urls.keys())release(id);entries.clear();
+  const generation=++epoch;owner=uid||null;schemaMode.clear();closePhotos();for(const id of urls.keys())release(id);entries.clear();
   ready=(async()=>{if(!uid)return;const rows=await tx("readonly",s=>s.getAll());
    if(!active(uid,generation))return;
    for(const e of rows||[])if(e.uid===uid){if(e.status==="sending"||e.status==="uploading")e.status="uncertain";entries.set(e.id,e)}
@@ -72,8 +72,8 @@ const delivery=(()=>{
   const kind=table(e),known=schemaMode.get(kind);
   if(known!=="legacy"){
    const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)+",client_message_id").eq("client_message_id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
-   if(!error){schemaMode.set(kind,"token");return data}
-   if(!missingColumn(error))throw error;schemaMode.set(kind,"legacy");
+   if(!error){schemaMode.set(kind,"token");if(data)return data}
+   else{if(!missingColumn(error))throw error;schemaMode.set(kind,"legacy");}
   }
   if(!e.stamp||!e.body)return null;
   const {data,error}=await timed(signal=>supabaseClient.from(kind).select(fields(e)).eq("created_at",e.stamp).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).limit(3).abortSignal(signal));
@@ -133,14 +133,14 @@ const delivery=(()=>{
   try{for(const e of [...entries.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
    if(!active(uid,generation)||navigator.onLine===false)break;
    if(e.uid===uid&&["queued","uncertain"].includes(e.status)&&!(e.next>Date.now())){
-    if(navigator.locks?.request)await navigator.locks.request("sovereign-chat-send:"+e.id,{ifAvailable:true},async lock=>{if(lock&&active(uid,generation))await send(e,generation)});
+    if(navigator.locks?.request)await navigator.locks.request("sovereign-chat-send:"+e.id,{ifAvailable:true},async lock=>{if(lock&&active(uid,generation)){const stored=await tx("readonly",s=>s.get(e.id));if(!active(uid,generation))return;if(stored){entries.set(e.id,stored);if(["queued","uncertain","sending","uploading"].includes(stored.status))await send(stored,generation)}else{entries.delete(e.id);release(e.id);paint()}}});
     else await send(e,generation);
    }
   }}catch(e){console.warn("Chat outbox",e)}finally{busy=false}
  }
  async function retry(id){const e=entries.get(id);if(!e||!active(e.uid)||!["failed","uncertain"].includes(e.status))return;try{await patch(e,{status:"queued",next:0});void drain()}catch(err){report(e.group,err)}}
  function photoPath(body){for(const prefix of [CHAT_IMAGE_PREFIX,"[myplanner-group-image]:"])if(String(body||"").startsWith(prefix))return body.slice(prefix.length);return null}
- async function clean(path,uid){if(!path||currentUser?.id!==uid||!path.startsWith(uid+"/")||!/^[-a-f0-9]{36}\/[-a-f0-9]{36}\/[-a-f0-9]{36}\.(jpg|png|webp|gif)$/i.test(path))return;const {error}=await supabaseClient.storage.from("chat-photos").remove([path]);if(error)throw error}
+ async function clean(path,uid){if(!path||currentUser?.id!==uid||!path.startsWith(uid+"/")||!/^[-a-f0-9]{36}\/[-a-f0-9]{36}\/[-a-f0-9]{36}\.(jpg|png|webp|gif)$/i.test(path))return;const {data,error}=await supabaseClient.storage.from("chat-photos").remove([path]);if(error)throw error;if(!data?.length)throw Error("Photo cleanup not confirmed; check Storage DELETE permission")}
  async function cancel(id){
   const e=entries.get(id);if(!e||!active(e.uid)||busy||!["queued","failed","uncertain"].includes(e.status))return;
   if(!confirm(L("取消这条待发送消息？","送信待ちのメッセージを取り消しますか？","Cancel this pending message?")))return;
