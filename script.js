@@ -267,7 +267,7 @@ async function refreshAuthUI(){
   currentUser=session?.user||null;
   activateTaskOwner(currentUser?.id||null);
   if(previousUserId!==currentUser?.id){
-   delivery.closePhotos();delivery.bindDraft(false,null);delivery.bindDraft(true,null);chatConfirmedCache=[];chatPending.clear();chatLastSignature="";void delivery.activate(currentUser?.id||null).catch(console.warn);
+   delivery.closePhotos();const preview=$("chatPhotoPreview");if(preview){preview.hidden=true;preview.querySelector("img")?.removeAttribute("src")};delivery.bindDraft(false,null);delivery.bindDraft(true,null);chatConfirmedCache=[];chatPending.clear();chatLastSignature="";void delivery.activate(currentUser?.id||null).catch(console.warn);
    chatRevokeImageBlobUrls();chatImageUrlCache.clear();chatImageUrlRequests.clear();chatClearMediaWarmup();
    groupListSignature="";groupListLastLoaded=0;groupLastSignature="";
    if(chatActiveGroup)groupClose();
@@ -1007,8 +1007,8 @@ async function openChat(id,name){
   chatLastSignature="";chatRenderMessages();loadChatMessages();
  }).subscribe();
  chatSubscription=supabaseClient.channel("private-chat-"+userId+"-"+id)
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"recipient_id=eq."+userId},payload=>{if(chatPeer===payload.new.sender_id){chatAppendRealtime(payload.new);loadChatMessages()}})
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"sender_id=eq."+userId},payload=>{if(chatPeer===payload.new.recipient_id){chatAppendRealtime(payload.new);loadChatMessages()}})
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"recipient_id=eq."+userId},payload=>{if(currentUser?.id===userId&&chatPeer===payload.new.sender_id){chatAppendRealtime(payload.new);loadChatMessages()}})
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"chat_messages",filter:"sender_id=eq."+userId},payload=>{if(currentUser?.id===userId&&chatPeer===payload.new.recipient_id){chatAppendRealtime(payload.new);loadChatMessages()}})
  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"chat_messages",filter:"sender_id=eq."+userId},payload=>{if(chatPeer===payload.new.recipient_id)loadChatMessages()})
  .on("postgres_changes",{event:"DELETE",schema:"public",table:"chat_messages"},payload=>{if(chatPeer===id&&currentUser?.id===userId){removeHistoryId(false,payload.old?.id);chatLastSignature="";chatRenderMessages();loadChatMessages()}})
  .subscribe(status=>{
@@ -1072,7 +1072,7 @@ function chatHasWarmedPhoto(path){
  return Boolean(image&&image.complete&&image.naturalWidth>0);
 }
 function chatWarmPhoto(path){
- const userId=currentUser?.id;
+ const userId=currentUser?.id,generation=delivery.epoch();
  if(!userId||!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/i.test(path))return Promise.resolve(false);
  if(chatHasWarmedPhoto(path))return Promise.resolve(true);
  if(chatPhotoWarmTasks.has(path))return chatPhotoWarmTasks.get(path);
@@ -1080,18 +1080,18 @@ function chatWarmPhoto(path){
   // Authorized downloads are cached only in memory as per-session blob URLs.
   const url=chatImageUrlCache.get(path)?.url?.startsWith("blob:")?
    chatImageUrlCache.get(path).url:await chatDownloadImageUrl(path);
-  if(currentUser?.id!==userId)return false;
+  if(currentUser?.id!==userId||generation!==delivery.epoch())return false;
   const image=new Image();
   image.decoding="async";image.src=url;
   try{if(typeof image.decode==="function")await image.decode();
    else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject});
   }catch{return false}
-  if(currentUser?.id!==userId||!image.naturalWidth)return false;
+  if(currentUser?.id!==userId||generation!==delivery.epoch()||!image.naturalWidth)return false;
   chatWarmedPhotos.set(path,image);
   // Bound retained decoded bitmaps to avoid iPhone memory pressure.
   while(chatWarmedPhotos.size>3)chatWarmedPhotos.delete(chatWarmedPhotos.keys().next().value);
   return true;
- })().catch(()=>false).finally(()=>{chatPhotoWarmTasks.delete(path)});
+ })().catch(()=>false).finally(()=>{if(chatPhotoWarmTasks.get(path)===task)chatPhotoWarmTasks.delete(path)});
  chatPhotoWarmTasks.set(path,task);
  return task;
 }
