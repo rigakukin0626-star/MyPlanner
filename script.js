@@ -192,6 +192,10 @@ function loadCloudTasks(){
     if(!previouslySynced&&!remote.has(t.id))pending[t.id]={base:null,next:t,token:String(Date.now()+Math.random())};
     else if(confirm(tr("端末とクラウドの予定が異なります。端末版を採用しますか？","本机与云端任务不同，使用本机版本？（取消保留云端；本机已备份）","Task differs from cloud. Keep local version? Cancel keeps cloud; local is backed up.")+"\n"+t.text))pending[t.id]={base:remote.get(t.id)||null,next:t,token:String(Date.now()+Math.random())};
    }
+   for(const id of deletedTaskIds())if(!pending[id]&&remote.has(id)){
+    const item=remote.get(id);
+    if(confirm(tr("以前削除した予定をクラウドからも削除しますか？","是否同步此前删除的任务？","Sync a previously deleted task?")+"\n"+item.text))pending[id]={base:item,next:null,token:String(Date.now()+Math.random())};
+   }
    taskWritePending(pending);localStorage.setItem(taskCacheKey(taskMigrationKey),"1");
   }
   let conflicts=0;
@@ -937,7 +941,30 @@ function chatUpdatePeerHeader(id,name){
  const avatar=$("chatConversation")?.querySelector(".chat-peer-avatar");
  if(avatar)avatar.textContent=display.trim().slice(0,1)||"?";
 }
+// v268: expandable history window, fetched in server-sized pages.
+let privateHistoryLimit=200,groupHistoryLimit=150;
+function historyButton(group){
+ const id=group?"chatGroupOlder":"chatOlder",root=$(group?"chatGroupMessages":"chatMessages");
+ let b=$(id);
+ if(!b){b=document.createElement("button");b.id=id;b.type="button";b.className="button button-ghost chat-history-older";b.style.cssText="flex:0 0 auto;align-self:center;min-height:28px;padding:3px 12px;font-size:12px;margin:3px 0";root.before(b);
+ b.addEventListener("click",async()=>{if(b.disabled)return;const peer=group?chatActiveGroup?.id:chatPeer,uid=currentUser?.id;if(!peer||!uid)return;const top=root.scrollTop,height=root.scrollHeight;b.disabled=true;
+ try{if(group){if(groupPolling)return;groupHistoryLimit+=150;groupScrollFollow.followLatest=false;await groupLoadMessages()}else{if(chatRefreshBusy)return;privateHistoryLimit+=200;chatAutoScrollUntil=0;await loadChatMessages()}
+ if((group?chatActiveGroup?.id:chatPeer)===peer&&currentUser?.id===uid)root.scrollTop=top+Math.max(0,root.scrollHeight-height);
+ }finally{b.disabled=false}})}
+ b.textContent=tr("以前のメッセージを読み込む","加载更早的消息","Load earlier messages");return b;
+}
+async function fetchMessageWindow(makeQuery,count){
+ const rows=[];
+ for(let offset=0;offset<count+1;offset+=200){
+  const size=Math.min(200,count+1-offset);
+  const {data,error}=await makeQuery().order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+size-1);
+  if(error)throw error;rows.push(...(data||[]));if(!data||data.length<size)break;
+ }
+ const unique=[...new Map(rows.map(m=>[String(m.id),m])).values()];
+ return {data:unique.slice(0,count),more:unique.length>count};
+}
 async function openChat(id,name){
+ privateHistoryLimit=200;historyButton(false).hidden=true;
  chatStopRealtime();
  chatReplyTarget=null;chatUpdateReplyPreview();chatShowBuildVersion();chatLastSignature="";chatConfirmedCache=chatRestoreSnapshot(id);chatCachePeer=id;chatReadLastId=null;chatPeer=id;chatAutoScrollUntil=Date.now()+8000;document.body.classList.add("chat-open");
  $("chatInviteSection").hidden=true;$("chatToggleAdd").setAttribute("aria-expanded","false");
@@ -1480,7 +1507,7 @@ function chatRenderMessages(){
   if(item.peer===chatPeer&&((item.serverId&&confirmed.some(m=>String(m.id)===String(item.serverId)))||(item.status==="uncertain"&&confirmed.some(m=>m.sender_id===currentUser.id&&m.recipient_id===item.peer&&m.body===item.body&&Math.abs(new Date(m.created_at).getTime()-item.createdAt)<120000))))chatPending.delete(key);
  }
  const pending=[...chatPending.entries()].filter(([,item])=>item.peer===chatPeer);
- const signature=uiLanguage+"|"+confirmed.map(m=>m.id+":"+(m.read_at||"")).join(",")+"|"+pending.map(([key,item])=>key+":"+item.status).join(",");
+ const signature=uiLanguage+"|"+confirmed.map(m=>m.id+":"+(m.read_at||"")+":"+m.body).join(",")+"|"+pending.map(([key,item])=>key+":"+item.status).join(",");
  if(signature===chatLastSignature)return;
  chatLastSignature=signature;
  // If only read receipts or pending delivery labels changed, update clocks
@@ -1595,10 +1622,9 @@ async function loadChatMessages(){
  chatRefreshBusy=true;
  const requestedPeer=chatPeer,requestedUser=currentUser.id;
  try{
- const {data,error}=await supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+requestedPeer+"),and(sender_id.eq."+requestedPeer+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:false}).limit(200);
- if(error)throw error;
+ const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+requestedUser+",recipient_id.eq."+requestedPeer+"),and(sender_id.eq."+requestedPeer+",recipient_id.eq."+requestedUser+")"),privateHistoryLimit);
  if(chatPeer!==requestedPeer||currentUser?.id!==requestedUser)return;
- chatConfirmedCache=(data||[]).reverse();
+ historyButton(false).hidden=!more;chatConfirmedCache=(data||[]).reverse();
  chatSaveSnapshot(requestedPeer,chatConfirmedCache);
  chatLastFetchAt=Date.now();
  chatCachePeer=requestedPeer;
@@ -2363,6 +2389,7 @@ function groupScrollWireUserGestures(){
 }
 
 async function groupOpen(group){
+ groupHistoryLimit=150;historyButton(true).hidden=true;
  if(groupMessageRefreshTimer){clearTimeout(groupMessageRefreshTimer);groupMessageRefreshTimer=null}
  if(groupChannel){supabaseClient.removeChannel(groupChannel);groupChannel=null}
  groupReplyTarget=null;groupUpdateReplyPreview();
@@ -2471,10 +2498,9 @@ async function groupLoadMessages(){
  if(groupPolling||!chatActiveGroup||!currentUser)return;
  groupPolling=true;const groupId=chatActiveGroup.id,userId=currentUser.id;groupMessageLastFetched=Date.now();
  try{
-  const {data,error}=await supabaseClient.from("chat_group_messages").select("id,sender_id,body,created_at").eq("group_id",groupId).order("created_at",{ascending:false}).limit(150);
-  if(error)throw error;
+  const {data,more}=await fetchMessageWindow(()=>supabaseClient.from("chat_group_messages").select("id,sender_id,body,created_at").eq("group_id",groupId),groupHistoryLimit);
   if(!chatActiveGroup||chatActiveGroup.id!==groupId||currentUser?.id!==userId)return;
-  const items=(data||[]).reverse(),signature=uiLanguage+"|"+items.map(m=>m.id+":"+chatRemarkFor(m.sender_id)).join(",");
+  historyButton(true).hidden=!more;const items=(data||[]).reverse(),signature=uiLanguage+"|"+items.map(m=>m.id+":"+chatRemarkFor(m.sender_id)+":"+m.body).join(",");
   if(signature===groupLastSignature){if(groupReceiptState.groupId===groupId)groupReceiptState.messagesReady=true;void groupReceiptMarkRead();return;}
   groupLastSignature=signature;
   groupRenderMessages(items);
