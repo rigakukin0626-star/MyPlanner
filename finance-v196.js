@@ -249,7 +249,7 @@ const dateNumber=d=>{
  return check.getUTCFullYear()===y&&check.getUTCMonth()===m-1&&check.getUTCDate()===day?t:NaN;
 };
 function captureFinanceDay(persist=true,force=false){
- if(!hasRecords()||cloud==="conflict")return false;
+ if((!hasRecords()&&!doc.snapshots?.length&&!doc.investmentSnapshots?.length)||cloud==="conflict")return false;
  const today=japanFinanceDate(),netValue=totals().net;
  const investedValue=doc.holdings.length?doc.holdings.reduce((sum,x)=>sum+priceValue(x),0):(doc.investmentSnapshots?.length?0:null);
  const quoteCount=doc.holdings.filter(x=>qty(x)>0&&liveQuote(x)).length;
