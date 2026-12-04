@@ -60,6 +60,7 @@ const delivery=(()=>{
  }
  async function patch(e,change){Object.assign(e,change);await save(e);if(active(e.uid)&&entries.has(e.id)){entries.set(e.id,e);paint()}}
  function timed(run,ms=20000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);return Promise.resolve().then(()=>run(controller.signal)).finally(()=>clearTimeout(timer))}
+ function boundedUpload(run){let timer;return Promise.race([Promise.resolve().then(run),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo upload timeout")),60000)})]).finally(()=>clearTimeout(timer))}
  async function find(e){
   const {data,error}=await timed(signal=>supabaseClient.from(table(e)).select(fields(e)).eq("id",e.id).eq("sender_id",e.uid).eq(e.group?"group_id":"recipient_id",e.peer).maybeSingle().abortSignal(signal));
   if(error)throw error;return data;
@@ -69,7 +70,7 @@ const delivery=(()=>{
   if(!active(e.uid,generation))return;
   await del(e.id);if(!active(e.uid,generation))return;entries.delete(e.id);release(e.id);
   if(target(e.group)===e.peer){
-   if(e.group){groupLastSignature="";groupScheduleRefresh()}else{chatAppendRealtime(row);scheduleChatReconcile()}
+   if(e.group){groupLastSignature="";groupRenderMessages(orderedChatRows([...groupConfirmedItems,row]));groupScheduleRefresh()}else{chatAppendRealtime(row);scheduleChatReconcile()}
   }
   paint();
  }
@@ -86,7 +87,7 @@ const delivery=(()=>{
    }
    if(e.file&&!e.uploaded){
     await patch(e,{status:"uploading"});if(!valid())return;
-    const {error}=await supabaseClient.storage.from("chat-photos").upload(e.path,e.file,{contentType:e.file.type,upsert:false});
+    const {error}=await boundedUpload(()=>supabaseClient.storage.from("chat-photos").upload(e.path,e.file,{contentType:e.file.type,upsert:false}));
     if(!valid())return;
     if(error&&!(/already exists|duplicate/i.test(String(error.message||""))||Number(error.statusCode||error.status)===409))throw error;
     await patch(e,{uploaded:true});if(!valid())return;
@@ -101,6 +102,8 @@ const delivery=(()=>{
   }catch(error){
    if(!valid())return;
    const attempts=(e.attempts||0)+1,retryable=transient(error);
+   // Only delete an uploaded file after a definitive write rejection and a successful absence check.
+   if(!retryable&&e.path&&e.uploaded){try{const row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}await clean(e.path,e.uid);if(!valid())return;e.uploaded=false}catch(cleanupError){console.warn("Photo retained for retry",cleanupError)}}
    await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:String(error?.message||error)});
    if(target(e.group)===e.peer)report(e.group,error);
   }
