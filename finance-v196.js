@@ -236,7 +236,7 @@ function openCashFlowMonth(k){
  const signed=v=>Number.isFinite(v)?(v>0?'+':'')+currencyMoney(v):'—';
  const box=document.createElement('dialog');box.className='fin-dialog fin-month-detail';
  const summary='<div class="fin-month-summary"><div class="fin-month-net"><small>'+syncWords('当月结余','月間収支','Monthly balance')+' · '+h(selectedRecordCurrency())+'</small><strong>'+signed(net)+'</strong></div><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>'+currencyMoney(m.expense)+'</b></div></div></div>';
- box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+categoryBreakdown(k)+monthlyBudgetReport(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
+ box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+monthlyBudgetReport(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
  if(modal?.open)modal.close();
  document.body.append(box);modal=box;
  box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});
@@ -638,13 +638,28 @@ function storeMonthlyBudget(month,category,limit,currency){
  doc.budgets.push({category,limit:Number(limit),currency,month,...(historical?{historical:true}:{})});
 }
 function monthlyBudgetReport(month){
- const rows=budgetRowsForMonth(month),current=japanFinanceDate().slice(0,7);
- const body=rows.map(b=>{
-  const c=budgetCurrency(b),used=spentFor(b.category,c,month),limit=Number(b.limit),valid=Number.isFinite(used)&&limit>0,ratio=valid?used/limit*100:0;
-  return '<button type="button" class="fin-month-budget-row" data-fin-month-budget="'+h(b.category)+'"><span class="fin-month-budget-head"><strong>'+h(t(b.category))+'</strong><span>'+(valid?nativeMoney(used,c):'—')+' / '+nativeMoney(limit,c)+'</span></span><span class="fin-month-budget-track"><i class="'+(valid&&ratio>100?'over':'')+'" style="width:'+Math.min(100,Math.max(0,ratio))+'%"></i></span><span class="fin-month-budget-meta"><small>'+t('remaining')+' '+(valid?nativeMoney(limit-used,c):'—')+'</small><small>'+(valid?ratio.toFixed(1)+'%':'—')+'</small></span></button>';
+ const budgets=new Map(budgetRowsForMonth(month).map(b=>[b.category,b])),current=japanFinanceDate().slice(0,7),target=selectedRecordCurrency(),totals=new Map();
+ for(const x of doc.transactions){
+  if(x.kind!=='expense'||x.date.slice(0,7)!==month)continue;
+  const key=x.category||'other';totals.set(key,(totals.get(key)??0)+bookedValue(x,target));
+ }
+ const total=[...totals.values()].reduce((sum,v)=>sum+v,0),shareValid=Number.isFinite(total)&&total>=0&&[...totals.values()].every(v=>Number.isFinite(v)&&v>=0);
+ const categories=[...new Set([...totals.keys(),...budgets.keys()])].sort((a,b)=>(Number.isFinite(totals.get(b))?totals.get(b):0)-(Number.isFinite(totals.get(a))?totals.get(a):0));
+ const body=categories.map(key=>{
+  const b=budgets.get(key),actual=totals.get(key)??0,share=shareValid?(total>0?actual/total*100:0):NaN;
+  const header='<span class="fin-month-budget-head"><strong>'+h(t(key))+'</strong><span class="fin-month-actual">'+currencyMoney(actual)+'</span></span>';
+  const shareText='<span class="fin-month-share-label">'+syncWords('支出占比','支出構成比','Share of spending')+' '+(Number.isFinite(share)?share.toFixed(1)+'%':'—')+'</span>';
+  const canEdit=catKeys.includes(key),open=canEdit?'<button type="button" class="fin-month-budget-row fin-month-combined-row" data-fin-month-budget="'+h(key)+'">':'<div class="fin-month-budget-row fin-month-combined-row">';
+  const close=canEdit?'</button>':'</div>';
+  if(!b)return open+header+shareText+'<span class="fin-month-budget-meta"><small>'+syncWords('未设置该月预算','この月の予算未設定','No budget set for this month')+'</small>'+(canEdit?'<small class="fin-month-set-budget">＋ '+syncWords('设置预算','予算設定','Set budget')+'</small>':'')+'</span>'+close;
+  const c=budgetCurrency(b),used=spentFor(key,c,month),limit=Number(b.limit),valid=Number.isFinite(used)&&used>=0&&Number.isFinite(limit)&&limit>0,ratio=valid?used/limit*100:0;
+  const budgetText=t('limit')+' '+nativeMoney(limit,c)+(c!==target?' · '+h(c):'');
+  const foreign=c!==target?'<small>'+t('used')+' '+(valid?nativeMoney(used,c):'—')+'</small>':'';
+  return open+header+shareText+'<span class="fin-month-budget-meta fin-month-limit-line"><small>'+budgetText+'</small>'+foreign+'</span><span class="fin-month-budget-track" aria-hidden="true"><i class="'+(valid&&ratio>100?'over':'')+'" style="width:'+Math.min(100,Math.max(0,ratio))+'%"></i></span><span class="fin-month-budget-meta"><small>'+t('remaining')+' '+(valid?nativeMoney(limit-used,c):'—')+'</small><small>'+syncWords('预算使用率','予算使用率','Budget used')+' '+(valid?ratio.toFixed(1)+'%':'—')+'</small></span>'+close;
  }).join('');
- const note=month<current?syncWords('旧版未记录预算月份，缺少的历史预算可手动补录。','旧版に月別予算がない場合は手動で補完してください。','Missing historical budgets can be entered manually; older versions did not record months.'):syncWords('按实际支出与当月预算比较。','実際の支出を月間予算と比較します。','Actual spending compared with monthly budget.');
- return section(t('limit'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(body||'<p class="fin-empty">'+syncWords('暂无该月预算记录','この月の予算記録なし','No budget records for this month')+'</p>'),'fin-month-budget-section');
+ const note=syncWords('支出占比按总支出计算；进度条仅表示预算使用率。','支出構成比は総支出に対する割合、バーは予算使用率です。','Share is based on total spending; bars show budget usage only.');
+ const history=month<current?'<p class="fin-note">'+syncWords('缺少的历史预算可手动补录。','未記録の過去の予算は手動で設定できます。','Missing historical budgets can be entered manually.')+'</p>':'';
+ return section(syncWords('分类支出与预算','支出内訳と予算','Spending and budgets'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(!shareValid?'<p class="fin-note">'+conversionNote()+'</p>':'')+(body||'<p class="fin-empty">'+t('noData')+'</p>')+history,'fin-month-budget-section');
 }
 function budgetView(){
  const month=japanFinanceDate().slice(0,7);
