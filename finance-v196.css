@@ -102,3 +102,34 @@ dialog.fin-dialog.fin-account-detail{height:min(440px,76dvh)!important}
 .fin-account-detail .fin-actions button{background:var(--field);color:var(--ink);border:1px solid var(--line)}
 .fin-repay-foreign[hidden]{display:none!important}
 .fin-repay-preview{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+
+
+/* v270.4 — one theme-aware monthly report material and accurate expense shares */
+.fin-month-detail{--month-surface:linear-gradient(143deg,#f7f8fc 0%,#eef1f6 58%,#e6ebf3 100%);--month-border:rgba(85,101,132,.14);--month-track:rgba(102,123,157,.16);--month-fill:linear-gradient(90deg,#738db9,#96b2d7)}
+html[data-theme="dark"] .fin-month-detail{--month-surface:radial-gradient(ellipse 110% 120% at -25% -40%,rgba(101,76,120,.13),transparent 80%),linear-gradient(143deg,#211a2a 0%,#19151f 48%,#15131b 76%,#1b1623 100%);--month-border:rgba(165,143,189,.15);--month-track:rgba(155,134,179,.15);--month-fill:linear-gradient(90deg,#78618f,#b19acb)}
+dialog.fin-dialog.fin-month-detail>form>header{padding-right:0!important}
+dialog.fin-dialog.fin-month-detail>form>header button{position:static!important;flex-shrink:0;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--month-border);background:transparent!important;color:var(--muted)}
+dialog.fin-dialog.fin-month-detail>form>.fin-dialog-fields{padding:8px 1px 18px!important;scrollbar-width:thin}
+dialog.fin-month-detail .fin-month-summary,dialog.fin-month-detail .fin-card{box-sizing:border-box;min-width:0;margin:0 0 14px!important;padding:16px!important;border-radius:20px!important;border:1px solid var(--month-border)!important;background:var(--month-surface)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important}
+dialog.fin-month-detail .fin-month-net{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--month-border)}
+dialog.fin-month-detail .fin-month-net strong{font-size:clamp(25px,7vw,34px);line-height:1.25;color:var(--ink)}
+dialog.fin-month-detail .fin-stats{margin:0;gap:12px}
+dialog.fin-month-detail .fin-stats b{font-size:clamp(17px,4.8vw,23px);line-height:1.3}
+html[data-theme="dark"] dialog.fin-month-detail .fin-positive{color:#b8dfc9!important}
+dialog.fin-month-detail .fin-section-title{margin:0 0 10px}
+dialog.fin-month-detail .fin-section-title h2{font-size:18px}
+.fin-category.fin-category-share{margin:0 0 13px;display:grid;gap:8px}
+.fin-category.fin-category-share:last-child{margin-bottom:0}
+.fin-category-share .fin-category-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.fin-category-share .fin-category-head>span:first-child{min-width:0;overflow-wrap:anywhere}
+.fin-category-share .fin-category-meta{display:flex;align-items:baseline;justify-content:flex-end;gap:7px;flex-wrap:wrap;text-align:right;min-width:0}
+.fin-category-share .fin-category-meta strong{font-size:13px;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fin-category-share .fin-category-meta small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+dialog.fin-month-detail .fin-category-share>i{display:block;width:100%;height:7px;border-radius:999px;background:var(--month-track)!important;overflow:hidden}
+dialog.fin-month-detail .fin-category-share>i>b{display:block;height:100%;min-width:0!important;border-radius:999px;background:var(--month-fill)!important}
+dialog.fin-month-detail .fin-entry,dialog.fin-month-detail .fin-entry :is(.fin-entry-identity,.fin-entry-value,.fin-entry-copy){background:transparent!important;box-shadow:none!important}
+dialog.fin-month-detail .fin-entry{padding:11px 0;border-bottom:1px solid var(--month-border)!important}
+dialog.fin-month-detail .fin-entry:last-child{border-bottom:0!important;padding-bottom:0}
+dialog.fin-month-detail .fin-entry-icon{background:var(--month-track)!important;border:1px solid var(--month-border)}
+dialog.fin-month-detail>form>footer{background:transparent!important;border-top:1px solid var(--month-border)!important}
+html[data-theme="dark"] dialog.fin-month-detail>form>footer button{background:linear-gradient(137deg,#594368 0%,#453351 57%,#33283e 100%)!important;border:1px solid var(--month-border)!important;color:#f4eef9!important}
