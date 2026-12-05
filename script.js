@@ -1092,9 +1092,9 @@ async function chatDownloadImageUrl(path){
  const active=()=>uid&&currentUser?.id===uid&&generation===delivery.epoch();
  if(!active()||!chatPhotoPathValid(path))throw Error("Invalid photo session or path");
  const cached=chatCachedPhoto(path);if(cached?.startsWith("blob:"))return cached;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);let authTimer;
  try{
-  const {data,error}=await supabaseClient.auth.getSession();
+  const {data,error}=await Promise.race([supabaseClient.auth.getSession(),new Promise((_,reject)=>{authTimer=setTimeout(()=>reject(Error("Photo authentication timeout")),8000)})]);
   const session=data?.session;
   if(error||!active()||session?.user?.id!==uid||!session.access_token)throw error||Error("Photo session changed");
   const endpoint=SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/authenticated/chat-photos/"+path.split("/").map(encodeURIComponent).join("/");
@@ -1103,7 +1103,7 @@ async function chatDownloadImageUrl(path){
   const blob=await response.blob();
   if(!active()||!blob.size)throw Error("Photo session changed or empty response");
   return chatRememberPhotoUrl(path,URL.createObjectURL(blob),CHAT_PHOTO_TTL,blob.size);
- }finally{clearTimeout(timer)}
+ }finally{clearTimeout(timer);clearTimeout(authTimer)}
 }
 function chatClearMediaWarmup(){
  chatWarmedPhotos.clear();chatPhotoWarmTasks.clear();
@@ -1279,6 +1279,8 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
  const setPhoto=(url,requestId,allowDownload)=>{
   if(!wrap.isConnected||requestId!==activeRequest)return;
   img.onerror=()=>{
+   if(requestId!==activeRequest)return;
+   clearTimeout(photoTimer);
    if(allowDownload){
     // A previously issued signed URL can be rejected by an image request,
     // even if createSignedUrl succeeded. Fall back to authorized download.
@@ -1308,7 +1310,7 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
   chatGetSignedImageUrl(path,priority?3:2).then(url=>setPhoto(url,id,!url.startsWith("blob:"))).catch(error=>{if(id===activeRequest)failed(error)});
  };
  retry.addEventListener("click",event=>{event.stopPropagation();load(true)});
- img.addEventListener("click",event=>{event.stopPropagation();if(img.src){const cached=chatCachedPhoto(path);if(cached)chatOpenPhotoPreview(cached);else chatGetSignedImageUrl(path,3).then(chatOpenPhotoPreview).catch(()=>{})}});
+ img.addEventListener("click",event=>{event.stopPropagation();if(img.src){const cached=chatCachedPhoto(path),uid=currentUser?.id,generation=delivery.epoch();if(cached)chatOpenPhotoPreview(cached);else chatGetSignedImageUrl(path,3).then(url=>{if(wrap.isConnected&&currentUser?.id===uid&&delivery.epoch()===generation)chatOpenPhotoPreview(url)}).catch(()=>{})}});
  wrap.append(img,retry);node.append(wrap);
  queueMicrotask(()=>{if(!wrap.isConnected)return;if(priority||chatCachedPhoto(path)||typeof IntersectionObserver==="undefined"){load();return}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();if(wrap.isConnected)load()}},{rootMargin:"400px"});observer.observe(wrap);setTimeout(()=>{if(!wrap.isConnected)observer.disconnect()},15000)});
 }
