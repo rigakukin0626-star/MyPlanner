@@ -890,6 +890,8 @@ async function loadChatFriends(){
  const {data:profiles}=await supabaseClient.from("chat_profiles").select("id,display_name").in("id",ids);
  const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));
  const {data:recent}=await supabaseClient.from("chat_messages").select("sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(200);
+ if(currentUser?.id!==verifiedUser.id||requestId!==chatFriendsRequestId)return;
+ chatWarmRecentPrivate((recent||[]).filter(m=>ids.includes(m.sender_id===verifiedUser.id?m.recipient_id:m.sender_id)));
  const last=new Map(),unread=new Map(),idSet=new Set(ids);
  for(const m of recent||[]){
   const other=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;
@@ -1034,77 +1036,114 @@ const CHAT_IMAGE_PREFIX="[myplanner-image]:";
 const chatImageUrlCache=new Map();
 const chatImageUrlRequests=new Map();
 const chatImageBlobUrls=new Set();
+const CHAT_PHOTO_TTL=10*60*1000,CHAT_PHOTO_LIMIT=48*1024*1024;
+let chatPhotoCacheBytes=0,chatPhotoRunning=0;
+const chatPhotoQueue=[];
+const chatWarmedPhotos=new Map(),chatPhotoWarmTasks=new Map();
+const chatPhotoPathValid=path=>/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/i.test(path);
+function chatForgetPhoto(path){
+ const old=chatImageUrlCache.get(path);if(!old)return;
+ chatPhotoCacheBytes-=old.bytes||0;
+ if(old.url.startsWith("blob:")){URL.revokeObjectURL(old.url);chatImageBlobUrls.delete(old.url)}
+ chatImageUrlCache.delete(path);chatWarmedPhotos.delete(path);
+}
 function chatRevokeImageBlobUrls(){
  for(const url of chatImageBlobUrls)URL.revokeObjectURL(url);
- chatImageBlobUrls.clear();
+ chatImageBlobUrls.clear();chatImageUrlCache.clear();chatPhotoCacheBytes=0;
 }
-function chatRememberPhotoUrl(path,url,ttl){
+function chatCachedPhoto(path){
+ const hit=chatImageUrlCache.get(path);
+ if(!hit||hit.uid!==currentUser?.id||hit.epoch!==delivery.epoch()||hit.expires<=Date.now())return null;
+ // Move recently used entries to the end for bounded LRU eviction.
+ chatImageUrlCache.delete(path);chatImageUrlCache.set(path,hit);
+ return hit.url;
+}
+function chatRememberPhotoUrl(path,url,ttl,bytes=0){
+ if(!currentUser)return url;
  const old=chatImageUrlCache.get(path);
- if(old?.url!==url&&old?.url?.startsWith("blob:")){
-  URL.revokeObjectURL(old.url);chatImageBlobUrls.delete(old.url);
+ if(old?.url===url)return url;
+ chatForgetPhoto(path);
+ chatImageUrlCache.set(path,{url,expires:Date.now()+ttl,bytes,uid:currentUser.id,epoch:delivery.epoch()});
+ chatPhotoCacheBytes+=bytes;
+ if(url.startsWith("blob:"))chatImageBlobUrls.add(url);
+ while(chatPhotoCacheBytes>CHAT_PHOTO_LIMIT||chatImageUrlCache.size>80){
+  const key=chatImageUrlCache.keys().next().value;if(key===path)break;chatForgetPhoto(key)
  }
- chatImageUrlCache.set(path,{url,expires:Date.now()+ttl});
- if(chatImageUrlCache.size>180){
-  for(const [key,value] of chatImageUrlCache){
-   if(value.expires<=Date.now()||chatImageUrlCache.size>135){
-    if(value.url?.startsWith("blob:")){URL.revokeObjectURL(value.url);chatImageBlobUrls.delete(value.url)}
-    chatImageUrlCache.delete(key);
-   }
-  }
- }
-}
-async function chatDownloadImageUrl(path){
- const requestedBy=currentUser?.id,generation=delivery.epoch();
- // Authenticated fallback: unlike public URLs, this is still checked against
- // storage.objects SELECT policies for the currently signed-in chat participant.
- const {data,error}=await supabaseClient.storage.from("chat-photos").download(path);
- if(error||!data)throw error||new Error("Photo download unavailable");
- if(!requestedBy||currentUser?.id!==requestedBy||generation!==delivery.epoch())throw new Error("Photo request session changed");
- const url=URL.createObjectURL(data);
- chatImageBlobUrls.add(url);
- chatRememberPhotoUrl(path,url,6*60*1000);
  return url;
 }
-/* v180: Private, bounded in-memory photo warmup.
-   Download a few recent group photos while the list is already visible.
-   Never use public Storage URLs or persist authenticated image blobs to disk.
-*/
-const chatWarmedPhotos=new Map();
-const chatPhotoWarmTasks=new Map();
+function chatCacheSentPhoto(path,bytes,mime,uid){
+ if(!chatPhotoPathValid(path)||uid!==currentUser?.id||!(bytes instanceof ArrayBuffer)||!bytes.byteLength||!mime?.startsWith("image/"))return;
+ if(chatCachedPhoto(path))return;
+ const blob=new Blob([bytes],{type:mime});
+ chatRememberPhotoUrl(path,URL.createObjectURL(blob),CHAT_PHOTO_TTL,blob.size);
+}
+function chatPumpPhotos(){
+ while(chatPhotoRunning<3&&chatPhotoQueue.length){
+  chatPhotoQueue.sort((a,b)=>b.priority-a.priority);
+  const job=chatPhotoQueue.shift();chatPhotoRunning++;
+  Promise.resolve().then(job.run).then(job.resolve,job.reject).finally(()=>{chatPhotoRunning--;chatPumpPhotos()});
+ }
+}
+function chatSchedulePhoto(run,priority){
+ return new Promise((resolve,reject)=>{chatPhotoQueue.push({run,priority,resolve,reject});chatPumpPhotos()});
+}
+async function chatDownloadImageUrl(path){
+ const uid=currentUser?.id,generation=delivery.epoch();
+ const active=()=>uid&&currentUser?.id===uid&&generation===delivery.epoch();
+ if(!active()||!chatPhotoPathValid(path))throw Error("Invalid photo session or path");
+ const cached=chatCachedPhoto(path);if(cached?.startsWith("blob:"))return cached;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const {data,error}=await supabaseClient.auth.getSession();
+  const session=data?.session;
+  if(error||!active()||session?.user?.id!==uid||!session.access_token)throw error||Error("Photo session changed");
+  const endpoint=SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/authenticated/chat-photos/"+path.split("/").map(encodeURIComponent).join("/");
+  const response=await fetch(endpoint,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token},signal:controller.signal,cache:"no-store"});
+  if(!response.ok)throw Error("Photo download HTTP "+response.status);
+  const blob=await response.blob();
+  if(!active()||!blob.size)throw Error("Photo session changed or empty response");
+  return chatRememberPhotoUrl(path,URL.createObjectURL(blob),CHAT_PHOTO_TTL,blob.size);
+ }finally{clearTimeout(timer)}
+}
 function chatClearMediaWarmup(){
- chatWarmedPhotos.clear();
- chatPhotoWarmTasks.clear();
- groupPrefetchedMessages.clear();
- groupMessagePreloadTasks.clear();
- groupPrefetchScheduled.clear();
+ chatWarmedPhotos.clear();chatPhotoWarmTasks.clear();
+ for(const job of chatPhotoQueue.splice(0))job.reject(Error("Photo session changed"));
+ groupPrefetchedMessages.clear();groupMessagePreloadTasks.clear();groupPrefetchScheduled.clear();
 }
 function chatHasWarmedPhoto(path){
  const image=chatWarmedPhotos.get(path);
- return Boolean(image&&image.complete&&image.naturalWidth>0);
+ return Boolean(chatCachedPhoto(path)&&image&&image.complete&&image.naturalWidth>0);
 }
 function chatWarmPhoto(path){
- const userId=currentUser?.id,generation=delivery.epoch();
- if(!userId||!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif)$/i.test(path))return Promise.resolve(false);
+ const uid=currentUser?.id,generation=delivery.epoch();
+ if(!uid||!chatPhotoPathValid(path)||document.hidden||navigator.connection?.saveData)return Promise.resolve(false);
  if(chatHasWarmedPhoto(path))return Promise.resolve(true);
  if(chatPhotoWarmTasks.has(path))return chatPhotoWarmTasks.get(path);
  const task=(async()=>{
-  // Authorized downloads are cached only in memory as per-session blob URLs.
-  const url=chatImageUrlCache.get(path)?.url?.startsWith("blob:")?
-   chatImageUrlCache.get(path).url:await chatDownloadImageUrl(path);
-  if(currentUser?.id!==userId||generation!==delivery.epoch())return false;
-  const image=new Image();
-  image.decoding="async";image.src=url;
-  try{if(typeof image.decode==="function")await image.decode();
-   else await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject});
-  }catch{return false}
-  if(currentUser?.id!==userId||generation!==delivery.epoch()||!image.naturalWidth)return false;
+  const url=await chatGetSignedImageUrl(path,0);
+  if(currentUser?.id!==uid||generation!==delivery.epoch())return false;
+  const image=new Image();image.decoding="async";
+  const loaded=new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url});
+  let timer;
+  try{await Promise.race([loaded,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo decode timeout")),12000)})])}finally{clearTimeout(timer)}
+  if(currentUser?.id!==uid||generation!==delivery.epoch()||!image.naturalWidth)return false;
   chatWarmedPhotos.set(path,image);
-  // Bound retained decoded bitmaps to avoid iPhone memory pressure.
-  while(chatWarmedPhotos.size>3)chatWarmedPhotos.delete(chatWarmedPhotos.keys().next().value);
+  while(chatWarmedPhotos.size>6)chatWarmedPhotos.delete(chatWarmedPhotos.keys().next().value);
   return true;
  })().catch(()=>false).finally(()=>{if(chatPhotoWarmTasks.get(path)===task)chatPhotoWarmTasks.delete(path)});
- chatPhotoWarmTasks.set(path,task);
- return task;
+ chatPhotoWarmTasks.set(path,task);return task;
+}
+function chatWarmRecentPrivate(rows){
+ if(!currentUser||document.hidden||navigator.connection?.saveData)return;
+ const uid=currentUser.id,paths=[];
+ for(const item of rows||[]){
+  if(paths.length>=4)break;
+  if(item.sender_id!==uid&&item.recipient_id!==uid)continue;
+  if(typeof item.body!=="string"||!item.body.startsWith(CHAT_IMAGE_PREFIX))continue;
+  const path=item.body.slice(CHAT_IMAGE_PREFIX.length);
+  if(chatPhotoPathValid(path)&&!paths.includes(path))paths.push(path);
+ }
+ for(const path of paths)void chatWarmPhoto(path);
 }
 const groupPrefetchedMessages=new Map();
 const groupMessagePreloadTasks=new Map();
@@ -1164,35 +1203,34 @@ function groupShowPrefetchedMessages(groupId){
  return true;
 }
 
-async function chatGetSignedImageUrl(path){
- const uid=currentUser?.id,generation=delivery.epoch();const active=()=>uid&&currentUser?.id===uid&&delivery.epoch()===generation;
- if(!active())throw Error("Photo session changed");
- const preloading=chatPhotoWarmTasks.get(path);
- if(preloading)try{await preloading}catch{}
- if(!active())throw Error("Photo session changed");
- const cached=chatImageUrlCache.get(path);
- if(cached?.expires>Date.now())return cached.url;
- if(chatImageUrlRequests.has(path))return chatImageUrlRequests.get(path);
- const request=(async()=>{
-  try{
-   const {data,error}=await supabaseClient.storage.from("chat-photos").createSignedUrl(path,3600);
-   if(error||!data?.signedUrl)throw error||new Error("Photo URL unavailable");
+async function chatGetSignedImageUrl(path,priority=1){
+ const uid=currentUser?.id,generation=delivery.epoch(),active=()=>uid&&currentUser?.id===uid&&delivery.epoch()===generation;
+ if(!active()||!chatPhotoPathValid(path))throw Error("Photo session changed or invalid path");
+ const cached=chatCachedPhoto(path);if(cached)return cached;
+ if(chatImageUrlRequests.has(path)){
+  const pending=chatImageUrlRequests.get(path);
+  // Promote a queued prefetch when the corresponding photo becomes visible.
+  for(const job of chatPhotoQueue)if(job.run===pending.run)job.priority=Math.max(job.priority,priority);
+  return pending.promise;
+ }
+ const run=async()=>{
+  if(!active())throw Error("Photo session changed");
+  try{return await chatDownloadImageUrl(path)}
+  catch(downloadError){
    if(!active())throw Error("Photo session changed");
-    chatRememberPhotoUrl(path,data.signedUrl,50*60*1000);
-   return data.signedUrl;
-  }catch(signedError){
-   // Some iOS/network configurations fail signed-URL issuance or delivery.
-   // Try the authenticated download method before showing an error.
-   try{if(!active())throw Error("Photo session changed");return await chatDownloadImageUrl(path)}
-   catch(downloadError){
-    const error=new Error("Photo access failed. Storage SELECT permission or the original photo may be missing.");
-    error.cause={signed:signedError?.message,download:downloadError?.message};
-    throw error;
-   }
+   let timer;
+   try{
+    const {data,error}=await Promise.race([supabaseClient.storage.from("chat-photos").createSignedUrl(path,3600),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo URL timeout")),12000)})]);
+    if(error||!data?.signedUrl||!active())throw error||Error("Photo URL unavailable");
+    return chatRememberPhotoUrl(path,data.signedUrl,5*60*1000);
+   }catch(signedError){const error=Error("Photo access failed");error.cause={signed:signedError?.message,download:downloadError?.message};throw error}
+   finally{clearTimeout(timer)}
   }
- })();
- chatImageUrlRequests.set(path,request);
- try{const url=await request;if(!active())throw Error("Photo session changed");return url}finally{if(chatImageUrlRequests.get(path)===request)chatImageUrlRequests.delete(path)}
+ };
+ const promise=chatSchedulePhoto(run,priority),pending={promise,run};
+ chatImageUrlRequests.set(path,pending);
+ try{const url=await promise;if(!active())throw Error("Photo session changed");return url}
+ finally{if(chatImageUrlRequests.get(path)===pending)chatImageUrlRequests.delete(path)}
 }
 function chatFitMediaFrame(wrap,img){
  // Display photos at their actual aspect ratio instead of leaving a wide,
@@ -1211,8 +1249,8 @@ function chatFitMediaFrame(wrap,img){
 function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
  const wrap=document.createElement("span");wrap.className="chat-media-frame chat-media-pending";
  const img=document.createElement("img");img.className="chat-photo";
- const warmed=chatWarmedPhotos.get(path);
- img.loading=priority||chatHasWarmedPhoto(path)?"eager":"lazy";img.decoding="async";
+ const warmed=chatHasWarmedPhoto(path)?chatWarmedPhotos.get(path):null;
+ img.loading="eager";img.decoding="async";
  if(priority)img.fetchPriority="high";
  if(warmed?.naturalWidth){
   img.width=warmed.naturalWidth;img.height=warmed.naturalHeight;
@@ -1223,8 +1261,9 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
  retry.textContent=chatText("照片无法读取 · 点击重试","写真を読み込めません · 再試行","Photo unavailable · Retry");
  retry.setAttribute("aria-label",retry.textContent);
  retry.addEventListener("pointerdown",event=>event.stopPropagation());
- let activeRequest=0;
+ let activeRequest=0,photoTimer=null;
  const failed=(error)=>{
+  clearTimeout(photoTimer);
   if(!wrap.isConnected)return;
   img.hidden=true;retry.hidden=false;wrap.classList.remove("chat-media-ready","chat-media-pending");
   if(isGroup)groupScrollPin();
@@ -1243,16 +1282,18 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
    if(allowDownload){
     // A previously issued signed URL can be rejected by an image request,
     // even if createSignedUrl succeeded. Fall back to authorized download.
-    chatDownloadImageUrl(path).then(downloadUrl=>setPhoto(downloadUrl,requestId,false)).catch(failed);
+    chatDownloadImageUrl(path).then(downloadUrl=>setPhoto(downloadUrl,requestId,false)).catch(error=>{if(requestId===activeRequest)failed(error)});
    }else failed(new Error("Image download or decoding failed"));
   };
   img.onload=()=>{
-   chatFitMediaFrame(wrap,img);
+   if(requestId!==activeRequest)return;
+   clearTimeout(photoTimer);chatFitMediaFrame(wrap,img);
    wrap.classList.remove("chat-media-pending");wrap.classList.add("chat-media-ready");
    img.alt=chatText("聊天照片","チャット写真","Chat photo");
    if(isGroup&&wrap.isConnected)groupScrollPin();
    else if(!isGroup&&Date.now()<chatAutoScrollUntil)chatScrollToLatest();
   };
+  clearTimeout(photoTimer);photoTimer=setTimeout(()=>{if(requestId===activeRequest)failed(Error("Photo display timeout"))},20000);
   img.hidden=false;retry.hidden=true;img.src=url;
  };
  const load=(force=false)=>{
@@ -1260,16 +1301,16 @@ function chatAttachStoredPhoto(node,path,isGroup=false,priority=false){
   wrap.classList.add("chat-media-pending");wrap.classList.remove("chat-media-ready");
   retry.hidden=true;img.hidden=false;
   if(force){
-   const old=chatImageUrlCache.get(path);
-   if(old?.url?.startsWith("blob:")){URL.revokeObjectURL(old.url);chatImageBlobUrls.delete(old.url)}
-   chatImageUrlCache.delete(path);chatWarmedPhotos.delete(path);
+   chatForgetPhoto(path);
   }
-  chatGetSignedImageUrl(path).then(url=>setPhoto(url,id,!url.startsWith("blob:"))).catch(failed);
+  const cached=chatCachedPhoto(path);
+  if(cached){setPhoto(cached,id,!cached.startsWith("blob:"));return}
+  chatGetSignedImageUrl(path,priority?3:2).then(url=>setPhoto(url,id,!url.startsWith("blob:"))).catch(error=>{if(id===activeRequest)failed(error)});
  };
  retry.addEventListener("click",event=>{event.stopPropagation();load(true)});
- img.addEventListener("click",event=>{event.stopPropagation();if(img.src)chatOpenPhotoPreview(img.src)});
+ img.addEventListener("click",event=>{event.stopPropagation();if(img.src){const cached=chatCachedPhoto(path);if(cached)chatOpenPhotoPreview(cached);else chatGetSignedImageUrl(path,3).then(chatOpenPhotoPreview).catch(()=>{})}});
  wrap.append(img,retry);node.append(wrap);
- queueMicrotask(load);
+ queueMicrotask(()=>{if(!wrap.isConnected)return;if(priority||chatCachedPhoto(path)||typeof IntersectionObserver==="undefined"){load();return}const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();if(wrap.isConnected)load()}},{rootMargin:"400px"});observer.observe(wrap);setTimeout(()=>{if(!wrap.isConnected)observer.disconnect()},15000)});
 }
 async function chatPrepareUploadFile(file){
  if(["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)&&file.size<=8*1024*1024)return file;
@@ -1364,16 +1405,16 @@ function chatBuildReplyBody(node,reply){
  const message=document.createElement("div");message.className="chat-reply-text";message.textContent=reply.text;
  node.append(quote,message);
 }
-function chatDisplayBody(node,body){
+function chatDisplayBody(node,body,priority=false){
  const reply=chatParseReply(body);
  if(reply)chatBuildReplyBody(node,reply);
- else chatMessageContent(node,body);
+ else chatMessageContent(node,body,priority);
 }
-function chatMessageContent(node,body){
+function chatMessageContent(node,body,priority=false){
  if(typeof body==="string"&&body.startsWith(CHAT_IMAGE_PREFIX)){
   const path=body.slice(CHAT_IMAGE_PREFIX.length);
   if(!/^([0-9a-f-]{36})\/([0-9a-f-]{36})\/([0-9a-f-]{36})\.(jpg|png|webp|gif)$/i.test(path)){node.textContent=chatText("图片格式无效","画像形式が無効です","Invalid photo format");return}
-  chatAttachStoredPhoto(node,path,false);
+  chatAttachStoredPhoto(node,path,false,priority);
 
  }else node.textContent=body;
 }
@@ -1584,13 +1625,14 @@ function chatRenderMessages(){
   }
  }
  const fragment=document.createDocumentFragment();
+ const priorityPhotos=new Set(confirmed.filter(m=>m.body?.startsWith(CHAT_IMAGE_PREFIX)).slice(-4).map(m=>String(m.id)));
  for(const item of confirmed){
   const div=document.createElement("div");div.className="chat-bubble"+(item.sender_id===currentUser.id?" mine":"");div.dataset.messageId=String(item.id);chatBubbleAvatar(div,item.sender_id);
   const replying=!item.photoUrl&&Boolean(chatParseReply(item.body));
   const body=document.createElement(replying?"div":"span");
   if(replying)chatMarkReplyBubble(div);
   if(item.photoUrl){const img=document.createElement("img");img.className="chat-photo";img.src=item.photoUrl;img.alt=chatText("聊天照片","チャット写真","Chat photo");body.append(img)}
-  else chatDisplayBody(body,item.body);
+  else chatDisplayBody(body,item.body,priorityPhotos.has(String(item.id)));
   const time=document.createElement("small");time.textContent=formatChatClock(item.created_at)+(item.sender_id===currentUser.id&&item.read_at?" · "+chatText("已读","既読","Read"):"");
   div.append(body,time);chatMessageActions(div,item);fragment.append(div);
  }
