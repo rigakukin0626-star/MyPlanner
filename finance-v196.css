@@ -133,3 +133,18 @@ dialog.fin-month-detail .fin-entry:last-child{border-bottom:0!important;padding-
 dialog.fin-month-detail .fin-entry-icon{background:var(--month-track)!important;border:1px solid var(--month-border)}
 dialog.fin-month-detail>form>footer{background:transparent!important;border-top:1px solid var(--month-border)!important}
 html[data-theme="dark"] dialog.fin-month-detail>form>footer button{background:linear-gradient(137deg,#594368 0%,#453351 57%,#33283e 100%)!important;border:1px solid var(--month-border)!important;color:#f4eef9!important}
+
+
+/* v270.5 — historical budget comparison */
+.fin-month-detail .fin-month-budget-section .fin-section-title{gap:8px;align-items:center}
+.fin-month-detail .fin-month-budget-section .fin-small{flex-shrink:0;border:1px solid var(--month-border);background:var(--month-track)!important;color:var(--ink);border-radius:12px;min-height:32px}
+.fin-month-budget-section .fin-note{font-size:11px;line-height:1.5;margin:8px 0 12px}
+.fin-month-budget-row{display:grid;gap:7px;width:100%;min-width:0;text-align:left;border:0;border-bottom:1px solid var(--month-border);border-radius:0;background:transparent!important;color:var(--ink);padding:12px 0;font:inherit;cursor:pointer}
+.fin-month-budget-row:last-child{border-bottom:0;padding-bottom:0}
+.fin-month-budget-head,.fin-month-budget-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-width:0}
+.fin-month-budget-head strong{font-size:13px}
+.fin-month-budget-head>span{font-size:12px;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+.fin-month-budget-meta small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fin-month-budget-track{height:7px;background:var(--month-track);border-radius:999px;overflow:hidden}
+.fin-month-budget-track i{display:block;height:100%;background:var(--month-fill);border-radius:999px}
+.fin-month-budget-track i.over{background:linear-gradient(90deg,#b65c73,#e39da7)}
