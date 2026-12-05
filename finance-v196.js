@@ -235,7 +235,7 @@ function openCashFlowMonth(k){
  const m=nativeMonthData(k),net=m.income-m.expense,close=syncWords('关闭','閉じる','Close');
  const signed=v=>Number.isFinite(v)?(v>0?'+':'')+currencyMoney(v):'—';
  const box=document.createElement('dialog');box.className='fin-dialog fin-month-detail';
- const summary='<div class="fin-month-net"><small>'+syncWords('当月结余','月間収支','Monthly balance')+' · '+h(selectedRecordCurrency())+'</small><strong>'+signed(net)+'</strong></div><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>'+currencyMoney(m.expense)+'</b></div></div>';
+ const summary='<div class="fin-month-summary"><div class="fin-month-net"><small>'+syncWords('当月结余','月間収支','Monthly balance')+' · '+h(selectedRecordCurrency())+'</small><strong>'+signed(net)+'</strong></div><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>'+currencyMoney(m.expense)+'</b></div></div></div>';
  box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+categoryBreakdown(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
  if(modal?.open)modal.close();
  document.body.append(box);modal=box;
@@ -243,18 +243,20 @@ function openCashFlowMonth(k){
  box.showModal();
 }
 function categoryBreakdown(ym=nowDate().slice(0,7)){
- const totals={},target=selectedRecordCurrency();
+ const totals=Object.create(null),target=selectedRecordCurrency();
  for(const x of doc.transactions){
   if(x.kind!=='expense'||x.date.slice(0,7)!==ym)continue;
   const category=x.category||'other',v=bookedValue(x,target);
   totals[category]=(totals[category]??0)+v;
  }
  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
- if(rows.some(([,v])=>!Number.isFinite(v)))return section(t('spending'),'','<p class="fin-note">'+conversionNote()+'</p>');
- const max=Math.max(1,...rows.map(([,v])=>v));
+ const total=rows.reduce((sum,[,v])=>sum+v,0);
+ if(!Number.isFinite(total)||rows.some(([,v])=>!Number.isFinite(v)||v<0))return section(t('spending'),'','<p class="fin-note">'+conversionNote()+'</p>');
  return section(t('spending'),'',
-  rows.map(([k,v])=>'<div class="fin-category"><div><span>'+t(k)+'</span><strong>'+currencyMoney(v)+'</strong></div><i><b style="width:'+Math.min(100,Math.max(0,v/max*100))+'%"></b></i></div>').join('')
-  ||'<p class="fin-empty">'+t('noData')+'</p>');
+  rows.filter(([,v])=>v>0).map(([k,v])=>{
+   const ratio=total>0?Math.min(100,Math.max(0,v/total*100)):0;
+   return '<div class="fin-category fin-category-share"><div class="fin-category-head"><span>'+h(t(k))+'</span><span class="fin-category-meta"><strong>'+currencyMoney(v)+'</strong><small>'+ratio.toFixed(1)+'%</small></span></div><i aria-hidden="true"><b style="width:'+ratio+'%"></b></i></div>';
+  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 /* v221 — daily valuations; JPY history is independent of display currency. */
 const japanFinanceDate=()=>{
