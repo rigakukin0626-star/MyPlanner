@@ -197,12 +197,13 @@ function financeStorageError(){return syncWords('本机保存失败，请检查�
 function persistFinance(){
  if(financeReadBlocked)throw Error(financeStorageError());
  const key=BASE+owner,mkey=META+owner;
- let prior=null,priorMeta=null,read=false,wrote=false;
+ let prior=null,priorMeta=null,read=false,wrote=false,rollbackFailed=false;
  try{prior=localStorage.getItem(key);priorMeta=localStorage.getItem(mkey);read=true;localStorage.setItem(key,JSON.stringify(doc));wrote=true;metadata()}
  catch(e){
-  if(read&&wrote){try{if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior);if(priorMeta===null)localStorage.removeItem(mkey);else localStorage.setItem(mkey,priorMeta)}catch(rollbackError){console.warn("Finance rollback storage error",rollbackError)}}
+  if(read&&wrote){try{if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior);if(priorMeta===null)localStorage.removeItem(mkey);else localStorage.setItem(mkey,priorMeta)}catch(rollbackError){rollbackFailed=true;console.warn("Finance rollback storage error",rollbackError)}}
   if(read){try{doc=prior===null?blank():validateFinance(JSON.parse(prior));ensurePrefs();const m=JSON.parse(priorMeta||'null');revision=m?.revision??null;dirty=Boolean(m?.dirty)}catch{financeReadBlocked=true}}
   else financeReadBlocked=true;
+  if(rollbackFailed)financeReadBlocked=true;
   syncNotice=financeStorageError();render();throw Error(syncNotice)
  }
 }
@@ -658,12 +659,7 @@ function storeMonthlyBudget(month,category,limit,currency){
  const current=japanFinanceDate().slice(0,7),historical=month<current;
  if(!validBudgetMonth(month)||month>current||!catKeys.includes(category)||!number(limit)||!CURRENCIES.includes(currency))throw Error(t('invalid'));
  // On first dated edit, preserve known current legacy defaults without fabricating prior months.
- if(!historical){
-  const legacy=doc.budgets.filter(b=>!b.month);
-  for(const b of legacy)if(!doc.budgets.some(x=>x.category===b.category&&validBudgetMonth(x.month)&&!x.historical&&x.month<=current)){
-   doc.budgets.push({category:b.category,limit:Number(b.limit),currency:budgetCurrency(b),month:current});
-  }
- }
+ if(!historical)migrateLegacyBudgets();
  doc.budgets=doc.budgets.filter(b=>!(b.category===category&&b.month===month));
  doc.budgets.push({category,limit:Number(limit),currency,month,...(historical?{historical:true}:{})});
 }
@@ -689,18 +685,18 @@ function monthlyBudgetReport(month){
  }).join('');
  const note=syncWords('支出占比按总支出计算；进度条仅表示预算使用率。','支出構成比は総支出に対する割合、バーは予算使用率です。','Share is based on total spending; bars show budget usage only.');
  const history=month<current?'<p class="fin-note">'+syncWords('缺少的历史预算可手动补录。','未記録の過去の予算は手動で設定できます。','Missing historical budgets can be entered manually.')+'</p>':'';
- return section(syncWords('分类支出与预算','支出内訳と予算','Spending and budgets'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(!shareValid?'<p class="fin-note">'+conversionNote()+'</p>':'')+(body||'<p class="fin-empty">'+t('noData')+'</p>')+history,'fin-month-budget-section');
+ return section(syncWords('分类支出与预算','支出内訳と予算','Spending and budgets'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(!shareValid||[...budgets.values()].some(b=>!Number.isFinite(spentFor(b.category,budgetCurrency(b),month)))?'<p class="fin-note">'+conversionNote()+'</p>':'')+(body||'<p class="fin-empty">'+t('noData')+'</p>')+history,'fin-month-budget-section');
 }
 function budgetView(){
  const month=japanFinanceDate().slice(0,7);
- const body=budgetRowsForMonth(month).map(b=>{
+ const budgetRows=budgetRowsForMonth(month),body=budgetRows.map(b=>{
   const currency=budgetCurrency(b),used=spentFor(b.category,currency,month);
   const valid=Number.isFinite(used),ratio=valid&&Number(b.limit)>0?Math.max(0,used/Number(b.limit)*100):0,pct=Math.min(100,ratio);
   return '<button class="fin-budget" data-fin-budget="'+h(b.category)+'"><div><strong>'+t(b.category)+' · '+h(currency)+'</strong><small>'+(valid?nativeMoney(used,currency):'—')+' / '+nativeMoney(b.limit,currency)+'</small></div>'+
    '<div class="fin-track"><span class="'+(valid&&used>b.limit?'over':'')+'" style="width:'+pct+'%"></span></div><div class="fin-budget-detail"><small>'+chartString('剩余','残り','Remaining')+' '+(valid?nativeMoney(Number(b.limit)-used,currency):'—')+'</small><small>'+(valid?ratio.toFixed(1)+'%':'—')+'</small></div></button>';
  }).join('');
  return section(t('budgets'),button('＋ '+t('budgets'),'budget'),
-  '<div class="fin-budget-month"><span>'+h(month)+' · '+chartString('本月预算','今月の予算','Monthly budget')+'</span>'+button('＋ '+t('addTx'),'tx')+'</div>'+(body||'<p class="fin-empty">'+t('noData')+'</p>'))+categoryBreakdown();
+  '<div class="fin-budget-month"><span>'+h(month)+' · '+chartString('本月预算','今月の予算','Monthly budget')+'</span>'+button('＋ '+t('addTx'),'tx')+'</div>'+(budgetRows.some(b=>!Number.isFinite(spentFor(b.category,budgetCurrency(b),month)))?'<p class="fin-note">'+conversionNote()+'</p>':'')+(body||'<p class="fin-empty">'+t('noData')+'</p>'))+categoryBreakdown();
 }
 function alerts(){
  const today=new Date(),now=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
@@ -1075,10 +1071,11 @@ function exportCSV(){
 function validateFinance(d){
   if(!d||d.version!==1||
    !['accounts','transactions','holdings','trades','budgets','snapshots'].every(k=>Array.isArray(d[k])&&d[k].length<30000))throw Error('Invalid backup');
-  const finite=(v,nonnegative=false)=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Math.abs(Number(v))<1e13&&(!nonnegative||Number(v)>=0);
+  const finite=(v,nonnegative=false)=>(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&Number.isFinite(Number(v))&&Math.abs(Number(v))<1e13&&(!nonnegative||Number(v)>=0);
   const currencyOf=a=>a.currency||'JPY';
   const importedRates=d.preferences?.rates||{};
   const rateFor=c=>c==='JPY'?1:Number(importedRates[c]);
+  if(Object.entries(importedRates).some(([c,v])=>!CURRENCIES.includes(c)||!finite(v,true)||Number(v)<=0||Number(v)>=1e7))throw Error('Invalid FX rate');
   if(d.preferences?.display&&!CURRENCIES.includes(d.preferences.display))throw Error('Invalid display currency');
    if(d.preferences?.record&&!CURRENCIES.includes(d.preferences.record))throw Error('Invalid recorded currency');
   if(d.accounts.some(a=>!a||typeof a.id!=='string'||typeof a.name!=='string'||
@@ -1086,7 +1083,7 @@ function validateFinance(d){
     !CURRENCIES.includes(currencyOf(a))||!finite(a.opening,a.type==='credit')||
     (importedRates[currencyOf(a)]!=null&&!(rateFor(currencyOf(a))>0&&rateFor(currencyOf(a))<1e7))))throw Error('Invalid account or FX rate');
   if(d.transactions.some(z=>!z||typeof z.id!=='string'||typeof z.date!=='string'||
-    !['income','expense','transfer','adjust'].includes(z.kind)||!finite(z.amount,z.kind!=='adjust')||
+    !['income','expense','transfer','adjust'].includes(z.kind)||!finite(z.amount,z.kind!=='adjust')||(z.note!=null&&typeof z.note!=='string')||(z.category!=null&&typeof z.category!=='string')||
     (z.jpy!=null&&!finite(z.jpy,true))||
     (z.toAmount!=null&&!finite(z.toAmount,true))))throw Error('Invalid transaction');
   if(d.holdings.some(z=>!z||typeof z.id!=='string'||!CURRENCIES.includes(z.currency||'JPY')||
@@ -1257,7 +1254,7 @@ async function upload(){
 }
 function useCloud(){
  if(!remote?.payload||!confirm(t('replace')))return;
- validateFinance(remote.payload);
+ validateFinance(remote.payload);if(!Number.isInteger(remote.revision)||remote.revision<0)throw Error('Invalid revision');
  const old=localStorage.getItem(BASE+owner);if(old)localStorage.setItem(BASE+owner+'.backup.'+Date.now(),old);
  doc=remote.payload;ensurePrefs();revision=remote.revision;dirty=false;financeReadBlocked=false;persistFinance();cloud='synced';render();
 }
