@@ -751,6 +751,63 @@ function reconcile(a){
   if(delta)doc.transactions.push({id:id(),kind:'adjust',from:a.id,to:null,amount:delta,date:nowDate(),created:Date.now(),category:'other',note:t('adjust')});
  });
 }
+function repaymentLabel(){return syncWords('信用卡还款','カード返済','Credit card repayment')}
+function repaymentSource(a){return !!a&&!credit(a)}
+function repaymentTotal(card,month=japanFinanceDate().slice(0,7)){
+ return doc.transactions.filter(x=>x.kind==='transfer'&&x.to===card.id&&repaymentSource(account(x.from))&&x.date.slice(0,7)===month)
+ .reduce((sum,x)=>sum+Number(x.toAmount??x.amount),0);
+}
+function makeRepayment(cardId,v){
+ const card=account(cardId),from=account(v.from),amount=Number(v.amount),date=v.date;
+ if(!credit(card)||!repaymentSource(from)||!number(amount)||!Number.isFinite(dateNumber(date))||date>japanFinanceDate())throw Error(t('invalid'));
+ const outstanding=balances().get(card.id);
+ if(amount>outstanding+0.000001)throw Error(syncWords('还款金额不能超过当前欠款','返済額が現在の未払残高を超えています','Repayment exceeds outstanding balance'));
+ const debit=from.currency===card.currency?amount:Number(v.debit);
+ if(!number(debit))throw Error(t('invalid'));
+ const fx=rate(from.currency);
+ return {id:id(),kind:'transfer',from:from.id,to:card.id,amount:debit,toAmount:amount,fx,bookingRates:{...doc.preferences.rates},jpy:fx===null?null:Number((debit*fx).toFixed(6)),date,created:Date.now(),category:'other',note:repaymentLabel()};
+}
+function addRepayment(card){
+ const openedOwner=owner, sources=doc.accounts.filter(repaymentSource),outstanding=balances().get(card.id);
+ if(!sources.length){alert(syncWords('请先添加付款账户','支払口座を先に登録してください','Add a payment account first'));return}
+ if(!(outstanding>0)){alert(syncWords('当前没有待还欠款','現在の未払残高はありません','No outstanding balance'));return}
+ const preferred=sources.find(a=>a.currency===card.currency)||sources[0];
+ dialog(repaymentLabel(),
+  '<div class="fin-repay-summary"><small>'+syncWords('当前待还','現在の未払残高','Outstanding')+'</small><strong>'+nativeMoney(outstanding,card.currency)+'</strong></div>'+
+  pick(t('from'),'from',sources.map(a=>[a.id,a.name+' ('+a.currency+')']),preferred.id)+
+  field(syncWords('已还金额','返済額','Repaid amount')+' · '+h(card.currency),'amount','number','','min="0.000001" step="any" max="'+outstanding+'"')+
+  '<div class="fin-repay-foreign" hidden>'+field(syncWords('实际扣款金额','実際の引落額','Actual debit'),'debit','number','','min="0.000001" step="any"')+'</div>'+
+  field(syncWords('还款日期','返済日','Repayment date'),'date','date',japanFinanceDate(),'max="'+japanFinanceDate()+'"')+
+  '<p class="fin-note fin-repay-preview"></p><p class="fin-note">'+syncWords('还款记为账户转账，不重复计入消费支出。','返済は口座振替として記録し、支出に重複計上しません。','Recorded as an account transfer, not a second expense.')+'</p>',
+  v=>{if(owner!==openedOwner)throw Error(t('invalid'));doc.transactions.push(makeRepayment(card.id,v));return true},
+  box=>{
+   const from=box.querySelector('[name="from"]'),amount=box.querySelector('[name="amount"]'),foreign=box.querySelector('.fin-repay-foreign'),debit=foreign.querySelector('input'),preview=box.querySelector('.fin-repay-preview');
+   const update=()=>{
+    const a=account(from.value),other=a?.currency!==card.currency;foreign.hidden=!other;debit.disabled=!other;
+    foreign.querySelector('label>span').textContent=syncWords('实际扣款金额','実際の引落額','Actual debit')+' · '+(a?.currency||'');
+    const n=Number(amount.value);
+    preview.textContent=syncWords('还款后待还','返済後の未払残高','Remaining after repayment')+' · '+(number(n)&&n<=outstanding?nativeMoney(Math.max(0,outstanding-n),card.currency):nativeMoney(outstanding,card.currency));
+   };
+   from.addEventListener('change',()=>{debit.value='';update()});amount.addEventListener('input',update);update();
+  });
+}
+function openAccountDetail(a){
+ const isCard=credit(a),balance=balances().get(a.id),close=syncWords('关闭','閉じる','Close'),box=document.createElement('dialog');
+ box.className='fin-dialog fin-account-detail';
+ const label=isCard?syncWords('当前待还','現在の未払残高','Outstanding'):syncWords('当前余额','現在の残高','Current balance');
+ const summary='<div class="fin-repay-summary"><small>'+label+'</small><strong>'+nativeMoney(balance,a.currency)+'</strong></div>'+
+ (isCard?'<div class="fin-stats fin-repay-stats"><div><small>'+syncWords('本月已还','今月の返済額','Repaid this month')+'</small><b>'+nativeMoney(repaymentTotal(a),a.currency)+'</b></div><div><small>'+syncWords('每月还款日','毎月の返済日','Monthly due day')+'</small><b>'+ (a.dueDay?h(a.dueDay):'—')+'</b></div></div>':'');
+ box.innerHTML='<form method="dialog"><header><h2>'+h(a.name)+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+
+ (isCard?'<button type="button" class="fin-repay-primary" data-account-repay>'+syncWords('＋ 记录还款','＋ 返済を記録','＋ Record repayment')+'</button>':'')+
+ '<div class="fin-actions">'+button(t('edit'),'editAccount')+button(t('reconcile'),'reconcile')+'</div></div><footer><button type="submit">'+close+'</button></footer></form>';
+ const openedOwner=owner;
+ const next=fn=>{if(owner!==openedOwner)return;const live=account(a.id);box.close();if(live)fn(live)};
+ box.querySelector('[data-account-repay]')?.addEventListener('click',()=>next(addRepayment));
+ box.querySelector('[data-fin-action="editAccount"]').onclick=()=>next(addAccount);
+ box.querySelector('[data-fin-action="reconcile"]').onclick=()=>next(reconcile);
+ if(modal?.open)modal.close();document.body.append(box);modal=box;
+ box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});box.showModal();
+}
 function addTx(){
  if(!doc.accounts.length)return alert(t('noAccounts'));
  const opts=accountOpts(),initial=(opts.find(([key])=>account(key)?.currency===selectedRecordCurrency())||opts[0])[0];
@@ -1121,7 +1178,7 @@ function action(what,value){
  else if(what==='useCloud')useCloud();
  else if(what==='guest'){const d=localStorage.getItem(BASE+'guest');if(d&&confirm(t('replace'))){doc=JSON.parse(d);ensurePrefs();save()}}
  else if(what==='delete'&&confirm(t('confirm'))){doc.transactions=doc.transactions.filter(x=>x.id!==value);save()}
- else if(what==='accountDetail'){const a=account(value);if(a)dialog(t('accounts'),'<p class="fin-balance">'+nativeMoney(balances().get(a.id),a.currency)+''+'</p><div class="fin-actions">'+button(t('edit'),'editAccount')+button(t('reconcile'),'reconcile')+'</div>',()=>true,b=>{b.querySelector('[data-fin-action="editAccount"]').onclick=()=>{b.close();addAccount(a)};b.querySelector('[data-fin-action="reconcile"]').onclick=()=>{b.close();reconcile(a)}})}
+ else if(what==='accountDetail'){const a=account(value);if(a)openAccountDetail(a)}
  else if(what==='holdingDetail'){const x=holding(value);if(x)addHolding(x)}
  else if(what==='budgetDetail')addBudget(value);
 }
