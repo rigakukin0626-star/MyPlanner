@@ -95,7 +95,7 @@
   function writeDraft() {
     if(el("journalForm").hidden)return;
     try {localStorage.setItem(draftKey(),JSON.stringify({id:editing,date:el("journalDate").value,title:el("journalHeading").value,
-      body:el("journalBody").value,mood:el("journalMood").value}));}catch{}
+      body:el("journalBody").value,mood:el("journalMood").value}));}catch(e){console.warn("Journal draft save",e);status(dict.storageError)}
   }
   function editRecord(id) {
     const record=id?entries.get(id):null;
@@ -168,20 +168,21 @@
     const a=document.createElement("a");a.href=url;a.download="sovereign-journal-"+day()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   el("journalImport").addEventListener("change",async e=>{
-    const file=e.target.files?.[0];if(!file)return;
+    const file=e.target.files?.[0],openedOwner=owner;if(!file)return;
     try {
       if(file.size>8_000_000)throw Error("too large");
-      const data=JSON.parse(await file.text());
+      const data=JSON.parse(await file.text());if(owner!==openedOwner)return;
       if(data.type!=="sovereign-journal"||!Array.isArray(data.entries))throw Error("invalid format");
       const next=new Map(entries);
       const incoming=data.entries.map(validRecord);
       if(incoming.some(v=>!v)||new Set(incoming.map(v=>v.id)).size!==incoming.length)throw Error("invalid or duplicate record");
       const changed=incoming.filter(v=>!sameRecord(next.get(v.id),v));
       if(changed.some(v=>next.has(v.id))&&!confirm(localized("备份与现有日记有差异，是否采用导入版本？","バックアップで既存の日記を置換しますか？","Replace conflicting entries with the imported versions?")))return;
+      if(owner!==openedOwner)return;
       localStorage.setItem(storeKey()+":backup:"+Date.now(),JSON.stringify([...entries.values()]));
       for(const v of changed){queueChange(next.get(v.id)||null,v);next.set(v.id,v);}
       entries=next;if(!persist())return;renderList();status(dict.imported);scheduleSync();
-    }catch(err){console.warn("Journal import failed",err);status(dict.badFile);}
+    }catch(err){console.warn("Journal import failed",err);if(owner===openedOwner)status(dict.badFile);}
     finally{e.target.value="";}
   });
   function scheduleSync() {
