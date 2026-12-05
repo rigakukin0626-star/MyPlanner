@@ -148,3 +148,13 @@ html[data-theme="dark"] dialog.fin-month-detail>form>footer button{background:li
 .fin-month-budget-track{height:7px;background:var(--month-track);border-radius:999px;overflow:hidden}
 .fin-month-budget-track i{display:block;height:100%;background:var(--month-fill);border-radius:999px}
 .fin-month-budget-track i.over{background:linear-gradient(90deg,#b65c73,#e39da7)}
+
+
+/* v270.6 — one spending row per category; bars exclusively indicate budget use */
+dialog.fin-month-detail .fin-month-combined-row{gap:8px;padding:13px 0}
+dialog.fin-month-detail .fin-month-combined-row .fin-month-budget-head strong{font-size:14px}
+dialog.fin-month-detail .fin-month-combined-row .fin-month-actual{font-size:15px;font-weight:700}
+.fin-month-share-label{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fin-month-limit-line{margin-top:3px}
+.fin-month-set-budget{color:var(--ink)!important}
+.fin-month-combined-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
