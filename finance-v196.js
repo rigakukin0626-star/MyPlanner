@@ -193,7 +193,7 @@ function read(){
  try{const m=JSON.parse(localStorage.getItem(META+owner)||'null');revision=m?.revision??null;dirty=Boolean(m?.dirty)}
  catch(e){dirty=true;console.warn("Finance sync metadata invalid",e)}
 }
-function financeStorageError(){return syncWords('本机保存失败，原记录已保留。请检查存储空间或导出备份。','端末保存に失敗しました。保存済み記録は保持されています。','Local save failed. Previously saved records are retained. Check storage or export a backup.')}
+function financeStorageError(){return syncWords('本机保存失败，请检查存储空间或导出备份。','端末保存に失敗しました。空き容量とバックアップを確認してください。','Local save failed. Check storage or export a backup.')}
 function persistFinance(){
  if(financeReadBlocked)throw Error(financeStorageError());
  const key=BASE+owner,mkey=META+owner;
@@ -774,7 +774,7 @@ function settings(){
 }
 function render(){
  const root=document.getElementById('financeRoot');if(!root)return;
- if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+'</div>');return}
+ if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
  const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN / FINANCE</p><h1>'+t('title')+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  (pane==='overview'?summary+netChart()+alerts()+cashFlow()+accounts()+bars()+categoryBreakdown()+entries(7):pane==='history'?entries():pane==='invest'?investmentSummary()+investmentChart()+portfolio():pane==='budgets'?budgetView():settings()+accounts());
@@ -1113,9 +1113,9 @@ function importJSON(){
   if(x.format!=='mpfinance-v196')throw Error('Invalid backup');
   validateFinance(d);
   if(owner!==openedOwner||!confirm(t('replace')))return;
-   localStorage.setItem(BASE+owner+'.backup.before-import.'+Date.now(),JSON.stringify({format:'mpfinance-v196',doc}));
+   const original=localStorage.getItem(BASE+owner);if(original!==null)localStorage.setItem(BASE+owner+'.backup.before-import.'+Date.now(),original);
    doc=d;ensurePrefs();const wasBlocked=financeReadBlocked;financeReadBlocked=false;try{save()}catch(e){financeReadBlocked=wasBlocked;throw e}
- }catch(e){alert(e.message||t('invalid'))}};
+ }catch(e){if(owner===openedOwner)alert(e.message||t('invalid'))}};
  file.click();
 }
 function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(()=>void push(),850)}
@@ -1166,7 +1166,7 @@ async function fetchCloud(){
    const prev=localStorage.getItem(BASE+owner);
    if(dirty&&prev)localStorage.setItem(BASE+owner+'.backup.before-cloud-restore.'+Date.now(),prev);
    doc=data.payload;ensurePrefs();revision=data.revision;dirty=false;
-   localStorage.setItem(BASE+owner,JSON.stringify(doc));metadata();
+   persistFinance();
    cloud='synced';render();return;
   }
   if(financeContentEqual(doc,data.payload)){
@@ -1182,7 +1182,7 @@ async function fetchCloud(){
    const prev=localStorage.getItem(BASE+owner);
    if(prev)localStorage.setItem(BASE+owner+'.backup.before-cloud-update.'+Date.now(),prev);
    doc=data.payload;ensurePrefs();revision=data.revision;dirty=false;
-   localStorage.setItem(BASE+owner,JSON.stringify(doc));metadata();
+   persistFinance();
    cloud='synced';render();return;
   }
   cloud='conflict';render();
@@ -1273,7 +1273,7 @@ function action(what,value){
  else if(what==='import')importJSON();
  else if(what==='csv')exportCSV();
  else if(what==='upload')void upload();
- else if(what==='useCloud')useCloud();
+ else if(what==='useCloud'){try{useCloud()}catch(e){alert(e.message||t('invalid'))}}
  else if(what==='guest'){const d=localStorage.getItem(BASE+'guest');if(d&&confirm(t('replace'))){doc=JSON.parse(d);ensurePrefs();save()}}
  else if(what==='delete'&&confirm(t('confirm'))){doc.transactions=doc.transactions.filter(x=>x.id!==value);save()}
  else if(what==='accountDetail'){const a=account(value);if(a)openAccountDetail(a)}
