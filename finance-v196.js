@@ -165,7 +165,7 @@ const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const yen=converted;
 const id=()=>crypto.randomUUID?crypto.randomUUID():'f-'+Date.now()+Math.random().toString(36).slice(2);
 const number=(v,allowZero=false)=>Number.isFinite(Number(v))&&Number(v)>=(allowZero?0:0.000001)&&Number(v)<1e12;
-const nowDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowDate=()=>japanFinanceDate();
 const account=id=>doc.accounts.find(x=>x.id===id),holding=id=>doc.holdings.find(x=>x.id===id),credit=a=>a?.type==='credit';
 const catKeys=['food','transport','shopping','housing','utilities','medical','entertainment','other'];
 function balances(){
@@ -185,12 +185,32 @@ const qty=x=>doc.trades.filter(y=>y.holding===x.id).reduce((n,y)=>n+(y.side==='b
 const holdingFX=x=>rate(x.currency)??(x.fx!=null&&Number.isFinite(Number(x.fx))&&Number(x.fx)>0?Number(x.fx):null);
 const priceValue=x=>{const original=qty(x)*effectivePrice(x);if(!original)return 0;const fx=holdingFX(x);return fx===null?NaN:original*fx};
 function totals(){const b=balances();let assets=0,debt=0;for(const a of doc.accounts){if(credit(a))debt+=toJPY(b.get(a.id),a.currency);else assets+=toJPY(b.get(a.id),a.currency)}for(const x of doc.holdings)assets+=priceValue(x);return {assets,debt,net:assets-debt}}
-function read(){try{const d=JSON.parse(localStorage.getItem(BASE+owner)||'null');doc=d&&d.version===1&&['accounts','transactions','holdings','trades','budgets','snapshots'].every(k=>Array.isArray(d[k]))?d:blank();ensurePrefs();const m=JSON.parse(localStorage.getItem(META+owner)||'null');revision=m?.revision??null;dirty=Boolean(m?.dirty)}catch(e){doc=blank();revision=null;dirty=false}}
+let financeReadBlocked=false;
+function read(){
+ financeReadBlocked=false;revision=null;dirty=false;
+ try{const raw=localStorage.getItem(BASE+owner);doc=raw===null?blank():validateFinance(JSON.parse(raw));ensurePrefs()}
+ catch(e){financeReadBlocked=true;doc=blank();console.warn("Finance record read blocked",e);return}
+ try{const m=JSON.parse(localStorage.getItem(META+owner)||'null');revision=m?.revision??null;dirty=Boolean(m?.dirty)}
+ catch(e){dirty=true;console.warn("Finance sync metadata invalid",e)}
+}
+function financeStorageError(){return syncWords('本机保存失败，原记录已保留。请检查存储空间或导出备份。','端末保存に失敗しました。保存済み記録は保持されています。','Local save failed. Previously saved records are retained. Check storage or export a backup.')}
+function persistFinance(){
+ if(financeReadBlocked)throw Error(financeStorageError());
+ const key=BASE+owner,mkey=META+owner;
+ let prior=null,priorMeta=null,read=false,wrote=false;
+ try{prior=localStorage.getItem(key);priorMeta=localStorage.getItem(mkey);read=true;localStorage.setItem(key,JSON.stringify(doc));wrote=true;metadata()}
+ catch(e){
+  if(read&&wrote){try{if(prior===null)localStorage.removeItem(key);else localStorage.setItem(key,prior);if(priorMeta===null)localStorage.removeItem(mkey);else localStorage.setItem(mkey,priorMeta)}catch(rollbackError){console.warn("Finance rollback storage error",rollbackError)}}
+  if(read){try{doc=prior===null?blank():validateFinance(JSON.parse(prior));ensurePrefs();const m=JSON.parse(priorMeta||'null');revision=m?.revision??null;dirty=Boolean(m?.dirty)}catch{financeReadBlocked=true}}
+  else financeReadBlocked=true;
+  syncNotice=financeStorageError();render();throw Error(syncNotice)
+ }
+}
 function metadata(){localStorage.setItem(META+owner,JSON.stringify({revision,dirty}))}
 function save(){
+ if(financeReadBlocked)throw Error(financeStorageError());
  captureFinanceDay(false,true);
- dirty=true;
- localStorage.setItem(BASE+owner,JSON.stringify(doc));metadata();
+ dirty=true;persistFinance();
  if(cloud==='synced')schedulePush();render();
 }
 const hasRecords=()=>doc.accounts.length||doc.transactions.length||doc.holdings.length||doc.trades.length||doc.budgets.length;
@@ -215,7 +235,7 @@ function entries(limit=80,ym=null,readOnly=false){
  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 function cashFlow(){
- const m=nativeMonthData();return section(t('perMonth'),'', '<div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>−'+currencyMoney(m.expense)+'</b></div></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>');
+ const m=nativeMonthData();return section(t('perMonth'),'', (!Number.isFinite(m.income)||!Number.isFinite(m.expense)?'<p class="fin-note">'+conversionNote()+'</p>':'')+'<div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>−'+currencyMoney(m.expense)+'</b></div></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>');
 }
 function cashFlowMonths(){
  const rows=[];const [year,month]=japanFinanceDate().slice(0,7).split('-').map(Number);
@@ -271,12 +291,14 @@ const dateNumber=d=>{
  return check.getUTCFullYear()===y&&check.getUTCMonth()===m-1&&check.getUTCDate()===day?t:NaN;
 };
 function captureFinanceDay(persist=true,force=false){
- if((!hasRecords()&&!doc.snapshots?.length&&!doc.investmentSnapshots?.length)||cloud==="conflict")return false;
+ if(financeReadBlocked||cloud==='conflict')return false;
+ const migrated=migrateLegacyBudgets();
+ if(!hasRecords()&&!doc.snapshots?.length&&!doc.investmentSnapshots?.length)return false;
  const today=japanFinanceDate(),netValue=totals().net;
  const investedValue=doc.holdings.length?doc.holdings.reduce((sum,x)=>sum+priceValue(x),0):(doc.investmentSnapshots?.length?0:null);
  const quoteCount=doc.holdings.filter(x=>qty(x)>0&&liveQuote(x)).length;
  const heldCount=doc.holdings.filter(x=>qty(x)>0).length;
- let changed=false;
+ let changed=migrated;
  if(!Array.isArray(doc.snapshots))doc.snapshots=[];
  if(!Array.isArray(doc.investmentSnapshots)){doc.investmentSnapshots=[];changed=true}
  const put=(key,value)=>{
@@ -297,7 +319,7 @@ function captureFinanceDay(persist=true,force=false){
  lastFinanceDate=today;
  if(changed&&persist){
   dirty=true;
-  localStorage.setItem(BASE+owner,JSON.stringify(doc));metadata();
+  try{persistFinance()}catch(e){console.warn(e);return false}
   if(cloud==="synced")schedulePush();
  }
  return changed;
@@ -617,6 +639,12 @@ function portfolio(){
 }
 // v270.5: dated recurring budget versions and exact historical overrides.
 const validBudgetMonth=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+function migrateLegacyBudgets(){
+ const current=japanFinanceDate().slice(0,7),legacy=doc.budgets.filter(b=>!b.month);
+ if(!legacy.length)return false;
+ for(const b of legacy)if(!doc.budgets.some(x=>x.category===b.category&&validBudgetMonth(x.month)&&!x.historical&&x.month<=current))doc.budgets.push({...b,currency:budgetCurrency(b),month:current});
+ doc.budgets=doc.budgets.filter(b=>b.month);return true;
+}
 function budgetRowsForMonth(month){
  const current=japanFinanceDate().slice(0,7),chosen=new Map();
  // Legacy budgets have no date. They are usable for the present, not as historical evidence.
@@ -746,6 +774,7 @@ function settings(){
 }
 function render(){
  const root=document.getElementById('financeRoot');if(!root)return;
+ if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+'</div>');return}
  const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN / FINANCE</p><h1>'+t('title')+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  (pane==='overview'?summary+netChart()+alerts()+cashFlow()+accounts()+bars()+categoryBreakdown()+entries(7):pane==='history'?entries():pane==='invest'?investmentSummary()+investmentChart()+portfolio():pane==='budgets'?budgetView():settings()+accounts());
@@ -753,11 +782,12 @@ function render(){
   if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
 }
 function dialog(title,body,onSave,after){
+ const openedOwner=owner;
  const box=document.createElement('dialog');box.className='fin-dialog';
  box.innerHTML='<form><header><h2>'+title+'</h2><button type="button" data-close aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="fin-dialog-fields">'+body+'</div><footer><button type="button" data-close>'+t('cancel')+'</button><button type="submit">'+t('save')+'</button></footer></form>';
  document.body.append(box);modal=box;
  box.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>box.close());
- box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));try{if(onSave(v)!==false){box.close();save()}}catch(err){alert(err.message||t('invalid'))}};
+ box.querySelector('form').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.currentTarget));try{if(owner!==openedOwner)throw Error(t('invalid'));if(onSave(v)!==false){save();box.close()}}catch(err){alert(err.message||t('invalid'))}};
  box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});box.showModal();after?.(box);const fields=box.querySelector('.fin-dialog-fields');if(fields)fields.scrollTop=0;
 }
 function addAccount(existing){
@@ -818,6 +848,8 @@ function makeRepayment(cardId,v){
  if(amount>outstanding+0.000001)throw Error(syncWords('还款金额不能超过当前欠款','返済額が現在の未払残高を超えています','Repayment exceeds outstanding balance'));
  const debit=from.currency===card.currency?amount:Number(v.debit);
  if(!number(debit))throw Error(t('invalid'));
+ const available=balances().get(from.id);if(debit>available&&!confirm(syncWords('付款账户余额不足，继续记录实际还款（余额将为负数）？','支払口座の残高不足です。実際の返済として記録しますか？','Insufficient payment account balance. Record the actual repayment with a negative balance?')))throw Error(t('invalid'));
+ if(from.currency!==card.currency){const expected=currencyValue(amount,card.currency,from.currency);if(Number.isFinite(expected)&&expected>0&&Math.abs(debit/expected-1)>.2&&!confirm(syncWords('实际扣款与参考换算相差超过20%，请确认金额。','実際の引落額が参考換算と20%以上異なります。確認してください。','Actual debit differs from reference conversion by over 20%. Confirm?')))throw Error(t('invalid'))}
  const fx=rate(from.currency);
  return {id:id(),kind:'transfer',from:from.id,to:card.id,amount:debit,toAmount:amount,fx,bookingRates:{...doc.preferences.rates},jpy:fx===null?null:Number((debit*fx).toFixed(6)),date,created:Date.now(),category:'other',note:repaymentLabel()};
 }
@@ -1040,14 +1072,10 @@ function exportCSV(){
  const rows=[['Date','Type','Original Amount','Currency','JPY Book Value','From','To','Category','Note'],...doc.transactions.map(x=>[x.date,x.kind,x.amount,account(x.from||x.to)?.currency||'JPY',Number.isFinite(bookedJPY(x))?bookedJPY(x):'',account(x.from)?.name,account(x.to)?.name,x.category,x.note])];
  download('sovereign-finance-'+nowDate()+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
-function importJSON(){
- const file=document.createElement('input');file.type='file';file.accept='.json,application/json';
- file.onchange=async()=>{try{
-  const f=file.files?.[0];if(!f||f.size>2000000)throw Error('Invalid backup');
-  const x=JSON.parse(await f.text()),d=x.doc;
-  if(x.format!=='mpfinance-v196'||!d||d.version!==1||
+function validateFinance(d){
+  if(!d||d.version!==1||
    !['accounts','transactions','holdings','trades','budgets','snapshots'].every(k=>Array.isArray(d[k])&&d[k].length<30000))throw Error('Invalid backup');
-  const finite=(v,nonnegative=false)=>Number.isFinite(Number(v))&&Math.abs(Number(v))<1e12&&(!nonnegative||Number(v)>=0);
+  const finite=(v,nonnegative=false)=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Math.abs(Number(v))<1e13&&(!nonnegative||Number(v)>=0);
   const currencyOf=a=>a.currency||'JPY';
   const importedRates=d.preferences?.rates||{};
   const rateFor=c=>c==='JPY'?1:Number(importedRates[c]);
@@ -1055,7 +1083,7 @@ function importJSON(){
    if(d.preferences?.record&&!CURRENCIES.includes(d.preferences.record))throw Error('Invalid recorded currency');
   if(d.accounts.some(a=>!a||typeof a.id!=='string'||typeof a.name!=='string'||
     !['bank','cash','broker','credit','other'].includes(a.type)||
-    !CURRENCIES.includes(currencyOf(a))||!finite(a.opening,true)||
+    !CURRENCIES.includes(currencyOf(a))||!finite(a.opening,a.type==='credit')||
     (importedRates[currencyOf(a)]!=null&&!(rateFor(currencyOf(a))>0&&rateFor(currencyOf(a))<1e7))))throw Error('Invalid account or FX rate');
   if(d.transactions.some(z=>!z||typeof z.id!=='string'||typeof z.date!=='string'||
     !['income','expense','transfer','adjust'].includes(z.kind)||!finite(z.amount,z.kind!=='adjust')||
@@ -1069,20 +1097,30 @@ function importJSON(){
   if(d.budgets.some(z=>!z||typeof z.category!=='string'||!finite(z.limit,true)||Number(z.limit)<=0||(z.currency!=null&&!CURRENCIES.includes(z.currency))||(z.month!=null&&!validBudgetMonth(z.month))||(z.historical!=null&&(typeof z.historical!=='boolean'||!validBudgetMonth(z.month)))))throw Error('Invalid budget');
   if(d.snapshots.some(z=>!z||typeof z.date!=='string'||!finite(z.value)))throw Error('Invalid snapshot');
    if(d.investmentSnapshots!==undefined&&(!Array.isArray(d.investmentSnapshots)||d.investmentSnapshots.length>366||d.investmentSnapshots.some(z=>!z||!Number.isFinite(dateNumber(z.date))||!finite(z.value))))throw Error('Invalid investment history');
-  if(!confirm(t('replace')))return;
   const accounts=new Set(d.accounts.map(a=>a.id)),holdings=new Set(d.holdings.map(a=>a.id));
    if(accounts.size!==d.accounts.length||holdings.size!==d.holdings.length||new Set(d.transactions.map(z=>z.id)).size!==d.transactions.length)throw Error('Duplicate record ID');
    if(d.transactions.some(z=>!Number.isFinite(dateNumber(z.date))||(z.from!=null&&!accounts.has(z.from))||(z.to!=null&&!accounts.has(z.to))||(z.kind==='income'&&!accounts.has(z.to))||(['expense','adjust','transfer'].includes(z.kind)&&!accounts.has(z.from))||(z.kind==='transfer'&&(!accounts.has(z.to)||z.from===z.to))))throw Error('Invalid transaction date or account');
    if(d.trades.some(z=>!Number.isFinite(dateNumber(z.date))||!holdings.has(z.holding)||(z.account!=null&&!accounts.has(z.account)))||d.holdings.some(z=>!validTradeTimeline(z,d.trades.filter(row=>row.holding===z.id))))throw Error('Invalid trade date, account or position');
    if(d.snapshots.some(z=>!Number.isFinite(dateNumber(z.date))))throw Error('Invalid history date');
+  return d;
+}
+function importJSON(){
+ const openedOwner=owner;
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';
+ file.onchange=async()=>{try{
+  const f=file.files?.[0];if(!f||f.size>50*1024*1024)throw Error('Invalid backup');
+  const x=JSON.parse(await f.text()),d=x.doc;if(owner!==openedOwner)return;
+  if(x.format!=='mpfinance-v196')throw Error('Invalid backup');
+  validateFinance(d);
+  if(owner!==openedOwner||!confirm(t('replace')))return;
    localStorage.setItem(BASE+owner+'.backup.before-import.'+Date.now(),JSON.stringify({format:'mpfinance-v196',doc}));
-   doc=d;ensurePrefs();save();
+   doc=d;ensurePrefs();const wasBlocked=financeReadBlocked;financeReadBlocked=false;try{save()}catch(e){financeReadBlocked=wasBlocked;throw e}
  }catch(e){alert(e.message||t('invalid'))}};
  file.click();
 }
 function schedulePush(){clearTimeout(pushTimer);pushTimer=setTimeout(()=>void push(),850)}
 async function push(){
- if(busy||cloud!=='synced'||!api||owner==='guest')return;
+ if(financeReadBlocked||busy||cloud!=='synced'||!api||owner==='guest')return;
  const uid=owner,stamp=++financeSyncEpoch;
  busy=true;
  const snapshot=JSON.stringify(doc),submitted=JSON.parse(snapshot),starting=revision;
@@ -1119,10 +1157,12 @@ async function fetchCloud(){
   if(error){cloud=['42P01','PGRST205'].includes(error.code)?'missing':'failed';render();return;}
   remote=data;
   if(!data){cloud='ready';render();return;}
-  if(!data.payload||data.payload.version!==1||!['accounts','transactions','holdings','trades','budgets','snapshots'].every(k=>Array.isArray(data.payload[k]))){
+  let validPayload=true;try{validateFinance(data.payload);if(!Number.isInteger(data.revision)||data.revision<0)throw Error('Invalid revision')}catch{validPayload=false}
+  if(!validPayload){
    cloud='failed';syncNotice=syncWords('云端资产格式异常。没有覆盖本机记录，请保留备份。','クラウドの資産形式が不正です。端末は上書きされていません。','Invalid cloud finance data. Local data was not overwritten.');render();return;
   }
-  if(!hasRecords()){
+  if(financeReadBlocked){cloud='conflict';render();return}
+  if(!hasRecords()&&!dirty){
    const prev=localStorage.getItem(BASE+owner);
    if(dirty&&prev)localStorage.setItem(BASE+owner+'.backup.before-cloud-restore.'+Date.now(),prev);
    doc=data.payload;ensurePrefs();revision=data.revision;dirty=false;
@@ -1155,7 +1195,7 @@ async function login(){
  api=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!api)return;
  try{
   const {data}=await api.auth.getSession();const next=data.session?.user?.id||'guest';
-  if(next!==owner){owner=next;read();cloud='local';remote=null;render()}
+  if(next!==owner){++financeSyncEpoch;clearTimeout(pushTimer);if(modal?.open)modal.close();owner=next;liveQuotes.clear();liveAttempt=0;read();cloud='local';remote=null;render()}
   if(owner!=='guest')await fetchCloud();
    captureFinanceDay(true);
    if(owner!=='guest')void refreshQuotes();
@@ -1179,7 +1219,7 @@ async function checkSyncNow(){
  finally{syncCheckBusy=false;render();}
 }
 async function upload(){
- if(busy||!api||owner==='guest')return;
+ if(financeReadBlocked||busy||!api||owner==='guest')return;
  if(!hasRecords()){syncNotice=syncWords('已阻止上传空白资产。','空の資産データのアップロードを防止しました。','Blocked empty asset upload.');render();return;}
  const first=cloud==='ready';
  if(!first&&cloud!=='conflict'){syncNotice=syncWords('请先检查云端状态。','先にクラウド状態を確認してください。','Check cloud status first.');render();return;}
@@ -1217,8 +1257,9 @@ async function upload(){
 }
 function useCloud(){
  if(!remote?.payload||!confirm(t('replace')))return;
+ validateFinance(remote.payload);
  const old=localStorage.getItem(BASE+owner);if(old)localStorage.setItem(BASE+owner+'.backup.'+Date.now(),old);
- doc=remote.payload;ensurePrefs();revision=remote.revision;dirty=false;localStorage.setItem(BASE+owner,JSON.stringify(doc));localStorage.setItem(META+owner,JSON.stringify({revision,dirty}));cloud='synced';render();
+ doc=remote.payload;ensurePrefs();revision=remote.revision;dirty=false;financeReadBlocked=false;persistFinance();cloud='synced';render();
 }
 function action(what,value){
  if(what==='account')addAccount();
@@ -1228,6 +1269,7 @@ function action(what,value){
  else if(what==='budget')addBudget();
  else if(what==='sync')void checkSyncNow();
  else if(what==='export')exportJSON();
+ else if(what==='rawBackup'){const raw=localStorage.getItem(BASE+owner);if(raw!==null)download('sovereign-finance-recovery-'+nowDate()+'.json',raw,'application/json')}
  else if(what==='import')importJSON();
  else if(what==='csv')exportCSV();
  else if(what==='upload')void upload();
@@ -1262,16 +1304,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden)return;
    void (async()=>{
-    if(owner!=='guest'&&!dirty)await fetchCloud();
+    if(owner!=='guest'&&(dirty||cloud!=='synced'||!busy))await fetchCloud();
     captureFinanceDay(true);
     if(owner!=='guest')void refreshQuotes();
     if(document.body.dataset.activePage==='finance')render();
    })();
   });
-  window.addEventListener('online',()=>{if(!document.hidden){captureFinanceDay(true);if(owner!=='guest')void refreshQuotes()}});
+  window.addEventListener('online',()=>{if(!document.hidden)void (async()=>{if(owner!=='guest')await fetchCloud();captureFinanceDay(true);if(owner!=='guest')void refreshQuotes()})()});
   // v222: poll in foreground only. Quote requests are throttled to 3 minutes.
   setInterval(()=>{
    if(document.hidden)return;
+   if(owner!=='guest'&&navigator.onLine!==false&&dirty&&!busy){if(cloud==='synced')schedulePush();else if(cloud==='failed'||cloud==='local')void fetchCloud()}
    const today=japanFinanceDate(),rollover=today!==lastFinanceDate;
    if(rollover){
     lastFinanceDate=today;
