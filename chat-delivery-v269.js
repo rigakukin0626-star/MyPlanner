@@ -172,6 +172,7 @@ const delivery=(()=>{
  function transient(error){const s=Number(error?.status||error?.statusCode||0),code=String(error?.code||"");return navigator.onLine===false||["AbortError","QuotaExceededError","UnknownError","InvalidStateError","TransactionInactiveError"].includes(error?.name)||/timeout|abort|network|fetch|connection|offline|not acknowledge|timestamp collision|storage blocked|storage aborted|jwt expired/i.test(String(error?.message||error))||["PGRST301","PGRST302","57014","40001","40P01","23505"].includes(code)||[401,408,425,429].includes(s)||s>=500}
  async function confirmSent(e,row,generation){
   if(!active(e.uid,generation))return;
+  if(e.path&&e.bytes&&typeof chatCacheSentPhoto==="function"){try{chatCacheSentPhoto(e.path,e.bytes,e.mime,e.uid)}catch(error){console.warn("Photo cache unavailable",error)}}
   await del(e.id);if(!active(e.uid,generation))return;entries.delete(e.id);release(e.id);
   if(target(e.group)===e.peer){
    if(e.group){groupLastSignature="";groupRenderMessages(orderedChatRows([...groupConfirmedItems,row]));groupScheduleRefresh()}else{chatAppendRealtime(row);scheduleChatReconcile()}
