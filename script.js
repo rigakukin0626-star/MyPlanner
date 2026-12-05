@@ -115,6 +115,7 @@ function activateTaskOwner(id){
    localStorage.setItem(TASK_LEGACY_OWNER_KEY,id);
   }
  }
+ if(typeof editDialog!=="undefined"&&editDialog.open)closeEdit();
  activeTaskOwnerId=id;
  cloudReady=false;
  tasks=loadTasks();
@@ -156,17 +157,25 @@ function taskLocal(t){return t?{id:String(t.id),text:t.text,date:t.date||null,co
 function taskSame(a,b){if(!a||!b)return !a&&!b;return a.id===b.id&&a.text===b.text&&a.date===b.date&&a.completed===b.completed&&a.priority===b.priority&&a.repeat===b.repeat&&(a.reminderAt===b.reminderAt||Date.parse(a.reminderAt)===Date.parse(b.reminderAt))}
 let taskEditBase=null;
 function saveTasks(baseOverride=null){
- const before=new Map(loadTasks().map(t=>[t.id,t])),after=new Map(tasks.map(t=>[t.id,t]));
+ const original=loadTasks(),before=new Map(original.map(t=>[t.id,t])),after=new Map(tasks.map(t=>[t.id,t]));
+ const key=taskCacheKey(STORAGE_KEY),pendingKey=taskCacheKey(taskOutboxKey);let oldRaw=null,oldPending=null,read=false,wrotePending=false;
+ try{oldRaw=localStorage.getItem(key);oldPending=localStorage.getItem(pendingKey);read=true;
+ if(oldRaw!==null&&!Array.isArray(JSON.parse(oldRaw)))throw Error("Invalid task cache");
+ if(oldPending!==null){const parsed=JSON.parse(oldPending);if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw Error("Invalid task outbox")}
  if(activeTaskOwnerId){
   const pending=taskReadPending();
   for(const id of new Set([...before.keys(),...after.keys()])){
    const old=before.get(id)||null,next=after.get(id)||null;
    if(!taskSame(old,next)){pending[id]={base:Object.hasOwn(pending,id)?pending[id].base:(baseOverride?.id===id?baseOverride:old),next,token:crypto.randomUUID?.()||String(Date.now()+Math.random())};}
   }
-  taskWritePending(pending);
+  taskWritePending(pending);wrotePending=true;
  }
- localStorage.setItem(taskCacheKey(STORAGE_KEY),JSON.stringify(tasks));
- if(currentUser)queueCloudUpsert();
+ localStorage.setItem(key,JSON.stringify(tasks));
+ }catch(error){
+  if(read&&wrotePending){try{if(oldPending===null)localStorage.removeItem(pendingKey);else localStorage.setItem(pendingKey,oldPending)}catch(e){console.warn("Task rollback failed",e)}}
+  tasks=original;taskList.dataset.renderSignature="";render();alert(tr("端末に保存できませんでした。空き容量を確認してください。","任务保存失败，已恢复之前的记录，请检查存储空间。","Task save failed; previous records restored. Check device storage."));return false;
+ }
+ if(currentUser)queueCloudUpsert();return true;
 }
 function queueCloudUpsert(){return loadCloudTasks()}
 function queuePendingTaskDeletes(){return loadCloudTasks()}
@@ -525,7 +534,7 @@ taskList.addEventListener("change",event=>{
  const id=check.closest(".task-item")?.dataset.taskId;
  const task=tasks.find(t=>String(t.id)===id);
  if(!task)return;
- task.completed=check.checked;saveTasks();renderOverview();renderTasks();
+ task.completed=check.checked;if(!saveTasks())return;renderOverview();renderTasks();
  if(showLongTerm)renderLongTermCountdowns();
 });
 taskList.addEventListener("click",event=>{
@@ -537,7 +546,7 @@ taskList.addEventListener("click",event=>{
  if(button===row.querySelector(".task-action"))openEdit(id);
  else deleteTask(id);
 });
-taskForm.addEventListener("submit",e=>{e.preventDefault();refreshPlannerDay();const text=taskInput.value.trim();if(!text)return;if(showLongTerm&&!$("reminderInput").value){alert(tr("予定日を選択してください。","请选择预定日期。","Choose a plan date."));return;}if($("repeatInput").value!=="none"&&!$("reminderInput").value){alert(tr("繰り返し通知には日時が必要です。","重复提醒必须设置提醒时间","Choose a reminder time for recurring tasks."));return;}tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),text,date:showLongTerm?null:selectedDate,completed:false,priority:priorityInput.value,reminderAt:$("reminderInput").value?(showLongTerm?longTermMidnight($("reminderInput").value):new Date($("reminderInput").value).toISOString()):null,repeat:$("repeatInput").value});saveTasks();taskInput.value="";priorityInput.value="medium";$("reminderInput").value="";$("repeatInput").value="none";taskInput.focus();render();updateLongTermFormMode()});
+taskForm.addEventListener("submit",e=>{e.preventDefault();refreshPlannerDay();const text=taskInput.value.trim();if(!text)return;if(showLongTerm&&!$("reminderInput").value){alert(tr("予定日を選択してください。","请选择预定日期。","Choose a plan date."));return;}if($("repeatInput").value!=="none"&&!$("reminderInput").value){alert(tr("繰り返し通知には日時が必要です。","重复提醒必须设置提醒时间","Choose a reminder time for recurring tasks."));return;}tasks.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),text,date:showLongTerm?null:selectedDate,completed:false,priority:priorityInput.value,reminderAt:$("reminderInput").value?(showLongTerm?longTermMidnight($("reminderInput").value):new Date($("reminderInput").value).toISOString()):null,repeat:$("repeatInput").value});if(!saveTasks())return;taskInput.value="";priorityInput.value="medium";$("reminderInput").value="";$("repeatInput").value="none";taskInput.focus();render();updateLongTermFormMode()});
 function confirmDeleteDialog(){
  return new Promise(resolve=>{
   const dialog=$("deleteDialog");
@@ -551,7 +560,7 @@ function confirmDeleteDialog(){
   dialog.showModal();
  });
 }
-async function deleteTask(id){const uid=activeTaskOwnerId;if(!await confirmDeleteDialog()||uid!==activeTaskOwnerId)return;tasks=tasks.filter(t=>String(t.id)!==String(id));saveTasks();render()}
+async function deleteTask(id){const uid=activeTaskOwnerId;if(!await confirmDeleteDialog()||uid!==activeTaskOwnerId)return;tasks=tasks.filter(t=>String(t.id)!==String(id));if(saveTasks())render()}
 function refreshEditDateDisplays(){
   const date=$("editDate").value;
   const reminder=$("editReminder").value;
@@ -563,7 +572,7 @@ $("editDate").addEventListener("change",refreshEditDateDisplays);
 $("editReminder").addEventListener("input",refreshEditDateDisplays);
 $("editReminder").addEventListener("change",refreshEditDateDisplays);
 function openEdit(id){const task=tasks.find(t=>String(t.id)===String(id));if(!task)return;editingId=task.id;taskEditBase={...task};const isLong=task.date===null;editDialog.classList.toggle("longterm-edit",isLong);$("editReminder").type=isLong?"date":"datetime-local";$("editText").value=task.text;$("editDate").value=task.date||"";$("editPriority").value=task.priority;$("editReminder").value=task.reminderAt?(isLong?toLocalDateTimeInput(task.reminderAt).slice(0,10):toLocalDateTimeInput(task.reminderAt)):"";$("editRepeat").value=task.repeat||"none";refreshEditDateDisplays();const lbl=document.querySelector('label:has(#editReminder) > span:first-child');if(lbl)lbl.textContent=isLong?tr("予定日（当日0時に通知）","预定日期（当天0点提醒）","Plan date (midnight notification)"):tr("通知日時","提醒时间","Reminder date & time");editDialog.showModal()}
-$("editForm").addEventListener("submit",e=>{e.preventDefault();const task=tasks.find(t=>t.id===editingId);if(!task)return;if($("editRepeat").value!=="none"&&!$("editReminder").value){alert(tr("繰り返し通知には日時が必要です。","重复提醒必须设置提醒时间","Choose a reminder time for recurring tasks."));return;}if(!$("editText").value.trim()||(!$("editDate").value&&!$("editReminder").value)){alert(tr("内容と予定日を確認してください。","请填写内容和长期预定日期。","Enter a title and a date for long-term plans."));return;}task.text=$("editText").value.trim();task.date=$("editDate").value||null;task.priority=$("editPriority").value;task.reminderAt=$("editReminder").value?(task.date===null?longTermMidnight($("editReminder").value):new Date($("editReminder").value).toISOString()):null;task.repeat=$("editRepeat").value;saveTasks(taskEditBase);taskEditBase=null;editDialog.close();showLongTerm=task.date===null;if(task.date)selectedDate=task.date;render();updateLongTermFormMode()});
+$("editForm").addEventListener("submit",e=>{e.preventDefault();const task=tasks.find(t=>t.id===editingId);if(!task)return;if($("editRepeat").value!=="none"&&!$("editReminder").value){alert(tr("繰り返し通知には日時が必要です。","重复提醒必须设置提醒时间","Choose a reminder time for recurring tasks."));return;}if(!$("editText").value.trim()||(!$("editDate").value&&!$("editReminder").value)){alert(tr("内容と予定日を確認してください。","请填写内容和长期预定日期。","Enter a title and a date for long-term plans."));return;}task.text=$("editText").value.trim();task.date=$("editDate").value||null;task.priority=$("editPriority").value;task.reminderAt=$("editReminder").value?(task.date===null?longTermMidnight($("editReminder").value):new Date($("editReminder").value).toISOString()):null;task.repeat=$("editRepeat").value;if(!saveTasks(taskEditBase))return;taskEditBase=null;editDialog.close();showLongTerm=task.date===null;if(task.date)selectedDate=task.date;render();updateLongTermFormMode()});
 function closeEdit(){editDialog.close();editingId=null;taskEditBase=null}$("closeDialog").addEventListener("click",closeEdit);$("cancelEdit").addEventListener("click",closeEdit);
 $("prevMonth").addEventListener("click",()=>{viewMonth.setMonth(viewMonth.getMonth()-1);renderCalendar()});$("nextMonth").addEventListener("click",()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCalendar()});$("taskTabs").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;filter=btn.dataset.filter;updateTabs();renderTasks()});function updateTabs(){document.querySelectorAll("#taskTabs [data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter))}
 if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(console.error));
