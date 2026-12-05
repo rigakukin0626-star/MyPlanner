@@ -1,4 +1,4 @@
-/* SOVEREIGN v270: authenticated photo upload, durable chat delivery and multi-image composer. */
+/* SOVEREIGN v270.1: auto-clear definitively failed local messages; preserve unconfirmed and delivered messages. */
 const delivery=(()=>{
  const entries=new Map(),urls=new Map();
  const schemaMode=new Map();
@@ -17,6 +17,25 @@ const delivery=(()=>{
   });
  }
  const save=e=>tx("readwrite",s=>s.put(e)),del=id=>tx("readwrite",s=>s.delete(id));
+ // Only remove a local outbox item that is still failed, never a server message or another user's item.
+ async function discardFailed(e,generation){
+  if(!active(e.uid,generation))return;
+  await tx("readwrite",store=>{
+   const request=store.get(e.id);
+   request.onsuccess=()=>{const row=request.result;if(row?.uid===e.uid&&row.status==="failed")store.delete(e.id)};
+   return request;
+  });
+  if(!active(e.uid,generation))return;
+  if(entries.get(e.id)?.status==="failed"){entries.delete(e.id);release(e.id);paint()}
+ }
+ function briefFailure(e,error,generation){
+  if(!active(e.uid,generation)||target(e.group)!==e.peer)return;
+  const node=$(e.group?"chatGroupStatus":"chatStatus");
+  const message=L("发送失败，未发送的消息已自动清除","送信失敗。未送信メッセージを自動削除しました","Send failed; unsent message removed");
+  console.warn("Chat delivery failed",error);
+  report(e.group,message);
+  setTimeout(()=>{if(active(e.uid,generation)&&target(e.group)===e.peer&&node?.textContent===message)report(e.group,"")},3500);
+ }
  const target=g=>g?chatActiveGroup?.id:chatPeer;
  const table=e=>e.group?"chat_group_messages":"chat_messages";
  const fields=e=>"id,sender_id,body,created_at"+(e.group?"":",recipient_id,read_at");
@@ -29,7 +48,7 @@ const delivery=(()=>{
  const report=(g,e)=>(g?groupError:chatError)(e);
  function release(id){if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.delete(id)}
  function photoURL(e){if(!urls.has(e.id))urls.set(e.id,URL.createObjectURL(e.file));return urls.get(e.id)}
- function pending(g,peer){return [...entries.values()].filter(e=>e.uid===currentUser?.id&&e.group===g&&e.peer===peer).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))}
+ function pending(g,peer){return [...entries.values()].filter(e=>e.uid===currentUser?.id&&e.group===g&&e.peer===peer&&e.status!=="failed").sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))}
  function paint(){
   if(chatPeer){chatLastSignature="";chatRenderMessages()}
   if(chatActiveGroup){groupPending();groupReceiptPaint()}
@@ -39,7 +58,13 @@ const delivery=(()=>{
   const generation=++epoch;owner=uid||null;schemaMode.clear();closePhotos();for(const id of urls.keys())release(id);entries.clear();
   ready=(async()=>{if(!uid)return;const rows=await tx("readonly",s=>s.getAll());
    if(!active(uid,generation))return;
-   for(const e of rows||[])if(e.uid===uid){if(e.status==="sending"||e.status==="uploading")e.status="uncertain";entries.set(e.id,e)}
+   for(const e of rows||[])if(e.uid===uid){
+    if(!active(uid,generation))return;
+    if(e.status==="failed"){try{await discardFailed(e,generation)}catch(error){console.warn("Failed outbox cleanup",error)}continue}
+    if(e.status==="sending"||e.status==="uploading")e.status="uncertain";
+    entries.set(e.id,e)
+   }
+   if(!active(uid,generation))return;
    paint();void drain();
   })().catch(e=>{if(active(uid,generation))report(false,L("发送队列无法读取","送信キューを読み込めません","Unable to read outbox"));ready=null;throw e});
   return ready;
@@ -184,7 +209,10 @@ const delivery=(()=>{
    // Only delete an uploaded file after a definitive write rejection and a successful absence check.
    if(!retryable&&e.path&&e.uploaded){try{const row=await find(e);if(!valid())return;if(row){await confirmSent(e,row,generation);return}await clean(e.path,e.uid);if(!valid())return;e.uploaded=false}catch(cleanupError){console.warn("Photo retained for retry",cleanupError)}}
    await patch(e,{status:retryable?"uncertain":"failed",attempts,next:retryable?Date.now()+Math.min(60000,2000*2**Math.min(attempts,5)):0,error:[({check:L("检查送达","送信確認","Delivery check"),prepare:L("处理照片","写真処理","Photo preparation"),read:L("读取照片","写真読み込み","Photo read"),upload:L("上传照片","写真アップロード","Photo upload"),insert:L("写入消息","メッセージ保存","Message insert")})[stage],error?.code||error?.statusCode||error?.status,error?.message||String(error)].filter(Boolean).join(" · ")});
-   if(target(e.group)===e.peer)report(e.group,error);
+   if(!retryable){
+    try{await discardFailed(e,generation)}catch(cleanupError){console.warn("Failed outbox cleanup",cleanupError)}
+    briefFailure(e,error,generation);
+   }else if(target(e.group)===e.peer)report(e.group,error);
   }
  }
  async function drain(){
@@ -192,6 +220,7 @@ const delivery=(()=>{
   const uid=owner,generation=epoch;busy=true;
   try{for(const e of [...entries.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id))){
    if(!active(uid,generation)||navigator.onLine===false)break;
+   if(e.uid===uid&&e.status==="failed"){try{await discardFailed(e,generation)}catch(error){console.warn("Failed outbox cleanup",error)}continue}
    if(e.uid===uid&&["queued","uncertain"].includes(e.status)&&!(e.next>Date.now())){
     if(navigator.locks?.request)await navigator.locks.request("sovereign-chat-send:"+e.id,{ifAvailable:true},async lock=>{if(lock&&active(uid,generation)){const stored=await tx("readonly",s=>s.get(e.id));if(!active(uid,generation))return;if(stored){entries.set(e.id,stored);if(["queued","uncertain","sending","uploading"].includes(stored.status))await send(stored,generation)}else{entries.delete(e.id);release(e.id);paint()}}});
     else await send(e,generation);
