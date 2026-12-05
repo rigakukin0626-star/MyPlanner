@@ -1,4 +1,4 @@
-/* SOVEREIGN v269: durable chat delivery and multi-image composer. */
+/* SOVEREIGN v270: authenticated photo upload, durable chat delivery and multi-image composer. */
 const delivery=(()=>{
  const entries=new Map(),urls=new Map();
  const schemaMode=new Map();
@@ -78,7 +78,49 @@ const delivery=(()=>{
   return bytes;
  }
  async function copyPhoto(file){const bytes=await photoBytes(file);return new File([bytes],file.name||"photo",{type:file.type,lastModified:file.lastModified||Date.now()})}
- function boundedUpload(run){let timer;return Promise.race([Promise.resolve().then(run),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Photo upload timeout")),60000)})]).finally(()=>clearTimeout(timer))}
+ // v270: Explicit authenticated Storage REST upload. Do not rely on SDK body serialization.
+ async function uploadPhoto(e,bytes,mime,valid){
+  if(!(bytes instanceof ArrayBuffer)||!bytes.byteLength)throw Error("Photo content is empty");
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  const session=data?.session;
+  if(!valid()||session?.user?.id!==e.uid||!session.access_token)throw Error("Photo upload session changed; sign in again");
+  const endpoint=SUPABASE_URL.replace(/\/$/,"")+"/storage/v1/object/chat-photos/"+e.path.split("/").map(encodeURIComponent).join("/");
+  const blob=new Blob([bytes],{type:mime});
+  const filename=e.path.split("/").pop();
+  const noContent=err=>err?.status===400&&/no.?content.?provided|empty (request )?body|missing (file|content)|no file/i.test(String(err.code||"")+" "+String(err.message||""));
+  async function request(mode){
+   if(!valid())throw Error("Photo upload session changed");
+   const headers={apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+session.access_token};
+   let body;
+   if(mode==="multipart"){
+    const form=new FormData();
+    form.append("cacheControl","3600");
+    form.append("file",blob,filename);
+    body=form; // Browser must generate Content-Type with the multipart boundary.
+   }else{
+    headers["Content-Type"]=mime;headers["Cache-Control"]="max-age=3600";
+    body=blob;
+   }
+   return timed(async signal=>{
+    const response=await fetch(endpoint,{method:"POST",headers,body,signal,credentials:"omit"});
+    const raw=await response.text();let result;
+    try{result=JSON.parse(raw)}catch{result=null}
+    if(response.ok)return;
+    const code=String(result?.code||result?.error||result?.statusCode||"");
+    const message=String(result?.message||result?.error||raw||response.statusText).slice(0,500);
+    const err=Object.assign(Error(mode+" · "+message),{status:response.status,code});
+    // A retry can encounter the same UUID object after a previous ambiguous success.
+    // Confirm this is a duplicate, not a generic HTTP 409.
+    if(/^(Duplicate|KeyAlreadyExists|ResourceAlreadyExists)$/i.test(code)||(/already exists|duplicate/i.test(message)&&[400,409].includes(response.status)))return;
+    throw err;
+   },60000);
+  }
+  try{await request("multipart")}catch(err){
+   if(!valid()||!noContent(err))throw err;
+   await request("binary");
+  }
+ }
  async function find(e){
   const kind=table(e),known=schemaMode.get(kind);
   // Photos already have a globally unique storage path. Reconcile by that path, without requiring new DB columns or client timestamps.
@@ -124,9 +166,8 @@ const delivery=(()=>{
     const ext=e.path.split(".").pop().toLowerCase(),mime=e.file.type||({"jpg":"image/jpeg","png":"image/png","webp":"image/webp","gif":"image/gif"}[ext]);
     if(!mime||!mime.startsWith("image/"))throw Error("Invalid photo content type");
     stage="upload";
-    const {error}=await boundedUpload(()=>supabaseClient.storage.from("chat-photos").upload(e.path,bytes,{contentType:mime,upsert:false}));
+    await uploadPhoto(e,bytes,mime,valid);
     if(!valid())return;
-    if(error&&!(/already exists|duplicate/i.test(String(error.message||""))||Number(error.statusCode||error.status)===409))throw error;
     await patch(e,{uploaded:true});if(!valid())return;
    }
    stage="insert";await patch(e,{status:"sending"});if(!valid())return;
