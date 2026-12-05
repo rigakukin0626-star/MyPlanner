@@ -205,28 +205,47 @@ function accounts(){
  const b=balances();
  return section(t('accounts'),button('＋ '+t('addAccount'),'account'),doc.accounts.map(a=>'<button class="fin-account" data-fin-account="'+h(a.id)+'"><span class="fin-emblem">'+(credit(a)?'▣':a.type==='broker'?'↗':currencySymbol(a.currency||'JPY'))+'</span><span class="fin-account-name"><b>'+h(a.name)+'</b><small>'+t(a.type)+' · '+h(a.currency||'JPY')+(a.dueDay?' · '+a.dueDay:'')+'</small></span><strong class="fin-account-amount"><span>'+nativeMoney(b.get(a.id),a.currency)+'</span>'+''+'</strong></button>').join('')||'<p class="fin-empty">'+t('noAccounts')+'</p>');
 }
-function entries(limit=80){
- return section(t('transactions'),button('＋ '+t('addTx'),'tx'),doc.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
+function entries(limit=80,ym=null,readOnly=false){
+ return section(t('transactions'),readOnly?'':button('＋ '+t('addTx'),'tx'),doc.transactions.filter(x=>!ym||x.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
   const name=x.kind==='transfer'?(account(x.from)?.name||'?')+' → '+(account(x.to)?.name||'?'):(account(x.from||x.to)?.name||'?');
   const category=x.kind==='transfer'||x.kind==='adjust'?x.kind:(x.category||'other');
   const glyph=x.kind==='income'?'M12 4v15m-5-5 5 5 5-5':x.kind==='transfer'?'M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4':x.kind==='adjust'?'M5 12h14M12 5v14':({food:'M5 3v7a3 3 0 0 0 6 0V3M8 3v18M19 3c-3 0-4 4-4 7v3h4m0-10v18',transport:'M5 16V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9M5 10h14M5 16h14M8 16l-2 4m10-4 2 4',shopping:'M4 8h16l-1 13H5L4 8m4 0V6a4 4 0 0 1 8 0v2',housing:'m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7',utilities:'m13 2-8 12h7l-1 8 8-12h-7l1-8',medical:'M9 4h6v5h5v6h-5v5H9v-5H4V9h5z',entertainment:'M4 8h16l2 10-4 2-4-4h-4l-4 4-4-2L4 8m3 3v4m-2-2h4m7 0h.01m3 2h.01'})[category]||'M5 12h14M12 5v14';
   const title=x.note?.trim()||t(category),meta=(x.note?.trim()?t(category)+' · ':'')+name;
-  return '<div class="fin-entry fin-entry-refined"><span class="fin-entry-identity"><span class="fin-entry-icon '+(x.kind==='income'?'is-income':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph+'"/></svg></span><span class="fin-entry-copy"><b>'+h(title)+'</b><small>'+h(meta)+'</small><small class="fin-entry-date">'+h(x.date)+'</small></span></span><span class="fin-entry-value"><strong class="'+(x.kind==='income'?'fin-positive':'')+'">'+(x.kind==='income'?'+':x.kind==='expense'?'−':'↔')+recordMoney(x)+(recordTargetMoney(x)?' → '+recordTargetMoney(x):'')+'</strong><button data-fin-delete="'+h(x.id)+'" aria-label="'+t('delete')+'">×</button></span></div>';
+  return '<div class="fin-entry fin-entry-refined"><span class="fin-entry-identity"><span class="fin-entry-icon '+(x.kind==='income'?'is-income':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+glyph+'"/></svg></span><span class="fin-entry-copy"><b>'+h(title)+'</b><small>'+h(meta)+'</small><small class="fin-entry-date">'+h(x.date)+'</small></span></span><span class="fin-entry-value"><strong class="'+(x.kind==='income'?'fin-positive':'')+'">'+(x.kind==='income'?'+':x.kind==='expense'?'−':'↔')+recordMoney(x)+(recordTargetMoney(x)?' → '+recordTargetMoney(x):'')+'</strong>'+(readOnly?'':'<button data-fin-delete="'+h(x.id)+'" aria-label="'+t('delete')+'">×</button>')+'</span></div>';
  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 function cashFlow(){
  const m=nativeMonthData();return section(t('perMonth'),'', '<div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>−'+currencyMoney(m.expense)+'</b></div></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>');
 }
-function bars(){
- const rows=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');rows.push({k,values:nativeMonthData(k)})}
- if(rows.some(x=>!Number.isFinite(x.values.income)||!Number.isFinite(x.values.expense)))return section(t('chart'),'','<p class="fin-note">—</p>');
- const max=Math.max(1,...rows.flatMap(x=>[x.values.income,x.values.expense]));
- return section(t('chart'),'', '<div class="fin-bars">'+rows.map(x=>'<div><div class="fin-bar"><i style="height:'+Math.max(2,x.values.income/max*100)+'%"></i><b style="height:'+Math.max(2,x.values.expense/max*100)+'%"></b></div><small>'+x.k.slice(-2)+'</small></div>').join('')+'</div><p class="fin-note">'+t('income')+' / '+t('expense')+'</p>');
+function cashFlowMonths(){
+ const rows=[];const [year,month]=japanFinanceDate().slice(0,7).split('-').map(Number);
+ for(let i=5;i>=0;i--){const d=new Date(Date.UTC(year,month-1-i,1));const k=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');rows.push({k,values:nativeMonthData(k)})}
+ return rows;
 }
-function categoryBreakdown(){
+function cashFlowMonthLabel(k){
+ const [y,m]=k.split('-');return syncWords(y+'年'+Number(m)+'月',y+'年'+Number(m)+'月',new Intl.DateTimeFormat('en',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(Number(y),Number(m)-1,1))));
+}
+function bars(){
+ const rows=cashFlowMonths(),max=Math.max(1,...rows.flatMap(x=>[x.values.income,x.values.expense]).filter(Number.isFinite));
+ const height=v=>Number.isFinite(v)&&v>0?Math.max(2,v/max*100):0;
+ return section(t('chart'),'', '<div class="fin-bars fin-month-bars">'+rows.map(x=>'<button type="button" class="fin-month-column" data-fin-month="'+x.k+'" aria-label="'+h(cashFlowMonthLabel(x.k)+' · '+t('income')+' '+currencyMoney(x.values.income)+' · '+t('expense')+' '+currencyMoney(x.values.expense))+'"><span class="fin-bar" aria-hidden="true"><i style="height:'+height(x.values.income)+'%"></i><b style="height:'+height(x.values.expense)+'%"></b></span><small>'+x.k.slice(-2)+'</small></button>').join('')+'</div><div class="fin-month-legend"><span><i></i>'+t('income')+'</span><span><i></i>'+t('expense')+'</span></div><p class="fin-note fin-month-hint">'+syncWords('点击月份查看收支明细','月をタップして収支明細を表示','Tap a month for cash flow details')+'</p>'+(rows.some(x=>!Number.isFinite(x.values.income)||!Number.isFinite(x.values.expense))?'<p class="fin-note">'+conversionNote()+'</p>':''));
+}
+function openCashFlowMonth(k){
+ if(!cashFlowMonths().some(row=>row.k===k))return;
+ const m=nativeMonthData(k),net=m.income-m.expense,close=syncWords('关闭','閉じる','Close');
+ const signed=v=>Number.isFinite(v)?(v>0?'+':'')+currencyMoney(v):'—';
+ const box=document.createElement('dialog');box.className='fin-dialog fin-month-detail';
+ const summary='<div class="fin-month-net"><small>'+syncWords('当月结余','月間収支','Monthly balance')+' · '+h(selectedRecordCurrency())+'</small><strong>'+signed(net)+'</strong></div><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>'+currencyMoney(m.expense)+'</b></div></div>';
+ box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+categoryBreakdown(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
+ if(modal?.open)modal.close();
+ document.body.append(box);modal=box;
+ box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});
+ box.showModal();
+}
+function categoryBreakdown(ym=nowDate().slice(0,7)){
  const totals={},target=selectedRecordCurrency();
  for(const x of doc.transactions){
-  if(x.kind!=='expense'||!x.date.startsWith(nowDate().slice(0,7)))continue;
+  if(x.kind!=='expense'||x.date.slice(0,7)!==ym)continue;
   const category=x.category||'other',v=bookedValue(x,target);
   totals[category]=(totals[category]??0)+v;
  }
@@ -1111,6 +1130,7 @@ function bind(){
  document.getElementById('financeRoot')?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;captureFinanceDay(true);render();return}
    const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365].includes(d)){financeHistoryRange[k]=d;render()}return}
+  const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
   const a=e.target.closest('[data-fin-action]');if(a){action(a.dataset.finAction);return}
   const ac=e.target.closest('[data-fin-account]');if(ac){action('accountDetail',ac.dataset.finAccount);return}
