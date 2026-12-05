@@ -65,3 +65,26 @@ dialog.fin-dialog>form>footer{box-sizing:border-box!important;min-width:0!import
 #pageFinance .fin-entry-refined>.fin-entry-value{flex:0 1 auto;min-width:0;gap:5px}
 #pageFinance .fin-entry-value strong{text-align:right;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #pageFinance .fin-entry-value button{flex:0 0 25px;width:25px;padding:3px;font-size:19px;line-height:1.2}
+
+
+/* v270.2 — clickable cash-flow month columns and read-only detail sheet */
+#pageFinance .fin-month-bars{grid-template-rows:minmax(0,1fr);gap:5px}
+#pageFinance .fin-month-column{appearance:none;-webkit-appearance:none;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;min-width:0;min-height:0;padding:4px 2px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);font:inherit;text-align:center;cursor:pointer;touch-action:manipulation}
+#pageFinance .fin-month-column:active,#pageFinance .fin-month-column:focus-visible{background:var(--field);border-color:var(--line)}
+#pageFinance .fin-month-column .fin-bar{min-height:0;height:100%}
+#pageFinance .fin-month-column small{font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+#pageFinance .fin-month-legend{display:flex;gap:16px;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}
+#pageFinance .fin-month-legend span{display:flex;align-items:center;gap:6px}
+#pageFinance .fin-month-legend i{width:8px;height:8px;border-radius:3px;background:#7babf5}
+#pageFinance .fin-month-legend span+span i{background:#eeb48f}
+#pageFinance .fin-month-hint{margin:6px 0 0;font-size:11px;opacity:.8}
+.fin-month-detail .fin-month-net{padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.fin-month-detail .fin-month-net small{display:block;color:var(--muted);font-size:12px}
+.fin-month-detail .fin-month-net strong{display:block;font-size:clamp(25px,7vw,34px);margin-top:7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fin-month-detail .fin-stats{margin-bottom:16px}
+.fin-month-detail .fin-card{margin-top:12px;padding:12px 0;background:transparent;border:0;box-shadow:none}
+.fin-month-detail .fin-entry-identity{display:flex!important;align-items:center;gap:9px;min-width:0;flex:1}
+.fin-month-detail .fin-entry-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:var(--field);color:var(--muted)}
+.fin-month-detail .fin-entry-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.fin-month-detail .fin-entry-value{flex:0 1 auto;min-width:0}
+.fin-month-detail .fin-entry-value strong{white-space:normal;overflow-wrap:anywhere;text-align:right}
