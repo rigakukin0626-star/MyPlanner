@@ -88,3 +88,17 @@ dialog.fin-dialog>form>footer{box-sizing:border-box!important;min-width:0!import
 .fin-month-detail .fin-entry-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
 .fin-month-detail .fin-entry-value{flex:0 1 auto;min-width:0}
 .fin-month-detail .fin-entry-value strong{white-space:normal;overflow-wrap:anywhere;text-align:right}
+
+
+/* v270.3 — compact account details and credit card repayment */
+dialog.fin-dialog.fin-account-detail{height:min(440px,76dvh)!important}
+.fin-repay-summary{padding:8px 0 16px}
+.fin-repay-summary small{display:block;font-size:13px;color:var(--muted)}
+.fin-repay-summary strong{display:block;font-size:clamp(27px,8vw,36px);font-weight:750;line-height:1.25;margin-top:7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fin-repay-stats{padding:14px 0;border-top:1px solid var(--line)}
+.fin-repay-stats b{font-size:18px}
+.fin-repay-primary{display:block;width:100%;margin-top:12px;padding:13px 12px;border:1px solid var(--line);border-radius:15px;background:var(--accent);color:#fff;font:inherit;font-weight:650;min-height:46px;cursor:pointer}
+.fin-account-detail .fin-actions{margin-top:10px}
+.fin-account-detail .fin-actions button{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.fin-repay-foreign[hidden]{display:none!important}
+.fin-repay-preview{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
