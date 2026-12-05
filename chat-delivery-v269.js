@@ -169,7 +169,7 @@ const delivery=(()=>{
   if(!matched&&data?.length)throw Error("Message timestamp collision; local message retained");
   return matched||null;
  }
- function transient(error){const s=Number(error?.status||error?.statusCode||0),code=String(error?.code||"");return navigator.onLine===false||error?.name==="AbortError"||/timeout|abort|network|fetch|connection|offline|not acknowledge|timestamp collision|storage blocked|storage aborted|jwt expired/i.test(String(error?.message||error))||["PGRST301","PGRST302","57014","40001","40P01","23505"].includes(code)||[401,408,425,429].includes(s)||s>=500}
+ function transient(error){const s=Number(error?.status||error?.statusCode||0),code=String(error?.code||"");return navigator.onLine===false||["AbortError","QuotaExceededError","UnknownError","InvalidStateError","TransactionInactiveError"].includes(error?.name)||/timeout|abort|network|fetch|connection|offline|not acknowledge|timestamp collision|storage blocked|storage aborted|jwt expired/i.test(String(error?.message||error))||["PGRST301","PGRST302","57014","40001","40P01","23505"].includes(code)||[401,408,425,429].includes(s)||s>=500}
  async function confirmSent(e,row,generation){
   if(!active(e.uid,generation))return;
   await del(e.id);if(!active(e.uid,generation))return;entries.delete(e.id);release(e.id);
@@ -244,12 +244,23 @@ const delivery=(()=>{
   if(!confirmed&&!confirm(L("取消这条待发送消息？","送信待ちのメッセージを取り消しますか？","Cancel this pending message?")))return;
   if(busy){cancelRequests.add(id);report(e.group,L("将在当前请求结束后取消","処理終了後に取消","Cancellation queued"));return}
   const generation=epoch;busy=true;
+  const valid=()=>active(e.uid,generation);
+  const run=async()=>{
+   if(!valid())return;
+   const stored=await tx("readonly",store=>store.get(id));if(!valid())return;
+   if(!stored){entries.delete(id);release(id);paint();return}
+   if(stored.uid!==e.uid)return;
+   if(navigator.onLine!==false){const row=await find(stored);if(!valid())return;if(row){await confirmSent(stored,row,generation);return}}
+   else if(stored.attempts||stored.path||["sending","uploading","uncertain"].includes(stored.status))throw Error(L("请联网确认后再取消","接続して送信状況を確認してください","Reconnect before cancelling"));
+   if(!valid())return;
+   // Without cross-context locking, leave uploaded objects untouched to avoid deleting delivered photos.
+   if(stored.path&&stored.uploaded&&navigator.locks?.request){try{await deadline(clean(stored.path,stored.uid),20000)}catch(err){console.warn("Pending photo cleanup requires permission",err)}}
+   await del(id);if(!valid())return;entries.delete(id);release(id);paint();
+  };
   try{
-   if(navigator.onLine!==false){const row=await find(e);if(!active(e.uid,generation))return;if(row){await confirmSent(e,row,generation);return}}
-   else if(e.attempts||e.path)throw Error(L("请联网确认后再取消","接続して送信状況を確認してください","Reconnect before cancelling"));
-   if(!active(e.uid,generation))return;if(e.path&&e.uploaded){try{await clean(e.path,e.uid)}catch(err){console.warn("Pending photo cleanup requires permission",err)}}
-   await del(id);if(!active(e.uid,generation))return;entries.delete(id);release(id);paint();
-  }catch(err){report(e.group,err)}finally{busy=false}
+   if(navigator.locks?.request){await navigator.locks.request("sovereign-chat-send:"+id,{ifAvailable:true},async lock=>{if(lock)await run();else{cancelRequests.add(id);report(e.group,L("另一窗口正在处理，稍后取消","別の画面で処理中","Cancellation waiting for another window"))}})}
+   else await run();
+  }catch(err){if(valid())report(e.group,err)}finally{busy=false}
  }
  async function enqueue(batch){
   const uid=batch[0]?.uid;if(!uid||uid!==currentUser?.id)return false;
