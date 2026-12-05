@@ -236,10 +236,11 @@ function openCashFlowMonth(k){
  const signed=v=>Number.isFinite(v)?(v>0?'+':'')+currencyMoney(v):'—';
  const box=document.createElement('dialog');box.className='fin-dialog fin-month-detail';
  const summary='<div class="fin-month-summary"><div class="fin-month-net"><small>'+syncWords('当月结余','月間収支','Monthly balance')+' · '+h(selectedRecordCurrency())+'</small><strong>'+signed(net)+'</strong></div><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive">'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b>'+currencyMoney(m.expense)+'</b></div></div></div>';
- box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+categoryBreakdown(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
+ box.innerHTML='<form method="dialog"><header><h2>'+h(cashFlowMonthLabel(k))+'</h2><button type="submit" aria-label="'+h(close)+'">×</button></header><div class="fin-dialog-fields">'+summary+(!Number.isFinite(net)?'<p class="fin-note">'+conversionNote()+'</p>':'')+categoryBreakdown(k)+monthlyBudgetReport(k)+entries(Infinity,k,true)+'</div><footer><button type="submit">'+close+'</button></footer></form>';
  if(modal?.open)modal.close();
  document.body.append(box);modal=box;
  box.addEventListener('close',()=>{box.remove();if(modal===box)modal=null},{once:true});
+ box.addEventListener('click',event=>{const btn=event.target.closest('[data-fin-month-budget]');if(btn){box.close();addBudget(btn.dataset.finMonthBudget||undefined,k,()=>openCashFlowMonth(k))}});
  box.showModal();
 }
 function categoryBreakdown(ym=nowDate().slice(0,7)){
@@ -612,9 +613,42 @@ function portfolio(){
   (rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
   '<div class="fin-actions">'+button(t("addTrade"),"trade")+'</div>',"fin-invest-holdings");
 }
+// v270.5: dated recurring budget versions and exact historical overrides.
+const validBudgetMonth=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+function budgetRowsForMonth(month){
+ const current=japanFinanceDate().slice(0,7),chosen=new Map();
+ // Legacy budgets have no date. They are usable for the present, not as historical evidence.
+ for(const b of doc.budgets)if(!b.month&&month===current)chosen.set(b.category,b);
+ const versions=doc.budgets.filter(b=>validBudgetMonth(b.month)&&!b.historical&&b.month<=month).sort((a,b)=>a.month.localeCompare(b.month));
+ for(const b of versions)chosen.set(b.category,b);
+ for(const b of doc.budgets)if(b.month===month&&b.historical===true)chosen.set(b.category,b);
+ return [...chosen.values()];
+}
+function storeMonthlyBudget(month,category,limit,currency){
+ const current=japanFinanceDate().slice(0,7),historical=month<current;
+ if(!validBudgetMonth(month)||month>current||!catKeys.includes(category)||!number(limit)||!CURRENCIES.includes(currency))throw Error(t('invalid'));
+ // On first dated edit, preserve known current legacy defaults without fabricating prior months.
+ if(!historical){
+  const legacy=doc.budgets.filter(b=>!b.month);
+  for(const b of legacy)if(!doc.budgets.some(x=>x.category===b.category&&validBudgetMonth(x.month)&&!x.historical&&x.month<=current)){
+   doc.budgets.push({category:b.category,limit:Number(b.limit),currency:budgetCurrency(b),month:current});
+  }
+ }
+ doc.budgets=doc.budgets.filter(b=>!(b.category===category&&b.month===month));
+ doc.budgets.push({category,limit:Number(limit),currency,month,...(historical?{historical:true}:{})});
+}
+function monthlyBudgetReport(month){
+ const rows=budgetRowsForMonth(month),current=japanFinanceDate().slice(0,7);
+ const body=rows.map(b=>{
+  const c=budgetCurrency(b),used=spentFor(b.category,c,month),limit=Number(b.limit),valid=Number.isFinite(used)&&limit>0,ratio=valid?used/limit*100:0;
+  return '<button type="button" class="fin-month-budget-row" data-fin-month-budget="'+h(b.category)+'"><span class="fin-month-budget-head"><strong>'+h(t(b.category))+'</strong><span>'+(valid?nativeMoney(used,c):'—')+' / '+nativeMoney(limit,c)+'</span></span><span class="fin-month-budget-track"><i class="'+(valid&&ratio>100?'over':'')+'" style="width:'+Math.min(100,Math.max(0,ratio))+'%"></i></span><span class="fin-month-budget-meta"><small>'+t('remaining')+' '+(valid?nativeMoney(limit-used,c):'—')+'</small><small>'+(valid?ratio.toFixed(1)+'%':'—')+'</small></span></button>';
+ }).join('');
+ const note=month<current?syncWords('旧版未记录预算月份，缺少的历史预算可手动补录。','旧版に月別予算がない場合は手動で補完してください。','Missing historical budgets can be entered manually; older versions did not record months.'):syncWords('按实际支出与当月预算比较。','実際の支出を月間予算と比較します。','Actual spending compared with monthly budget.');
+ return section(t('limit'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(body||'<p class="fin-empty">'+syncWords('暂无该月预算记录','この月の予算記録なし','No budget records for this month')+'</p>'),'fin-month-budget-section');
+}
 function budgetView(){
- const month=nowDate().slice(0,7);
- const body=doc.budgets.map(b=>{
+ const month=japanFinanceDate().slice(0,7);
+ const body=budgetRowsForMonth(month).map(b=>{
   const currency=budgetCurrency(b),used=spentFor(b.category,currency,month);
   const valid=Number.isFinite(used),ratio=valid&&Number(b.limit)>0?Math.max(0,used/Number(b.limit)*100):0,pct=Math.min(100,ratio);
   return '<button class="fin-budget" data-fin-budget="'+h(b.category)+'"><div><strong>'+t(b.category)+' · '+h(currency)+'</strong><small>'+(valid?nativeMoney(used,currency):'—')+' / '+nativeMoney(b.limit,currency)+'</small></div>'+
@@ -633,7 +667,8 @@ function alerts(){
   const days=(Date.UTC(year,month,dueIn(year,month))-now)/86400000;
   return days>=0&&days<=7;
  });
- const over=doc.budgets.filter(b=>{const used=spentFor(b.category,budgetCurrency(b));return Number.isFinite(used)&&used>b.limit});
+ const month=japanFinanceDate().slice(0,7);
+ const over=budgetRowsForMonth(month).filter(b=>{const used=spentFor(b.category,budgetCurrency(b),month);return Number.isFinite(used)&&used>b.limit});
  return (due.length?'<p class="fin-alert">'+t('due')+' · '+due.map(a=>h(a.name)).join(', ')+'</p>':'')+
  (over.length?'<p class="fin-alert">'+t('over')+'</p>':'');
 }
@@ -961,17 +996,19 @@ function addTrade(){
     a.addEventListener('change',update);s.addEventListener('change',update);update();
    });
 }
-function addBudget(category){
- const old=doc.budgets.find(b=>b.category===category);
- const currency=old?budgetCurrency(old):selectedRecordCurrency();
- dialog(t('budgets')+' · '+h(currency),
+function addBudget(category,month=japanFinanceDate().slice(0,7),afterClose=null){
+ const current=japanFinanceDate().slice(0,7),openedOwner=owner;
+ if(!validBudgetMonth(month)||month>current)return;
+ const old=budgetRowsForMonth(month).find(b=>b.category===category),currency=old?budgetCurrency(old):selectedRecordCurrency();
+ dialog(t('budgets')+' · '+h(month)+' · '+h(currency),
   pick(t('category'),'category',catKeys.map(k=>[k,t(k)]),category||'food')+
-  field(t('limit'),'limit','number',old?.limit||10000,'min="0.01" step="any"'),v=>{
-   if(!number(v.limit))return false;
-   const previous=doc.budgets.find(b=>b.category===v.category),code=previous?budgetCurrency(previous):currency;
-   doc.budgets=doc.budgets.filter(b=>b.category!==v.category);
-   doc.budgets.push({category:v.category,limit:Number(v.limit),currency:code});
-  });
+  field(t('limit'),'limit','number',old?.limit||'','min="0.01" step="any"')+
+  '<p class="fin-note">'+(month<current?syncWords('仅设置该月预算，不影响其他月份。','この月だけの予算を設定します。','Only this month will be changed.'):syncWords('从本月起生效，未来月份自动沿用，历史月份不变。','今月から適用し、翌月以降も引き継ぎます。','Applies from this month onward; past months are unchanged.'))+'</p>',v=>{
+   if(owner!==openedOwner||!number(v.limit))return false;
+   const previous=budgetRowsForMonth(month).find(b=>b.category===v.category);
+   storeMonthlyBudget(month,v.category,Number(v.limit),previous?budgetCurrency(previous):currency);
+   return true;
+  },box=>{if(afterClose)box.addEventListener('close',()=>{if(owner===openedOwner)afterClose()},{once:true})});
 }
 function download(name,content,type){
  const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');
@@ -1012,7 +1049,7 @@ function importJSON(){
   if(d.trades.some(z=>!z||!['buy','sell'].includes(z.side)||!finite(z.qty,true)||
     !finite(z.price,true)||!finite(z.fx,true)||!finite(z.fees,true)||
     (z.accountFx!=null&&!finite(z.accountFx,true))))throw Error('Invalid trade');
-  if(d.budgets.some(z=>!z||typeof z.category!=='string'||!finite(z.limit,true)||Number(z.limit)<=0||(z.currency!=null&&!CURRENCIES.includes(z.currency))))throw Error('Invalid budget');
+  if(d.budgets.some(z=>!z||typeof z.category!=='string'||!finite(z.limit,true)||Number(z.limit)<=0||(z.currency!=null&&!CURRENCIES.includes(z.currency))||(z.month!=null&&!validBudgetMonth(z.month))||(z.historical!=null&&(typeof z.historical!=='boolean'||!validBudgetMonth(z.month)))))throw Error('Invalid budget');
   if(d.snapshots.some(z=>!z||typeof z.date!=='string'||!finite(z.value)))throw Error('Invalid snapshot');
    if(d.investmentSnapshots!==undefined&&(!Array.isArray(d.investmentSnapshots)||d.investmentSnapshots.length>366||d.investmentSnapshots.some(z=>!z||!Number.isFinite(dateNumber(z.date))||!finite(z.value))))throw Error('Invalid investment history');
   if(!confirm(t('replace')))return;
