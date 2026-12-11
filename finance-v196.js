@@ -687,26 +687,16 @@ function monthlyBudgetReport(month){
  const history=month<current?'<p class="fin-note">'+syncWords('缺少的历史预算可手动补录。','未記録の過去の予算は手動で設定できます。','Missing historical budgets can be entered manually.')+'</p>':'';
  return section(syncWords('分类支出与预算','支出内訳と予算','Spending and budgets'),'<button type="button" class="fin-small" data-fin-month-budget="">＋ '+syncWords('设置','設定','Set')+'</button>','<p class="fin-note">'+note+'</p>'+(!shareValid||[...budgets.values()].some(b=>!Number.isFinite(spentFor(b.category,budgetCurrency(b),month)))?'<p class="fin-note">'+conversionNote()+'</p>':'')+(body||'<p class="fin-empty">'+t('noData')+'</p>')+history,'fin-month-budget-section');
 }
-function totalBudgetValue(month){
- const map=doc.preferences?.monthlyTotalBudget;const value=Number(map?.[month]);
- return Number.isFinite(value)&&value>0?value:(month===japanFinanceDate().slice(0,7)?125000:0);
-}
-function editTotalBudget(month=japanFinanceDate().slice(0,7)){
- const openedOwner=owner,old=totalBudgetValue(month);
- dialog(syncWords('总预算 · '+month,'総予算 · '+month,'Total budget · '+month),field(syncWords('总预算金额（日元）','総予算額（円）','Total budget (JPY)'),'limit','number',old||'','min="1" step="1"'),v=>{
-  const value=Number(v.limit);if(owner!==openedOwner||!Number.isFinite(value)||value<=0||value>=1e12)return false;
-  if(!doc.preferences||typeof doc.preferences!=='object')doc.preferences={};
-  if(!doc.preferences.monthlyTotalBudget||typeof doc.preferences.monthlyTotalBudget!=='object')doc.preferences.monthlyTotalBudget={};
-  doc.preferences.monthlyTotalBudget[month]=Math.round(value);return true;
- });
-}
 function budgetView(){
   const month=japanFinanceDate().slice(0,7),target=selectedRecordCurrency();
+  const budgetRows=budgetRowsForMonth(month);
+  const totalLimit=budgetRows.reduce((sum,b)=>sum+currencyValue(Number(b.limit),budgetCurrency(b),target),0);
   const spent=doc.transactions.filter(x=>x.kind==='expense'&&x.date.slice(0,7)===month).reduce((sum,x)=>sum+bookedValue(x,target),0);
-  const totalLimit=totalBudgetValue(month),totalValid=Number.isFinite(spent)&&spent>=0,totalRatio=totalLimit>0&&totalValid?spent/totalLimit*100:0;
-  const totalCard=section(syncWords('总预算','総予算','Total budget'),'<button type="button" class="fin-small" data-fin-action="totalBudget">'+(totalLimit?syncWords('编辑','編集','Edit'):syncWords('＋ 设置总预算','＋ 総予算を設定','＋ Set total budget'))+'</button>',
-   '<div class="fin-total-budget-values"><div><small>'+syncWords('已支出','使用済み','Spent')+'</small><strong>'+(totalValid?nativeMoney(spent,target):'—')+'</strong></div><div><small>'+syncWords('总预算','総予算','Total budget')+'</small><strong>'+(totalLimit?nativeMoney(totalLimit,target):syncWords('未设置','未設定','Not set'))+'</strong></div><div><small>'+syncWords('剩余预算','残り予算','Remaining')+'</small><strong>'+(totalLimit&&totalValid?nativeMoney(totalLimit-spent,target):'—')+'</strong></div></div>'+(totalLimit?'<div class="fin-track fin-total-budget-track"><span class="'+(totalValid&&totalRatio>100?'over':'')+'" style="width:'+Math.min(100,Math.max(0,totalRatio))+'%"></span></div><div class="fin-budget-detail"><small>'+syncWords('使用进度','使用率','Used')+' '+(totalValid?totalRatio.toFixed(1)+'%':'—')+'</small><small>'+syncWords('剩余','残り','Remaining')+' '+(totalValid?Math.max(0,100-totalRatio).toFixed(1)+'%':'—')+'</small></div>':'<p class="fin-note">'+syncWords('设置总预算后，这里会自动统计本月所有支出。','総予算を設定すると、今月の支出を自動集計します。','Set a total budget to automatically track all spending this month.')+'</p>'),'fin-total-budget');
-  const budgetRows=budgetRowsForMonth(month),body=budgetRows.map(b=>{
+  const totalValid=Number.isFinite(spent)&&spent>=0,totalBudgetValid=budgetRows.every(b=>Number.isFinite(currencyValue(Number(b.limit),budgetCurrency(b),target)));
+  const totalRatio=totalLimit>0&&totalValid?spent/totalLimit*100:0;
+  const totalCard=section(syncWords('总预算','総予算','Total budget'),'<span class="fin-note">'+syncWords('自动汇总分类预算','カテゴリー予算から自動集計','Auto-calculated from category budgets')+'</span>',
+   '<div class="fin-total-budget-values"><div><small>'+syncWords('已支出','使用済み','Spent')+'</small><strong>'+(totalValid?nativeMoney(spent,target):'—')+'</strong></div><div><small>'+syncWords('总预算','総予算','Total budget')+'</small><strong>'+(totalLimit?nativeMoney(totalLimit,target):syncWords('未设置','未設定','Not set'))+'</strong></div><div><small>'+syncWords('剩余预算','残り予算','Remaining')+'</small><strong>'+(totalLimit>0&&totalBudgetValid&&totalValid?nativeMoney(totalLimit-spent,target):'—')+'</strong></div></div>'+(totalLimit>0&&totalBudgetValid?'<div class="fin-track fin-total-budget-track"><span class="'+(totalValid&&totalRatio>100?'over':'')+'" style="width:'+Math.min(100,Math.max(0,totalRatio))+'%"></span></div><div class="fin-budget-detail"><small>'+syncWords('使用进度','使用率','Used')+' '+(totalValid?totalRatio.toFixed(1)+'%':'—')+'</small><small>'+syncWords('剩余','残り','Remaining')+' '+(totalValid?Math.max(0,100-totalRatio).toFixed(1)+'%':'—')+'</small></div>':'<p class="fin-note">'+syncWords('添加分类预算后，这里会自动汇总总预算。','カテゴリー予算を追加すると総予算が自動集計されます。','Add category budgets to calculate the total automatically.')+'</p>'),'fin-total-budget');
+  const body=budgetRows.map(b=>{
   const currency=budgetCurrency(b),used=spentFor(b.category,currency,month);
   const valid=Number.isFinite(used),ratio=valid&&Number(b.limit)>0?Math.max(0,used/Number(b.limit)*100):0,pct=Math.min(100,ratio);
   return '<button class="fin-budget" data-fin-budget="'+h(b.category)+'"><div><strong>'+t(b.category)+' · '+h(currency)+'</strong><small>'+(valid?nativeMoney(used,currency):'—')+' / '+nativeMoney(b.limit,currency)+'</small></div>'+
@@ -1280,7 +1270,6 @@ function action(what,value){
  else if(what==='holding')addHolding();
  else if(what==='trade')addTrade();
  else if(what==='budget')addBudget();
- else if(what==='totalBudget')editTotalBudget();
  else if(what==='sync')void checkSyncNow();
  else if(what==='export')exportJSON();
  else if(what==='rawBackup'){const raw=localStorage.getItem(BASE+owner);if(raw!==null)download('sovereign-finance-recovery-'+nowDate()+'.json',raw,'application/json')}
