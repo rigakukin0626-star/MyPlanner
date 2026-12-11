@@ -689,7 +689,7 @@ function monthlyBudgetReport(month){
 }
 function totalBudgetValue(month){
  const map=doc.preferences?.monthlyTotalBudget;const value=Number(map?.[month]);
- return Number.isFinite(value)&&value>0?value:0;
+ return Number.isFinite(value)&&value>0?value:(month===japanFinanceDate().slice(0,7)?125000:0);
 }
 function editTotalBudget(month=japanFinanceDate().slice(0,7)){
  const openedOwner=owner,old=totalBudgetValue(month);
