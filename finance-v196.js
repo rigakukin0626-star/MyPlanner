@@ -1280,6 +1280,7 @@ function action(what,value){
  else if(what==='holding')addHolding();
  else if(what==='trade')addTrade();
  else if(what==='budget')addBudget();
+ else if(what==='totalBudget')editTotalBudget();
  else if(what==='sync')void checkSyncNow();
  else if(what==='export')exportJSON();
  else if(what==='rawBackup'){const raw=localStorage.getItem(BASE+owner);if(raw!==null)download('sovereign-finance-recovery-'+nowDate()+'.json',raw,'application/json')}
