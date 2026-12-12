@@ -8,7 +8,13 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "sovereign-icon-v253.svg?v=272",
+      "src": "sovereign-icon-v253.png?v=273",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sovereign-icon-v253.svg?v=273",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
