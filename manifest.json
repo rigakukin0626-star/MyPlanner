@@ -9,12 +9,6 @@
   "icons": [
     {
       "src": "sovereign-icon-v253.svg?v=272",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "sovereign-icon-v253.svg?v=272",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
