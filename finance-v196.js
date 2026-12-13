@@ -366,7 +366,7 @@ function historyCard(kind){
    if(previous){
     const skipped=Math.max(0,Math.round((dateNumber(point.date)-dateNumber(previous.date))/86400000)-1);
     const gap=skipped>0;missingDays+=skipped;
-    lines+='<path class="'+(gap?"fin-daily-gap":"fin-daily-line")+'" d="M'+X(previous).toFixed(2)+','+
+    lines+='<path class="fin-daily-line" d="M'+X(previous).toFixed(2)+','+
       Y(previous).toFixed(2)+' L'+X(point).toFixed(2)+','+Y(point).toFixed(2)+'"/>';
    }
    previous=point;
@@ -386,7 +386,7 @@ function historyCard(kind){
     '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
     chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
     (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
-    (missingDays>0?'<p class="fin-daily-footnote"><span aria-hidden="true" style="display:inline-block;width:24px;border-top:2px dashed currentColor;vertical-align:middle;margin-inline-end:7px"></span>'+chartString("虚线表示缺失每日记录（"+missingDays+"天）","破線は日次記録の欠落を示します（"+missingDays+"日）","Dashed line indicates missing daily records ("+missingDays+(missingDays===1?" day)":" days)"))+'</p>':'');
+    (missingDays>0?'<p class="fin-daily-footnote"><span aria-hidden="true" style="display:inline-block;width:24px;border-top:2px solid currentColor;vertical-align:middle;margin-inline-end:7px"></span>'+chartString("实线跨越缺失的每日记录日期（"+missingDays+"天）","実線は日次記録の欠落期間をつないでいます（"+missingDays+"日）","Solid line bridges missing daily records ("+missingDays+(missingDays===1?" day)":" days)"))+'</p>':'');
  }
  const note=investing?
   chartString("每日估值 · 参考行情可能延迟","日次評価 · 参考株価は遅延する場合があります","Daily valuation · reference prices may be delayed"):
