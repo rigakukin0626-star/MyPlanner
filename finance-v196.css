@@ -183,3 +183,19 @@ html[data-theme="dark"] #pageFinance .fin-daily-plot.investment{--fin-line:#b5c3
 html[data-theme="light"] #pageFinance .fin-daily-plot.net{--fin-line:#78618f;--fin-area:rgba(120,97,143,.10)}
 html[data-theme="light"] #pageFinance .fin-daily-plot.investment{--fin-line:#607f98;--fin-area:rgba(96,127,152,.09)}
 @media(prefers-reduced-motion:no-preference){#pageFinance .fin-daily-line{transition:stroke .25s ease}}
+
+/* SBI-style long-press inspection and graduated JPY axis */
+#pageFinance .fin-daily-svg{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#pageFinance .fin-daily-axis-label{fill:rgba(211,203,222,.68);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+#pageFinance .fin-daily-crosshair[hidden]{display:none}
+#pageFinance .fin-daily-crosshair{pointer-events:none}
+#pageFinance .fin-daily-crosshair-line{stroke:var(--fin-line,#c2b1d7);stroke-width:1.15;stroke-dasharray:3 3;opacity:.9}
+#pageFinance .fin-daily-crosshair-ring{fill:var(--fin-line,#c2b1d7);fill-opacity:.14;stroke:var(--fin-line,#c2b1d7);stroke-width:2.5}
+#pageFinance .fin-daily-crosshair-dot{fill:#fff;stroke:var(--fin-line,#c2b1d7);stroke-width:1.6}
+#pageFinance .fin-daily-tooltip rect{fill:rgba(12,10,17,.96);stroke:rgba(188,166,213,.48);stroke-width:1}
+#pageFinance .fin-daily-tooltip-date{fill:#b9b0c5;font-size:10px;font-weight:600}
+#pageFinance .fin-daily-tooltip-value{fill:#fff;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+html[data-theme="light"] #pageFinance .fin-daily-axis-label{fill:rgba(55,62,78,.68)}
+html[data-theme="light"] #pageFinance .fin-daily-tooltip rect{fill:rgba(255,255,255,.97);stroke:rgba(95,83,117,.35)}
+html[data-theme="light"] #pageFinance .fin-daily-tooltip-date{fill:#6f6879}
+html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
