@@ -369,15 +369,7 @@ function historyCard(kind){
   const plotted=points.map(p=>({x:X(p),y:Y(p),record:p}));
   let missingDays=0;
   for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
-  const smoothPath=plotted.map((p,i)=>{
-   if(i===0)return "M"+p.x.toFixed(2)+","+p.y.toFixed(2);
-   const prev=plotted[i-1],next=plotted[Math.min(i+1,plotted.length-1)];
-   const dx=p.x-prev.x,span=Math.max(0,dx/3);
-   const slope=(next.y-prev.y)/Math.max(1,next.x-prev.x);
-   const c1x=prev.x+span,c1y=prev.y+slope*span;
-   const c2x=p.x-span,c2y=p.y-slope*span;
-   return " C"+c1x.toFixed(2)+","+c1y.toFixed(2)+" "+c2x.toFixed(2)+","+c2y.toFixed(2)+" "+p.x.toFixed(2)+","+p.y.toFixed(2);
-  }).join("");
+  const smoothPath=plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.y.toFixed(2)).join("");
   const areaPath=smoothPath+" L"+R+","+B+" L"+L+","+B+" Z";
   const chartId=investing?"investment":"net";
   const dots=(points.length<=12?plotted.slice(0,-1).map(p=>'<circle class="fin-daily-point fin-daily-point-muted" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="2.2"/>').join(""):"")+
