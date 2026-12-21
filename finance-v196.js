@@ -350,7 +350,7 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=62,R=620,T=24,B=292;
+  const L=54,R=636,T=24,B=292;
   const hi=Math.max(...points.map(p=>p.value)),lo=Math.min(...points.map(p=>p.value));
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
@@ -1309,7 +1309,7 @@ function bind(){
   const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
   const matrix=svg.getScreenCTM();if(!matrix)return;
   const local=p.matrixTransform(matrix.inverse());
-  const L=62,R=620;
+  const L=54,R=636;
   const x=Math.max(L,Math.min(R,local.x));
   let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
   const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
@@ -1317,7 +1317,7 @@ function bind(){
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(132,Math.min(548,selected.x)),tipY=Math.max(96,Math.min(250,selected.y-10));
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(132,Math.min(515,selected.x)),tipY=Math.max(96,Math.min(250,selected.y-10));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
   tip.querySelector('.fin-daily-tooltip-value').textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
