@@ -402,10 +402,11 @@ function historyCard(kind){
   '</h2></div><div class="fin-daily-toolbar" role="group" aria-label="'+title+'">'+periods+'</div>'+
   content+'<p class="fin-daily-footnote fin-daily-brief">'+note+'</p></section>';
 }
-function addNetSnapshot(){
- const today=japanFinanceDate();
- dialog(chartString('补录历史净资产','過去の純資産を追加','Add historical net worth'),
-  field(chartString('日期','日付','Date'),'date','date().replace(/\.T$/,'');
+function netChart(){return historyCard("net")}
+function investmentChart(){return historyCard("investment")}
+
+const quoteLink=x=>{
+ const code=String(x.symbol||'').trim().toUpperCase().replace(/\.T$/,'');
  // An external Japanese market page is a quote reference, NOT an automatic
  // feed into user holdings and NOT a claim that the data is real-time.
  if(x.currency!=='JPY'||!/^([0-9]{4}|[0-9]{3}[A-Z])$/.test(code))return '';
@@ -1288,7 +1289,6 @@ function action(what,value){
  else if(what==='accountDetail'){const a=account(value);if(a)openAccountDetail(a)}
  else if(what==='holdingDetail'){const x=holding(value);if(x)addHolding(x)}
  else if(what==='budgetDetail')addBudget(value);
- else if(what==='netSnapshot')addNetSnapshot();
 }
 function bind(){
  const financeRoot=document.getElementById('financeRoot');
