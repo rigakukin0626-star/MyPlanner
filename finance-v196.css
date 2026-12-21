@@ -166,3 +166,20 @@ dialog.fin-month-detail .fin-month-combined-row .fin-month-actual{font-size:15px
 .fin-total-budget-values strong{font-size:clamp(14px,4vw,19px);font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 .fin-total-budget-track{margin-top:4px}
 @media(max-width:380px){.fin-total-budget .fin-total-budget-values{gap:7px}.fin-total-budget-values strong{font-size:14px}}
+
+/* SOVEREIGN premium institutional chart refinement */
+#pageFinance .fin-daily-plot{overflow:hidden}
+#pageFinance .fin-daily-svg{display:block;width:100%;height:auto;overflow:visible}
+#pageFinance .fin-daily-grid{stroke:rgba(164,151,181,.105);stroke-width:.8;stroke-dasharray:2 7}
+#pageFinance .fin-daily-area{pointer-events:none}
+#pageFinance .fin-daily-line-glow{fill:none;stroke:var(--fin-line,#b8adca);stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round;opacity:.19}
+#pageFinance .fin-daily-line{fill:none;stroke:var(--fin-line,#b8adca);stroke-width:2.65;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#pageFinance .fin-daily-point{fill:var(--fin-line,#b8adca);stroke:var(--surface,#17131d);stroke-width:1.6}
+#pageFinance .fin-daily-point-muted{opacity:.42}
+#pageFinance .fin-daily-end-halo{fill:var(--fin-line,#b8adca);opacity:.13}
+#pageFinance .fin-daily-point-current{stroke-width:2}
+html[data-theme="dark"] #pageFinance .fin-daily-plot.net{--fin-line:#c2b1d7;--fin-area:rgba(154,126,184,.13)}
+html[data-theme="dark"] #pageFinance .fin-daily-plot.investment{--fin-line:#b5c3d3;--fin-area:rgba(139,164,190,.11)}
+html[data-theme="light"] #pageFinance .fin-daily-plot.net{--fin-line:#78618f;--fin-area:rgba(120,97,143,.10)}
+html[data-theme="light"] #pageFinance .fin-daily-plot.investment{--fin-line:#607f98;--fin-area:rgba(96,127,152,.09)}
+@media(prefers-reduced-motion:no-preference){#pageFinance .fin-daily-line{transition:stroke .25s ease}}
