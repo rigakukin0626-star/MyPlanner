@@ -385,7 +385,7 @@ function historyCard(kind){
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 210" role="img" aria-label="'+title+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
-   '<path class="fin-daily-line-glow" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
+   '<path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
    '<text x="'+L+'" y="197" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="197" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
