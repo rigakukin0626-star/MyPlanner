@@ -199,3 +199,9 @@ html[data-theme="light"] #pageFinance .fin-daily-axis-label{fill:rgba(55,62,78,.
 html[data-theme="light"] #pageFinance .fin-daily-tooltip rect{fill:rgba(255,255,255,.97);stroke:rgba(95,83,117,.35)}
 html[data-theme="light"] #pageFinance .fin-daily-tooltip-date{fill:#6f6879}
 html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
+
+/* SOVEREIGN chart proportions and typography refinement */
+#pageFinance .fin-daily-svg{width:100%;max-width:none;height:auto;display:block;overflow:visible}
+#pageFinance .fin-daily-axis-label{font-size:11px;font-weight:600;letter-spacing:.01em}
+#pageFinance .fin-daily-label{font-size:11px;font-weight:550;letter-spacing:.01em}
+#pageFinance .fin-daily-grid{stroke:rgba(164,151,181,.12);stroke-width:.85;stroke-dasharray:2 6}
