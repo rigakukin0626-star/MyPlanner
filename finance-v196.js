@@ -399,8 +399,27 @@ function historyCard(kind){
   chartString("每日估值 · 参考行情可能延迟","日次評価 · 参考株価は遅延する場合があります","Daily valuation · reference prices may be delayed"):
   chartString("每日估值 · 包含账户、投资及负债","日次評価 · 口座・投資・負債を含みます","Daily valuation · accounts, investments and liabilities");
  return '<section class="fin-card fin-daily-chart"><div class="fin-section-title"><h2>'+title+
-  '</h2></div><div class="fin-daily-toolbar" role="group" aria-label="'+title+'">'+periods+'</div>'+
+  '</h2></div>'+(investing?'':'<div class="fin-daily-toolbar"><button type="button" data-fin-action="netSnapshot">＋ '+chartString('补录历史净资产','過去の純資産を追加','Add past net worth')+'</button></div>')+'<div class="fin-daily-toolbar" role="group" aria-label="'+title+'">'+periods+'</div>'+
   content+'<p class="fin-daily-footnote fin-daily-brief">'+note+'</p></section>';
+}
+function addNetSnapshot(){
+ const today=japanFinanceDate();
+ dialog(chartString('补录历史净资产','過去の純資産を追加','Add historical net worth'),
+  field(chartString('日期','日付','Date'),'date','date','2026-11-08','max="'+today+'"')+
+  field(chartString('当天净资产（日元）','当日の純資産（円）','Net worth on that date (JPY)'),'value','number','','step="1"')+
+  '<p class="fin-note">'+chartString('输入当天资产减去负债后的总额。已有同一天记录时会覆盖该条净资产记录。','当日の資産から負債を差し引いた金額を入力してください。同じ日付の記録がある場合は上書きします。','Enter assets minus liabilities for that date. An existing net-worth entry for the same date will be replaced.')+'</p>',
+  v=>{
+   const stamp=String(v.date||''),amount=Number(v.value);
+   if(!Number.isFinite(dateNumber(stamp))||stamp>today||!Number.isFinite(amount)||Math.abs(amount)>=1e13)return false;
+   if(!Array.isArray(doc.snapshots))doc.snapshots=[];
+   const existing=doc.snapshots.findIndex(p=>p?.date===stamp);
+   if(existing>=0&&!confirm(chartString('该日期已有净资产记录，确定覆盖？','この日付には純資産記録があります。上書きしますか？','A net-worth record already exists for this date. Replace it?')))return false;
+   const record={date:stamp,value:Math.round(amount*100)/100,manual:true};
+   if(existing>=0)doc.snapshots[existing]=record;else doc.snapshots.push(record);
+   doc.snapshots.sort((a,b)=>a.date.localeCompare(b.date));
+   if(doc.snapshots.length>366)doc.snapshots.splice(0,doc.snapshots.length-366);
+   return true;
+  });
 }
 function netChart(){return historyCard("net")}
 function investmentChart(){return historyCard("investment")}
@@ -1289,6 +1308,7 @@ function action(what,value){
  else if(what==='accountDetail'){const a=account(value);if(a)openAccountDetail(a)}
  else if(what==='holdingDetail'){const x=holding(value);if(x)addHolding(x)}
  else if(what==='budgetDetail')addBudget(value);
+ else if(what==='netSnapshot')addNetSnapshot();
 }
 function bind(){
  const financeRoot=document.getElementById('financeRoot');
