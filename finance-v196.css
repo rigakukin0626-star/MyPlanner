@@ -228,3 +228,7 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-tooltip rect{stroke-width:1.35}
 #pageFinance .fin-daily-tooltip-date{font-size:15px;font-weight:650}
 #pageFinance .fin-daily-tooltip-value{font-size:20px;font-weight:800;letter-spacing:.01em}
+
+/* Use the chart card's side gutters for a wider plotting canvas */
+#pageFinance .fin-daily-plot{width:calc(100% + 28px);margin:10px -14px 4px;overflow:visible}
+#pageFinance .fin-daily-svg{width:100%;max-width:none;display:block;overflow:visible}
