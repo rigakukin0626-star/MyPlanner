@@ -213,3 +213,13 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-axis-label{font-size:12px;font-weight:650}
 #pageFinance .fin-daily-label{font-size:12px;font-weight:600}
 #pageFinance .fin-daily-grid{stroke-width:1}
+
+/* SOVEREIGN expanded chart canvas: use the card's vertical space */
+#pageFinance .fin-daily-plot{width:100%;margin:10px 0 4px;overflow:visible}
+#pageFinance .fin-daily-svg{width:100%;height:auto;aspect-ratio:640/360;max-width:none;display:block;overflow:visible}
+#pageFinance .fin-daily-axis-label{font-size:13px;font-weight:650}
+#pageFinance .fin-daily-label{font-size:13px;font-weight:620}
+#pageFinance .fin-daily-line{stroke-width:3.6}
+#pageFinance .fin-daily-line-glow{stroke-width:7.2;opacity:.23}
+#pageFinance .fin-daily-tooltip-date{font-size:11px}
+#pageFinance .fin-daily-tooltip-value{font-size:13px}
