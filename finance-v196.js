@@ -350,9 +350,14 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=18,R=618,T=20,B=158;
+  const L=78,R=620,T=20,B=158;
   const hi=Math.max(...points.map(p=>p.value)),lo=Math.min(...points.map(p=>p.value));
-  const pad=Math.max(1,(hi-lo)*.12,Math.max(Math.abs(hi),Math.abs(lo))*.016);
+  const rawRange=Math.max(1,hi-lo,Math.abs(hi)*.08),rawStep=rawRange/3,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
+  const axisMin=Math.min(0,Math.floor(lo/niceStep)*niceStep),axisMax=Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+  const pad=0;
+  const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
+  const axisLabel=value=>Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
   // Show all recorded days without compressing a short history into a right-edge vertical line.
   // The selected filter is still applied above; only the visible x-axis is auto-zoomed.
   const observedDays=Math.round((dateNumber(last.date)-dateNumber(first.date))/86400000)+1;
@@ -360,7 +365,7 @@ function historyCard(kind){
   const plotStart=Math.max(start,dateNumber(last.date)-(visibleDays-1)*86400000);
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
-  const Y=p=>T+(hi+pad-p.value)/(hi-lo+2*pad)*(B-T);
+  const Y=p=>axisY(p.value);
   const plotted=points.map(p=>({x:X(p),y:Y(p),record:p}));
   let missingDays=0;
   for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
@@ -378,14 +383,16 @@ function historyCard(kind){
   const dots=(points.length<=12?plotted.slice(0,-1).map(p=>'<circle class="fin-daily-point fin-daily-point-muted" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="2.2"/>').join(""):"")+
    '<circle class="fin-daily-end-halo" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="9"/>'+
    '<circle class="fin-daily-point fin-daily-point-current" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="3.6"/>';
-  const grid=[0,1,2,3].map(i=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+
-   (T+i*(B-T)/3).toFixed(2)+'" x2="'+R+'" y2="'+(T+i*(B-T)/3).toFixed(2)+'"/>').join("");
+  const ticks=[];for(let value=axisMin;value<=axisMax+niceStep*.001;value+=niceStep)ticks.push(value);
+  const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-10)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 210" role="img" aria-label="'+title+'">'+
+  const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,x:X(p),y:Y(p)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const svg='<svg class="fin-daily-svg" viewBox="0 0 680 210" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
    '<path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
+   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-82" y="-57" width="164" height="46" rx="10"/><text class="fin-daily-tooltip-date" x="-69" y="-38">2026/11/14</text><text class="fin-daily-tooltip-value" x="-69" y="-19">¥251,683</text></g></g>'+
    '<text x="'+L+'" y="197" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="197" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
@@ -1292,8 +1299,43 @@ function action(what,value){
  else if(what==='budgetDetail')addBudget(value);
 }
 function bind(){
- document.getElementById('financeRoot')?.addEventListener('change',e=>{if(e.target?.name==='recordCurrency'){ensurePrefs();doc.preferences.record=e.target.value;save()}});
- document.getElementById('financeRoot')?.addEventListener('click',e=>{
+ const financeRoot=document.getElementById('financeRoot');
+ financeRoot?.addEventListener('change',e=>{if(e.target?.name==='recordCurrency'){ensurePrefs();doc.preferences.record=e.target.value;save()}});
+ let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false;
+ const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;chartPressTarget?.querySelector('.fin-daily-crosshair')?.setAttribute('hidden','');chartPressTarget=null;chartPressPointer=null;chartPressStart=null};
+ const updateChartCrosshair=(svg,event)=>{
+  const data=svg.dataset.finChartPoints;if(!data)return;
+  let points;try{points=JSON.parse(data)}catch{return}if(!points.length)return;
+  const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
+  const matrix=svg.getScreenCTM();if(!matrix)return;
+  const local=p.matrixTransform(matrix.inverse());
+  const L=78,R=620;
+  const x=Math.max(L,Math.min(R,local.x));
+  let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
+  const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
+  group.removeAttribute('hidden');
+  const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
+  const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
+  ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(88,Math.min(590,selected.x)),tipY=Math.max(67,selected.y-8);
+  tip.setAttribute('transform','translate('+tipX+','+tipY+')');
+  tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
+  tip.querySelector('.fin-daily-tooltip-value').textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
+ };
+ financeRoot?.addEventListener('pointerdown',e=>{
+  const svg=e.target.closest('.fin-daily-svg');if(!svg||e.pointerType==='mouse'&&e.button!==0)return;
+  hideChartCrosshair();chartPressTarget=svg;chartPressPointer=e.pointerId;chartPressStart={x:e.clientX,y:e.clientY};
+  chartPressTimer=setTimeout(()=>{chartPressActive=true;updateChartCrosshair(svg,e)},260);
+ });
+ financeRoot?.addEventListener('pointermove',e=>{
+  if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
+  if(!chartPressActive&&chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>9){hideChartCrosshair();return}
+  if(chartPressActive)updateChartCrosshair(chartPressTarget,e);
+ });
+ ['pointerup','pointercancel','pointerleave'].forEach(type=>financeRoot?.addEventListener(type,e=>{
+  if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
+ }));
+ financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;captureFinanceDay(true);render();return}
    const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365].includes(d)){financeHistoryRange[k]=d;render()}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
