@@ -392,7 +392,7 @@ function historyCard(kind){
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
    '<path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
-   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-82" y="-57" width="164" height="46" rx="10"/><text class="fin-daily-tooltip-date" x="-69" y="-38">2026/11/14</text><text class="fin-daily-tooltip-value" x="-69" y="-19">¥251,683</text></g></g>'+
+   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-125" y="-82" width="250" height="72" rx="14"/><text class="fin-daily-tooltip-date" x="-105" y="-54">2026/11/14</text><text class="fin-daily-tooltip-value" x="-105" y="-23">¥251,683</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
@@ -1317,7 +1317,7 @@ function bind(){
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(88,Math.min(590,selected.x)),tipY=Math.max(67,selected.y-8);
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(132,Math.min(548,selected.x)),tipY=Math.max(96,Math.min(250,selected.y-10));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
   tip.querySelector('.fin-daily-tooltip-value').textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
