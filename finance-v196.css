@@ -232,3 +232,7 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 /* Use the chart card's side gutters for a wider plotting canvas */
 #pageFinance .fin-daily-plot{width:calc(100% + 28px);margin:10px -14px 4px;overflow:visible}
 #pageFinance .fin-daily-svg{width:100%;max-width:none;display:block;overflow:visible}
+
+/* Subtle, slimmer premium chart stroke */
+#pageFinance .fin-daily-line{stroke-width:2.8}
+#pageFinance .fin-daily-line-glow{stroke-width:5.6;opacity:.17}
