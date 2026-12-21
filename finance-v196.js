@@ -350,9 +350,9 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=78,R=620,T=20,B=158;
+  const L=62,R=620,T=20,B=158;
   const hi=Math.max(...points.map(p=>p.value)),lo=Math.min(...points.map(p=>p.value));
-  const rawRange=Math.max(1,hi-lo,Math.abs(hi)*.08),rawStep=rawRange/3,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
+  const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
   const axisMin=Math.min(0,Math.floor(lo/niceStep)*niceStep),axisMax=Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
   const pad=0;
@@ -384,11 +384,11 @@ function historyCard(kind){
    '<circle class="fin-daily-end-halo" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="9"/>'+
    '<circle class="fin-daily-point fin-daily-point-current" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="3.6"/>';
   const ticks=[];for(let value=axisMin;value<=axisMax+niceStep*.001;value+=niceStep)ticks.push(value);
-  const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-10)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
+  const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
   const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,x:X(p),y:Y(p)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-  const svg='<svg class="fin-daily-svg" viewBox="0 0 680 210" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
+  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 210" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
    '<path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
@@ -1309,7 +1309,7 @@ function bind(){
   const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
   const matrix=svg.getScreenCTM();if(!matrix)return;
   const local=p.matrixTransform(matrix.inverse());
-  const L=78,R=620;
+  const L=62,R=620;
   const x=Math.max(L,Math.min(R,local.x));
   let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
   const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
