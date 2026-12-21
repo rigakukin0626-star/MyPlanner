@@ -223,3 +223,8 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-line-glow{stroke-width:7.2;opacity:.23}
 #pageFinance .fin-daily-tooltip-date{font-size:11px}
 #pageFinance .fin-daily-tooltip-value{font-size:13px}
+
+/* Larger touch-inspection value card */
+#pageFinance .fin-daily-tooltip rect{stroke-width:1.35}
+#pageFinance .fin-daily-tooltip-date{font-size:15px;font-weight:650}
+#pageFinance .fin-daily-tooltip-value{font-size:20px;font-weight:800;letter-spacing:.01em}
