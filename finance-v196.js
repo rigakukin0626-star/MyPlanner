@@ -361,25 +361,33 @@ function historyCard(kind){
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
   const Y=p=>T+(hi+pad-p.value)/(hi-lo+2*pad)*(B-T);
-  let lines="",previous=null,missingDays=0;
-  for(const point of points){
-   if(previous){
-    const skipped=Math.max(0,Math.round((dateNumber(point.date)-dateNumber(previous.date))/86400000)-1);
-    const gap=skipped>0;missingDays+=skipped;
-    lines+='<path class="fin-daily-line" d="M'+X(previous).toFixed(2)+','+
-      Y(previous).toFixed(2)+' L'+X(point).toFixed(2)+','+Y(point).toFixed(2)+'"/>';
-   }
-   previous=point;
-  }
-  const dots=(points.length<=12?points:[last]).map(p=>'<circle class="fin-daily-point" cx="'+
-   X(p).toFixed(2)+'" cy="'+Y(p).toFixed(2)+'" r="'+(p===last?4.5:3)+'"/>').join("");
+  const plotted=points.map(p=>({x:X(p),y:Y(p),record:p}));
+  let missingDays=0;
+  for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
+  const smoothPath=plotted.map((p,i)=>{
+   if(i===0)return "M"+p.x.toFixed(2)+","+p.y.toFixed(2);
+   const prev=plotted[i-1],next=plotted[Math.min(i+1,plotted.length-1)];
+   const dx=p.x-prev.x,span=Math.max(0,dx/3);
+   const slope=(next.y-prev.y)/Math.max(1,next.x-prev.x);
+   const c1x=prev.x+span,c1y=prev.y+slope*span;
+   const c2x=p.x-span,c2y=p.y-slope*span;
+   return " C"+c1x.toFixed(2)+","+c1y.toFixed(2)+" "+c2x.toFixed(2)+","+c2y.toFixed(2)+" "+p.x.toFixed(2)+","+p.y.toFixed(2);
+  }).join("");
+  const areaPath=smoothPath+" L"+R+","+B+" L"+L+","+B+" Z";
+  const chartId=investing?"investment":"net";
+  const dots=(points.length<=12?plotted.slice(0,-1).map(p=>'<circle class="fin-daily-point fin-daily-point-muted" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="2.2"/>').join(""):"")+
+   '<circle class="fin-daily-end-halo" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="9"/>'+
+   '<circle class="fin-daily-point fin-daily-point-current" cx="'+X(last).toFixed(2)+'" cy="'+Y(last).toFixed(2)+'" r="3.6"/>';
   const grid=[0,1,2,3].map(i=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+
    (T+i*(B-T)/3).toFixed(2)+'" x2="'+R+'" y2="'+(T+i*(B-T)/3).toFixed(2)+'"/>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const svg='<svg viewBox="0 0 640 210" role="img" aria-label="'+title+'">'+grid+lines+dots+
-    '<text x="'+L+'" y="197" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
-    '<text x="'+R+'" y="197" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
+  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 210" role="img" aria-label="'+title+'">'+
+   '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+   grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
+   '<path class="fin-daily-line-glow" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
+   '<text x="'+L+'" y="197" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
+   '<text x="'+R+'" y="197" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
