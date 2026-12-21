@@ -236,3 +236,7 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 /* Subtle, slimmer premium chart stroke */
 #pageFinance .fin-daily-line{stroke-width:2.8}
 #pageFinance .fin-daily-line-glow{stroke-width:5.6;opacity:.17}
+
+/* SBI-inspired precise, restrained stroke */
+#pageFinance .fin-daily-line{stroke-width:1.9}
+#pageFinance .fin-daily-line-glow{stroke-width:3.8;opacity:.10}
