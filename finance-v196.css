@@ -205,3 +205,11 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-axis-label{font-size:11px;font-weight:600;letter-spacing:.01em}
 #pageFinance .fin-daily-label{font-size:11px;font-weight:550;letter-spacing:.01em}
 #pageFinance .fin-daily-grid{stroke:rgba(164,151,181,.12);stroke-width:.85;stroke-dasharray:2 6}
+
+/* SOVEREIGN larger chart presentation */
+#pageFinance .fin-daily-svg{width:100%;max-width:none;height:auto;display:block;overflow:visible;aspect-ratio:640/270}
+#pageFinance .fin-daily-line{stroke-width:3.35}
+#pageFinance .fin-daily-line-glow{stroke-width:6.8;opacity:.23}
+#pageFinance .fin-daily-axis-label{font-size:12px;font-weight:650}
+#pageFinance .fin-daily-label{font-size:12px;font-weight:600}
+#pageFinance .fin-daily-grid{stroke-width:1}
