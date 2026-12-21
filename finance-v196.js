@@ -350,7 +350,7 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=62,R=620,T=20,B=218;
+  const L=62,R=620,T=24,B=292;
   const hi=Math.max(...points.map(p=>p.value)),lo=Math.min(...points.map(p=>p.value));
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
@@ -388,13 +388,13 @@ function historyCard(kind){
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
   const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,x:X(p),y:Y(p)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 270" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
+  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/>'+
    '<path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>'+dots+
    '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-82" y="-57" width="164" height="46" rx="10"/><text class="fin-daily-tooltip-date" x="-69" y="-38">2026/11/14</text><text class="fin-daily-tooltip-value" x="-69" y="-19">¥251,683</text></g></g>'+
-   '<text x="'+L+'" y="252" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
-   '<text x="'+R+'" y="197" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
+   '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
+   '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
