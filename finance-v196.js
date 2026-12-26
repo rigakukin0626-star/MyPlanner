@@ -102,7 +102,7 @@ let financeSyncEpoch=0;
 // v222: poll reference quotes while Finance is in view; upstream prices may be delayed.
 const LIVE_FINANCE_POLL_MS=3*60*1000;
 const liveQuotes=new Map();let liveBusy=false,liveAttempt=0,liveError='';
-const financeHistoryRange={net:30,investment:30};let lastFinanceDate='';
+const financeHistoryRange={net:730,investment:30};let lastFinanceDate='';
 const liveCode=x=>String(x?.symbol||'').trim().toUpperCase().replace(/\.T$/,'');
 function liveQuote(x){
  const q=liveQuotes.get(liveCode(x)),age=q?Date.now()-Date.parse(q.asOf):Infinity;
@@ -334,11 +334,20 @@ function historyCard(kind){
  const title=investing?chartString("市值走势","評価額の推移","Market value trend"):
   chartString("净资产走势","純資産の推移","Net worth trend");
  const current=dateNumber(japanFinanceDate()),start=current-(days-1)*86400000;
- const valid=(Array.isArray(doc[key])?doc[key]:[]).filter(p=>p&&Number.isFinite(p.value)&&
+ const manualHistory=[
+  ["2025-01-31",30000],["2025-02-28",50000],["2025-03-31",55000],["2025-04-30",60000],
+  ["2025-05-31",80000],["2025-06-30",100000],["2025-07-31",12000],["2025-08-31",60000],
+  ["2025-09-30",140000],["2025-10-31",10000],["2025-11-30",80000],["2025-12-31",130000],
+  ["2026-01-31",150000],["2026-02-28",170000],["2026-03-31",190000],["2026-04-30",200000],
+  ["2026-05-31",220000],["2026-06-30",250000],["2026-07-31",290000],["2026-08-31",300000],
+  ["2026-09-30",320000],["2026-10-31",330000]
+ ].map(([date,value])=>({date,value,quotes:0,holdings:0,manual:true}));
+ const source=[...(kind==="net"?manualHistory:[]),...(Array.isArray(doc[key])?doc[key]:[])];
+ const valid=source.filter(p=>p&&Number.isFinite(p.value)&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const points=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
- const periods=[7,30,90,365].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
-  '" aria-pressed="'+(days===d)+'">'+(d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
+ const periods=[7,30,90,365,730].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
+  '" aria-pressed="'+(days===d)+'">'+(d===730?chartString("2年","2年","2Y"):d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
@@ -1329,7 +1338,7 @@ function bind(){
  }));
  financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;captureFinanceDay(true);render();return}
-   const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365].includes(d)){financeHistoryRange[k]=d;render()}return}
+   const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730].includes(d)){financeHistoryRange[k]=d;render()}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
   const a=e.target.closest('[data-fin-action]');if(a){action(a.dataset.finAction);return}
