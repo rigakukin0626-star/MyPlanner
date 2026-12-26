@@ -102,7 +102,7 @@ let financeSyncEpoch=0;
 // v222: poll reference quotes while Finance is in view; upstream prices may be delayed.
 const LIVE_FINANCE_POLL_MS=3*60*1000;
 const liveQuotes=new Map();let liveBusy=false,liveAttempt=0,liveError='';
-const financeHistoryRange={net:730,investment:30};let lastFinanceDate='';
+const financeHistoryRange={net:1825,investment:1825};let lastFinanceDate='';
 const liveCode=x=>String(x?.symbol||'').trim().toUpperCase().replace(/\.T$/,'');
 function liveQuote(x){
  const q=liveQuotes.get(liveCode(x)),age=q?Date.now()-Date.parse(q.asOf):Infinity;
@@ -342,12 +342,18 @@ function historyCard(kind){
   ["2026-05-31",220000],["2026-06-30",250000],["2026-07-31",290000],["2026-08-31",300000],
   ["2026-09-30",320000],["2026-10-31",330000]
  ].map(([date,value])=>({date,value,quotes:0,holdings:0,manual:true}));
- const source=[...(kind==="net"?manualHistory:[]),...(Array.isArray(doc[key])?doc[key]:[])];
+ const actualHistory=Array.isArray(doc[key])?doc[key]:[];
+ const firstInvestmentDate=actualHistory.filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
+  .map(p=>p.date).sort()[0]||null;
+ const investmentZeroHistory=manualHistory
+  .filter(p=>!firstInvestmentDate||p.date<firstInvestmentDate)
+  .map(p=>({...p,value:0,manual:true}));
+ const source=[...(kind==="net"?manualHistory:investmentZeroHistory),...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(p.value)&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const points=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
- const periods=[7,30,90,365,730].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
-  '" aria-pressed="'+(days===d)+'">'+(d===730?chartString("2年","2年","2Y"):d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
+ const periods=[7,30,90,365,730,1825].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
+  '" aria-pressed="'+(days===d)+'">'+(d===1825?chartString("5年","5年","5Y"):d===730?chartString("2年","2年","2Y"):d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
@@ -1338,7 +1344,7 @@ function bind(){
  }));
  financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;captureFinanceDay(true);render();return}
-   const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730].includes(d)){financeHistoryRange[k]=d;render()}return}
+   const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730,1825].includes(d)){financeHistoryRange[k]=d;render()}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
   const a=e.target.closest('[data-fin-action]');if(a){action(a.dataset.finAction);return}
