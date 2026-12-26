@@ -334,14 +334,35 @@ function historyCard(kind){
  const title=investing?chartString("市值走势","評価額の推移","Market value trend"):
   chartString("净资产走势","純資産の推移","Net worth trend");
  const current=dateNumber(japanFinanceDate()),start=current-(days-1)*86400000;
- const manualHistory=[
-  ["2025-01-31",30000],["2025-02-28",50000],["2025-03-31",55000],["2025-04-30",60000],
-  ["2025-05-31",80000],["2025-06-30",100000],["2025-07-31",12000],["2025-08-31",60000],
-  ["2025-09-30",140000],["2025-10-31",10000],["2025-11-30",80000],["2025-12-31",130000],
-  ["2026-01-31",150000],["2026-02-28",170000],["2026-03-31",190000],["2026-04-30",200000],
-  ["2026-05-31",220000],["2026-06-30",250000],["2026-07-31",290000],["2026-08-31",300000],
-  ["2026-09-30",320000],["2026-10-31",330000]
- ].map(([date,value])=>({date,value,quotes:0,holdings:0,manual:true}));
+ const monthEnds=[
+  ["2025-01",30000],["2025-02",50000],["2025-03",55000],["2025-04",60000],
+  ["2025-05",80000],["2025-06",100000],["2025-07",12000],["2025-08",60000],
+  ["2025-09",140000],["2025-10",10000],["2025-11",80000],["2025-12",130000],
+  ["2026-01",150000],["2026-02",170000],["2026-03",190000],["2026-04",200000],
+  ["2026-05",220000],["2026-06",250000],["2026-07",290000],["2026-08",300000],
+  ["2026-09",320000],["2026-10",330000]
+ ];
+ const dailyManualHistory=[];
+ let previousMonthEnd=0;
+ for(const [month,targetValue] of monthEnds){
+  const [year,monthNo]=month.split("-").map(Number);
+  const daysInMonth=new Date(Date.UTC(year,monthNo,0)).getUTCDate();
+  const fixedBills=[
+   [15,2690],[15,1500],[20,8000],[26,40220],[28,8000],[Math.min(30,daysInMonth),1500]
+  ];
+  const monthlyExpenses=daysInMonth*1500+fixedBills.reduce((sum,item)=>sum+item[1],0);
+  const salary=targetValue-previousMonthEnd+monthlyExpenses;
+  let balance=previousMonthEnd;
+  for(let day=1;day<=daysInMonth;day++){
+   const date=month+"-"+String(day).padStart(2,"0");
+   balance-=1500;
+   for(const [billDay,amount] of fixedBills)if(day===billDay)balance-=amount;
+   if(day===15)balance+=salary;
+   dailyManualHistory.push({date,value:Math.round(balance*100)/100,quotes:0,holdings:0,manual:true});
+  }
+  previousMonthEnd=targetValue;
+ }
+ const manualHistory=dailyManualHistory;
  const actualHistory=Array.isArray(doc[key])?doc[key]:[];
  const firstInvestmentDate=actualHistory.filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
   .map(p=>p.date).sort()[0]||null;
