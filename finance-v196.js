@@ -372,7 +372,17 @@ function historyCard(kind){
  const source=[...(kind==="net"?manualHistory:investmentZeroHistory),...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(p.value)&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
- const points=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
+ const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
+ // Keep daily detail for up to 90 days, weekly samples for one year,
+ // and month-end samples for two- and five-year views.
+ const sampling=days<=90?"daily":days===365?"weekly":"monthly";
+ const sampled=new Map();
+ for(const point of rawPoints){
+  const bucket=sampling==="daily"?point.date:
+   sampling==="weekly"?"w"+Math.floor(dateNumber(point.date)/604800000):point.date.slice(0,7);
+  sampled.set(bucket,point);
+ }
+ const points=[...sampled.values()];
  const periods=[7,30,90,365,730,1825].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
   '" aria-pressed="'+(days===d)+'">'+(d===1825?chartString("5年","5年","5Y"):d===730?chartString("2年","2年","2Y"):d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
  let content;
@@ -404,7 +414,9 @@ function historyCard(kind){
   const Y=p=>axisY(p.value);
   const plotted=points.map(p=>({x:X(p),y:Y(p),record:p}));
   let missingDays=0;
-  for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
+  if(sampling==="daily"){
+   for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
+  }
   const smoothPath=plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.y.toFixed(2)).join("");
   const areaPath=smoothPath+" L"+R+","+B+" L"+L+","+B+" Z";
   const chartId=investing?"investment":"net";
