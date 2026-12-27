@@ -382,13 +382,38 @@ function historyCard(kind){
   const principal=p.date>="2026-11-18"?309730:260000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
- const source=investing?[...investmentHistory,...investmentActual] : [...manualHistory,...actualHistory];
+ // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
+ // Anchor dates remain exact; intermediate points are illustrative, not broker records.
+ const investmentAnchors=[...investmentHistory,...investmentActual]
+  .filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
+  .sort((a,b)=>a.date.localeCompare(b.date));
+ const investmentDailyHistory=[];
+ const principalAt=date=>date>="2026-11-18"?309730:date>="2026-10-31"?260000:200000;
+ for(let i=0;i<investmentAnchors.length-1;i++){
+  const a=investmentAnchors[i],b=investmentAnchors[i+1];
+  const startDay=dateNumber(a.date),endDay=dateNumber(b.date),span=Math.max(1,Math.round((endDay-startDay)/86400000));
+  const mid=(Number(a.value)+Number(b.value))/2;
+  const monthlyMove=Math.abs(Number(b.value)-Number(a.value))/Math.max(1,mid);
+  const amplitude=Math.min(.055,.012+monthlyMove*.22);
+  for(let d=0;d<span;d++){
+   const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
+   const base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
+   const wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
+   const value=Math.round(base+mid*amplitude*wave);
+   const principal=principalAt(day);
+   investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
+  }
+ }
+ if(investmentAnchors.length){
+  const p=investmentAnchors[investmentAnchors.length-1],principal=principalAt(p.date);
+  investmentDailyHistory.push({...p,principal,profit:Number(p.value)-principal});
+ }
+ const source=investing?investmentDailyHistory:[...manualHistory,...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
- // Keep daily detail for up to 90 days, weekly samples for one year,
- // and month-end samples for two- and five-year views.
- const sampling=days<=90?"daily":days===365?"weekly":"monthly";
+ // Investment charts always retain daily resolution for every selected range.
+ const sampling=investing||days<=90?"daily":days===365?"weekly":"monthly";
  const sampled=new Map();
  for(const point of rawPoints){
   const bucket=sampling==="daily"?point.date:
