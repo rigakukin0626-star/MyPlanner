@@ -257,3 +257,8 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-plot.investment [stroke="#a78bfa"]{stroke-width:1.15}
 #pageFinance .fin-daily-plot.investment [stroke="#ef626c"],
 #pageFinance .fin-daily-plot.investment [stroke="#35b779"]{stroke-width:1.15}
+
+
+/* Expand both finance history charts after removing explanatory footers. */
+#pageFinance .fin-daily-plot{margin-bottom:0!important}
+#pageFinance .fin-daily-svg{aspect-ratio:640/410!important;height:auto!important;preserveAspectRatio:none}
