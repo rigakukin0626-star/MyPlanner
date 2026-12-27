@@ -1520,6 +1520,17 @@ function bind(){
   const del=e.target.closest('[data-fin-delete]');if(del)action('delete',del.dataset.finDelete);
  });
 }
+// v322: Delegate finance pane navigation at document level. The financeRoot
+// node may be rendered/recovered after initial binding; delegation keeps tabs live.
+document.addEventListener('click',e=>{
+ const target=e.target;
+ const p=target&&typeof target.closest==='function'?target.closest('#financeRoot [data-fin-pane]'):null;
+ if(!p)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ pane=p.dataset.finPane;
+ render();
+ try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; pane navigation remains available.',error)}
+},true);
 window.MyPlannerFinance={render,setLanguage(l){language=translations[l]?l:'zh';render()}};
 document.addEventListener('DOMContentLoaded',()=>{
  const v=document.getElementById('languageSelect')?.value||'auto';
