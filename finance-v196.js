@@ -452,10 +452,17 @@ function historyCard(kind){
   investmentDailyHistory.push({...p,principal,profit:Number(p.value)-principal});
  }
  const netManualHistory=investing?manualHistory:manualHistory.map(p=>{
-  const monthPoints=investmentDailyHistory.filter(q=>q.date.slice(0,7)===p.date.slice(0,7));
+  const month=p.date.slice(0,7),monthPoints=investmentDailyHistory.filter(q=>q.date.slice(0,7)===month);
   if(!monthPoints.length)return p;
-  const reference=monthPoints[monthPoints.length-1],currentPoint=investmentDailyHistory.find(q=>q.date===p.date);
-  return currentPoint?{...p,value:p.value+Number(currentPoint.value)-Number(reference.value),investmentAdjusted:true}:p;
+  const currentPoint=investmentDailyHistory.find(q=>q.date===p.date);
+  if(!currentPoint)return p;
+  const previousMonthPoint=investmentDailyHistory.filter(q=>q.date<month+"-01").at(-1);
+  const previousInvestment=previousMonthPoint?Number(previousMonthPoint.value):0;
+  const monthEndInvestment=Number(monthPoints[monthPoints.length-1].value);
+  const monthlyInvestmentChange=monthEndInvestment-previousInvestment;
+  const salaryAdjustment=Number(p.date.slice(8,10))>=15?monthlyInvestmentChange:0;
+  const adjustment=Number(currentPoint.value)-previousInvestment-salaryAdjustment;
+  return {...p,value:p.value+adjustment,investmentAdjusted:true};
  });
  const source=investing?investmentDailyHistory:[...netManualHistory,...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
