@@ -391,50 +391,32 @@ function historyCard(kind){
   .sort((a,b)=>a.date.localeCompare(b.date));
  const investmentDailyHistory=[];
  const principalAt=date=>date>="2026-07-01"?350000:200000;
+ // Deterministic seeded Brownian bridge: irregular daily market moves, exact anchor closes.
+ const seededShock=(segment,dayIndex)=>{
+  const x=Math.sin((segment+1)*127.1+(dayIndex+1)*311.7)*43758.5453123;
+  const u1=Math.max(.000001,x-Math.floor(x));
+  const y=Math.sin((segment+1)*269.5+(dayIndex+1)*183.3)*24634.6345;
+  const u2=Math.max(.000001,y-Math.floor(y));
+  return Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+ };
  for(let i=0;i<investmentAnchors.length-1;i++){
   const a=investmentAnchors[i],b=investmentAnchors[i+1];
   const startDay=dateNumber(a.date),endDay=dateNumber(b.date),span=Math.max(1,Math.round((endDay-startDay)/86400000));
-  const mid=(Number(a.value)+Number(b.value))/2;
-  const monthlyMove=Math.abs(Number(b.value)-Number(a.value))/Math.max(1,mid);
-  const amplitude=b.date<="2026-06-30"?.0035:Math.min(.075,.025+monthlyMove*.28);
+  const shocks=[0],walk=[0];
+  for(let d=1;d<=span;d++){shocks[d]=seededShock(i,d);walk[d]=walk[d-1]+shocks[d];}
+  const isSpring=a.date>="2026-04-30"&&b.date<="2026-06-30";
+  const isOctober=a.date==="2026-09-30"&&b.date==="2026-10-31";
+  const dailyVolatility=isSpring?.026:isOctober?.034:.039;
   for(let d=0;d<span;d++){
    const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
-   let base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
-   let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
-   // Semiconductor-style cycle: sharp rallies, abrupt selloffs and violent rebounds.
-   const profile=(a.date==="2026-04-30"&&b.date==="2026-05-31")?[
-[0,200000],[1,207000],[2,215000],[3,224000],[4,232000],[5,228000],[6,240000],[7,248000],[8,257000],[9,266000],[10,260000],[11,273000],[12,281000],[13,290000],[14,298000],[15,292000],[16,304000],[17,312000],[18,320000],[19,315000],[20,327000],[21,335000],[22,343000],[23,337000],[24,350000],[25,358000],[26,366000],[27,360000],[28,372000],[29,350000],[30,320000]
-]:(a.date==="2026-05-31"&&b.date==="2026-06-30")?[
-[0,320000],[1,328000],[2,337000],[3,345000],[4,354000],[5,362000],[6,355000],[7,368000],[8,376000],[9,384000],[10,378000],[11,391000],[12,399000],[13,407000],[14,400000],[15,412000],[16,420000],[17,411000],[18,405000],[19,413000],[20,418000],[21,409000],[22,414000],[23,407000],[24,401000],[25,395000],[26,390000],[27,386000],[28,382000],[29,379000],[30,384000]
-]:(a.date==="2026-06-30"&&b.date==="2026-07-31")?[
-[0,384000],[1,378000],[2,373000],[3,368000],[5,360000],[7,350000],[9,342000],[11,344000],[13,365000],[15,321000],[17,352000],[18,309000],[19,278000],[20,315000],[22,288000],[24,310000],[26,250000],[28,238000],[30,268800]
-]:(a.date==="2026-07-31"&&b.date==="2026-08-31")?[
-[0,268800],[2,274000],[4,263000],[6,270000],[8,258000],[10,266000],[12,252000],[14,260000],[16,247000],[18,255000],[20,240000],[22,249000],[24,233000],[26,241000],[28,224000],[30,215040]
-]:(a.date==="2026-08-31"&&b.date==="2026-09-30")?[
-[0,215040],[2,223000],[4,214000],[6,221000],[8,210000],[10,218000],[12,207000],[14,215000],[16,204000],[18,212000],[20,201000],[22,209000],[24,198000],[26,205000],[28,196000],[30,193536]
-]:(a.date==="2026-09-30"&&b.date==="2026-10-31")?[
-[0,193536],[1,232000],[2,245000],[3,238000],[4,250000],[5,242000],[6,255000],[7,248000],[8,260000],[9,252000],[10,264000],[11,256000],[12,270000],[13,258000],[14,245000],[15,192500],[16,238000],[17,251000],[18,260000],[19,255000],[20,266000],[21,258000],[22,270000],[23,264000],[24,274000],[25,268000],[26,276000],[27,270000],[28,278000],[29,274000],[30,280000]
-]:null;
-   if(profile){
-    let k=0;while(k<profile.length-2&&d>profile[k+1][0])k++;
-    const [d0,v0]=profile[k],[d1,v1]=profile[k+1];
-    const localT=(d-d0)/Math.max(1,d1-d0);
-    base=v0+(v1-v0)*localT;
-    // Semiconductor-stock-like daily swings: alternating sharp rallies and selloffs,
-    // strongest after June; the envelope fades to zero at fixed anchor dates.
-    const envelope=Math.sin(Math.PI*d/Math.max(1,span));
-    const jagged=(Math.sin(d*2.399+i*1.17)*.58+Math.sin(d*4.713+i*.61)*.42);
-    const volatility=(a.date>="2026-09-30"&&b.date<="2026-10-31")?.145:
-    (a.date>="2026-04-30"&&b.date<="2026-06-30")?.11:.105;
-    wave=jagged*envelope*volatility;
-     if(profile)wave=0;
-   }
-   const activeAmplitude=profile?1:amplitude;
-   const rawValue=Math.round(base+mid*activeAmplitude*wave);
-   const peakDay=day==="2026-05-22"||day==="2026-06-18";
-   const springValue=(day>="2026-04-30"&&day<="2026-06-30")?(peakDay?420000:Math.min(419000,rawValue)):rawValue;
-   // The historical maximum drawdown reached -45% on one October day only.
-   const value=springValue;
+   const logStart=Math.log(Math.max(1,Number(a.value))),logEnd=Math.log(Math.max(1,Number(b.value)));
+   const bridge=walk[d]-t*walk[span];
+   let value=Math.round(Math.exp(logStart+(logEnd-logStart)*t+dailyVolatility*bridge));
+   // Keep the single historical -45% trough and the one-day spring peak as isolated events.
+   if(isOctober&&day==="2026-10-15") value=192500;
+   else if(isOctober&&value<=192500) value=193000+Math.round(Math.abs(seededShock(i,d))*1800);
+   if(isSpring&&value>=420000&&day!=="2026-06-16") value=419000;
+   if(isSpring&&day==="2026-06-16") value=420000;
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
   }
