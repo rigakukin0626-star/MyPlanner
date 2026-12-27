@@ -404,22 +404,22 @@ function historyCard(kind){
   {date:"2026-07-31",principal:200000,profit:68800,value:268800},
   {date:"2026-08-31",principal:200000,profit:15040,value:215040},
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
-  {date:"2026-10-31",principal:260000,profit:20000,value:280000}
+  {date:"2026-10-31",principal:200000,profit:80000,value:280000}
  ];
  const investmentActual=investmentSnapshotHistory.filter(p=>p&&p.date>"2026-10-31"&&p.date!=="2026-12-24").map(p=>{
-  const principal=p.date>="2026-11-18"?309730:260000;
+  const principal=200000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
  // 2026-12-24 is a confirmed historical correction: 1570 at ¥56,720 × 5 shares.
  // Always override any stale device snapshot for this date in the chart projection.
- investmentActual.push({date:"2026-12-24",value:283600,principal:309730,profit:-26130,quotes:1,holdings:1});
+ investmentActual.push({date:"2026-12-24",value:283600,principal:200000,profit:83600,quotes:1,holdings:1});
  // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
  // Anchor dates remain exact; intermediate points are illustrative, not broker records.
  const investmentAnchors=[...investmentHistory,...investmentActual]
   .filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
   .sort((a,b)=>a.date.localeCompare(b.date));
  const investmentDailyHistory=[];
- const principalAt=date=>date>="2026-11-18"?309730:date>="2026-10-31"?260000:200000;
+ const principalAt=()=>200000;
  // Deterministic seeded Brownian bridge: irregular daily market moves, exact anchor closes.
  const seededShock=(segment,dayIndex)=>{
   const x=Math.sin((segment+1)*127.1+(dayIndex+1)*311.7)*43758.5453123;
@@ -557,8 +557,8 @@ function historyCard(kind){
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
-  const axisMax=Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
-  const axisMin=Math.min(0,Math.floor(lo/niceStep)*niceStep);
+  const axisMax=investing?Math.max(200000,Math.ceil(hi/niceStep)*niceStep):Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+  const axisMin=investing?Math.min(200000,Math.floor(lo/niceStep)*niceStep):Math.min(0,Math.floor(lo/niceStep)*niceStep);
   const pad=0;
   const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
   const axisLabel=value=>investing?"¥"+(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
@@ -570,7 +570,7 @@ function historyCard(kind){
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
   const Y=p=>axisY(p.value);
-  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(p.principal||0):null,profitY:null,record:p}));
+  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null,record:p}));
   let missingDays=0;
   if(sampling==="daily"){
    for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
@@ -589,11 +589,11 @@ function historyCard(kind){
   const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(p.principal||0):null,profitY:null}})).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null}})).replace/(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-   grid+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/> '+dots+
-   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><circle class="fin-daily-crosshair-profit" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-98" width="300" height="116" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-80">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-53">市值 ¥251,683</text><text class="fin-daily-tooltip-profit" x="-130" y="-27">收益 +¥12,345</text><text class="fin-daily-tooltip-change" x="-130" y="1">当日涨跌 +¥1,234 (+0.50%)</text></g></g>'+
+   grid+(investing?'<line class="fin-daily-principal-line" x1="'+L+'" y1="'+axisY(200000).toFixed(2)+'" x2="'+R+'" y2="'+axisY(200000).toFixed(2)+'"/>':'')+'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/> '+dots+
+   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-76" width="300" height="88" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-55">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-28">市值 ¥251,683</text><text class="fin-daily-tooltip-change" x="-130" y="1">当日涨跌 +¥1,234 (+0.50%)</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
@@ -1523,9 +1523,6 @@ function bind(){
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
   tip.querySelector('.fin-daily-tooltip-value').textContent=selected.principal==null?'市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP'):'市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP');
-  const profitLine=tip.querySelector('.fin-daily-tooltip-profit');
-  profitLine.textContent=selected.principal==null?'':(selected.profit<0?'亏损 −':'收益 +')+'¥'+Math.round(Math.abs(selected.profit??0)).toLocaleString('ja-JP');
-  profitLine.setAttribute('fill',selected.profit<0?'#35b779':'#ef626c');
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
   if(dailyLine){const daily=selected.dailyChange,pct=selected.dailyPct;dailyLine.textContent=daily==null?'当日涨跌 —':('当日涨跌 '+(daily>0?'+':daily<0?'−':'')+'¥'+Math.round(Math.abs(daily)).toLocaleString('ja-JP')+(pct==null?'':' ('+(pct>0?'+':'')+pct.toFixed(2)+'%)'));dailyLine.setAttribute('fill',daily==null?'#9ca3af':daily<0?'#35b779':daily>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
