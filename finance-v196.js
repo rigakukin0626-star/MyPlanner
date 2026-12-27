@@ -587,8 +587,10 @@ function historyCard(kind){
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
   const periodProfitText=periodProfitPct==null?'—':(periodProfitPct>0?'+':'')+periodProfitPct.toFixed(2)+'%';
+  const periodProfitAmount=investing&&points.length>1?last.value-points[0].value:null;
+  const periodAmountText=periodProfitAmount==null?'—':(periodProfitAmount>0?'+':'')+historyMoney(periodProfitAmount);
   const periodTone=periodProfitPct==null?"neutral":periodProfitPct<0?"negative":"positive";
-  const periodReturn=investing?'<div class="fin-period-return"><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
+  const periodReturn=investing?'<div class="fin-period-return"><strong class="'+periodTone+'">'+periodAmountText+'</strong><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     (investing?periodReturn:'<span class="fin-daily-delta '+up+'">'+change+'</span>')+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>';
