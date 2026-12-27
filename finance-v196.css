@@ -247,3 +247,13 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 #pageFinance .fin-daily-tooltip-value{font-size:15px;font-weight:750}
 #pageFinance .fin-daily-tooltip-profit{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
 #pageFinance .fin-invest-gradient{pointer-events:none}
+
+
+/* Standard equity-app hairline charts: both net-worth and investment series */
+#pageFinance .fin-daily-line{stroke-width:1.15!important;stroke-linecap:butt;stroke-linejoin:miter}
+#pageFinance .fin-daily-line-glow{stroke-width:1.2!important;opacity:.025!important}
+#pageFinance .fin-daily-point-muted{opacity:.28}
+#pageFinance .fin-daily-end-halo{opacity:.08}
+#pageFinance .fin-daily-plot.investment [stroke="#a78bfa"]{stroke-width:1.15}
+#pageFinance .fin-daily-plot.investment [stroke="#ef626c"],
+#pageFinance .fin-daily-plot.investment [stroke="#35b779"]{stroke-width:1.15}
