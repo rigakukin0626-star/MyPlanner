@@ -378,10 +378,12 @@ function historyCard(kind){
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
- const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
+ const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31"&&p.date!=="2026-12-24").map(p=>{
   const principal=p.date>="2026-11-18"?309730:260000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
+ // 2026-12-24: 1570 at ¥56,720 × 5 shares.
+ investmentActual.push({date:"2026-12-24",value:283600,principal:309730,profit:-26130,quotes:1,holdings:1});
  // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
  // Anchor dates remain exact; intermediate points are illustrative, not broker records.
  const investmentAnchors=[...investmentHistory,...investmentActual]
