@@ -396,11 +396,22 @@ function historyCard(kind){
   const startDay=dateNumber(a.date),endDay=dateNumber(b.date),span=Math.max(1,Math.round((endDay-startDay)/86400000));
   const mid=(Number(a.value)+Number(b.value))/2;
   const monthlyMove=Math.abs(Number(b.value)-Number(a.value))/Math.max(1,mid);
-  const amplitude=Math.min(.055,.012+monthlyMove*.22);
+  const amplitude=b.date<="2026-06-30"?.0035:Math.min(.075,.025+monthlyMove*.28);
   for(let d=0;d<span;d++){
    const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
    let base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
    let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
+   // July 2026: calm rise through June, then a sharp selloff, volatile rebound,
+   // limit-down-like plunge, and a second deep decline before the fixed month-end value.
+   if(a.date==="2026-06-30"&&b.date==="2026-07-31"){
+    const knots=[[0,384000],[1,376000],[4,315000],[7,295000],[10,345000],[13,365000],[16,330000],[18,352000],[19,318000],[20,282000],[23,305000],[26,255000],[29,238000],[30,268800]];
+    const dayIndex=d;
+    let k=0;while(k<knots.length-2&&dayIndex>knots[k+1][0])k++;
+    const [d0,v0]=knots[k],[d1,v1]=knots[k+1];
+    const localT=(dayIndex-d0)/Math.max(1,d1-d0);
+    base=v0+(v1-v0)*localT;
+    wave=(Math.sin(dayIndex*1.71+i*.7)*.58+Math.sin(dayIndex*2.83+i*1.1)*.42)*Math.sin(Math.PI*dayIndex/30);
+   }
    // October 2026: continue the September decline to a mid-month trough, then recover into the October month-end anchor.
    if(a.date==="2026-09-30"&&b.date==="2026-10-31"){
     const trough=155000,turn=.58;
@@ -409,7 +420,8 @@ function historyCard(kind){
      : trough+(Number(b.value)-trough)*((t-turn)/(1-turn));
     wave=0;
    }
-   const value=Math.round(base+mid*amplitude*wave);
+   const activeAmplitude=(a.date==="2026-06-30"&&b.date==="2026-07-31")?.018:amplitude;
+   const value=Math.round(base+mid*activeAmplitude*wave);
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
   }
@@ -485,7 +497,7 @@ function historyCard(kind){
   const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(0):null,profitY:null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-   grid+(investing?'<g class="fin-invest-gradient fin-invest-gradient-profit" fill="url(#finDailyProfitArea-'+chartId+')">'+(coloredValueAreas?.profit||'')+'</g><g class="fin-invest-gradient fin-invest-gradient-loss" fill="url(#finDailyLossArea-'+chartId+')">'+(coloredValueAreas?.loss||'')+'</g><path d="'+principalPath+'" fill="none" stroke="#a78bfa" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.profit||'')+'" fill="none" stroke="#ef626c" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.loss||'')+'" fill="none" stroke="#35b779" stroke-width="2.1" vector-effect="non-scaling-stroke"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
+   grid+(investing?'<g class="fin-invest-gradient fin-invest-gradient-profit" fill="url(#finDailyProfitArea-'+chartId+')">'+(coloredValueAreas?.profit||'')+'</g><g class="fin-invest-gradient fin-invest-gradient-loss" fill="url(#finDailyLossArea-'+chartId+')">'+(coloredValueAreas?.loss||'')+'</g><path d="'+principalPath+'" fill="none" stroke="#a78bfa" stroke-width="1.15" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.profit||'')+'" fill="none" stroke="#ef626c" stroke-width="1.15" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.loss||'')+'" fill="none" stroke="#35b779" stroke-width="1.15" vector-effect="non-scaling-stroke"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
    '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><circle class="fin-daily-crosshair-profit" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-98" width="300" height="92" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-72">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-44">市值 ¥251,683</text><text class="fin-daily-tooltip-profit" x="-130" y="-17">收益 +¥12,345</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
