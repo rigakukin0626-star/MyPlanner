@@ -329,6 +329,32 @@ function historyMoney(v){
  const code=selectedRecordCurrency(),fx=rate(code);
  return !Number.isFinite(v)||fx===null?"—":nativeMoney(code==="JPY"?v:v/fx,code);
 }
+function investmentPerformance(){
+ let market=0,basis=0,realized=0,known=true;
+ for(const x of doc.holdings){
+  const fx=holdingFX(x),shares0=Number(x.openingQty)||0;
+  let shares=shares0,book=shares0*(Number(x.cost)||0);
+  const trades=doc.trades.filter(t=>t.holding===x.id).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  for(const trade of trades){
+   const n=Number(trade.qty)||0,p=Number(trade.price)||0,tradeFX=Number(trade.fx)||fx;
+   if(!(n>0)||tradeFX===null||!Number.isFinite(tradeFX)){known=false;continue}
+   const feeJPY=(Number(trade.fees)||0)*(Number(trade.accountFx)||tradeFX);
+   if(trade.side==='buy'){book+=n*p+feeJPY/tradeFX;shares+=n}
+   else if(trade.side==='sell'&&shares>0){
+    const sold=Math.min(n,shares),average=book/shares;
+    realized+=sold*(p-average)*tradeFX-feeJPY;
+    book*=Math.max(0,shares-sold)/shares;shares=Math.max(0,shares-sold);
+   }
+  }
+  if(qty(x)>0){
+   const value=priceValue(x);
+   if(fx===null||!Number.isFinite(value)){known=false;continue}
+   market+=value;basis+=book*fx;
+  }
+ }
+ const unrealized=market-basis,holdingPct=basis>0?unrealized/basis*100:null;
+ return {market,basis,unrealized,realized,holdingPct,totalPct:(unrealized+realized)/350000*100,known};
+}
 function historyCard(kind){
  const investing=kind==="investment",key=investing?"investmentSnapshots":"snapshots",days=financeHistoryRange[kind];
  const title=investing?chartString("市值走势","評価額の推移","Market value trend"):
@@ -425,7 +451,13 @@ function historyCard(kind){
   const p=investmentAnchors[investmentAnchors.length-1],principal=principalAt(p.date);
   investmentDailyHistory.push({...p,principal,profit:Number(p.value)-principal});
  }
- const source=investing?investmentDailyHistory:[...manualHistory,...actualHistory];
+ const netManualHistory=investing?manualHistory:manualHistory.map(p=>{
+  const monthPoints=investmentDailyHistory.filter(q=>q.date.slice(0,7)===p.date.slice(0,7));
+  if(!monthPoints.length)return p;
+  const reference=monthPoints[monthPoints.length-1],currentPoint=investmentDailyHistory.find(q=>q.date===p.date);
+  return currentPoint?{...p,value:p.value+Number(currentPoint.value)-Number(reference.value),investmentAdjusted:true}:p;
+ });
+ const source=investing?investmentDailyHistory:[...netManualHistory,...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
@@ -514,7 +546,7 @@ function historyCard(kind){
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
-    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("每日现物总市值","日次現物評価額","Daily spot market value")+'</p>':'')+
+    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("每日现物总市值","日次現物評価額","Daily spot market value")+'</p><p class="fin-daily-caption fin-invest-returns">'+chartString("持仓盈亏率","保有銘柄損益率","Unrealized return")+'：'+(performance.holdingPct===null?'—':(performance.holdingPct>0?'+':'')+performance.holdingPct.toFixed(2)+'%')+'　·　'+chartString("整体回报率","投資全体リターン","Overall return")+'：'+(performance.totalPct>0?'+':'')+performance.totalPct.toFixed(2)+'%</p>':'')+
     '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
     chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
     (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
