@@ -403,13 +403,13 @@ function historyCard(kind){
    let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
    // Semiconductor-style cycle: sharp rallies, abrupt selloffs and violent rebounds.
    const profile=(a.date==="2026-04-30"&&b.date==="2026-05-31")?[
-    [0,200000],[2,238000],[4,285000],[6,250000],[8,310000],[10,365000],[12,320000],
-    [14,375000],[16,420000],[18,365000],[20,405000],[22,455000],[24,390000],
-    [26,440000],[28,385000],[30,320000]
+    [0,200000],[2,260000],[4,225000],[6,300000],[8,245000],[10,335000],[12,275000],
+    [14,360000],[16,305000],[18,390000],[20,325000],[22,410000],[24,350000],
+    [26,395000],[28,340000],[30,320000]
    ]:(a.date==="2026-05-31"&&b.date==="2026-06-30")?[
-    [0,320000],[2,370000],[4,425000],[6,375000],[8,445000],[10,500000],[12,435000],
-    [14,485000],[16,540000],[18,465000],[20,515000],[22,450000],[24,505000],
-    [26,560000],[28,465000],[30,384000]
+    [0,320000],[2,370000],[4,330000],[6,395000],[8,345000],[10,410000],[12,355000],
+    [14,390000],[16,340000],[18,415000],[20,365000],[22,400000],[24,350000],
+    [26,405000],[28,360000],[30,384000]
    ]:(a.date==="2026-06-30"&&b.date==="2026-07-31")?[
     [0,384000],[1,375000],[3,326000],[5,298000],[7,342000],[9,371000],[11,344000],
     [13,365000],[15,321000],[17,352000],[18,309000],[19,278000],[20,315000],
@@ -437,12 +437,13 @@ function historyCard(kind){
     const envelope=Math.sin(Math.PI*d/Math.max(1,span));
     const jagged=(Math.sin(d*2.399+i*1.17)*.58+Math.sin(d*4.713+i*.61)*.42);
     const volatility=(a.date>="2026-09-30"&&b.date<="2026-10-31")?.145:
-    (a.date>="2026-04-30"&&b.date<="2026-06-30")?.18:.105;
+    (a.date>="2026-04-30"&&b.date<="2026-06-30")?.11:.105;
     wave=jagged*envelope*volatility;
    }
    const activeAmplitude=profile?1:amplitude;
    const rawValue=Math.round(base+mid*activeAmplitude*wave);
-   const value=(day>="2026-04-30"&&day<="2026-06-30")?Math.min(420000,rawValue):rawValue;
+   const peakDay=day==="2026-05-22"||day==="2026-06-18";
+   const value=(day>="2026-04-30"&&day<="2026-06-30")?(peakDay?420000:Math.min(419000,rawValue)):rawValue;
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
   }
@@ -456,7 +457,7 @@ function historyCard(kind){
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
  // Investment charts always retain daily resolution for every selected range.
- const sampling=investing||days<=90?"daily":days===365?"weekly":"monthly";
+ const sampling=investing?"daily":days<=90?"daily":days===365?"weekly":"monthly";
  const sampled=new Map();
  for(const point of rawPoints){
   const bucket=sampling==="daily"?point.date:
