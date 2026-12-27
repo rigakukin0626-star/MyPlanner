@@ -357,6 +357,7 @@ function investmentPerformance(){
 }
 function historyCard(kind){
  const investing=kind==="investment",key=investing?"investmentSnapshots":"snapshots",days=financeHistoryRange[kind];
+ const performance=investing?investmentPerformance():null;
  const title=investing?chartString("市值走势","評価額の推移","Market value trend"):
   chartString("净资产走势","純資産の推移","Net worth trend");
  const current=dateNumber(japanFinanceDate()),start=current-(days-1)*86400000;
@@ -561,7 +562,7 @@ function historyCard(kind){
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
-    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("每日现物总市值","日次現物評価額","Daily spot market value")+'</p><p class="fin-daily-caption fin-invest-returns">'+chartString("持仓盈亏率","保有銘柄損益率","Unrealized return")+'：'+(performance.holdingPct===null?'—':(performance.holdingPct>0?'+':'')+performance.holdingPct.toFixed(2)+'%')+'　·　'+chartString("整体回报率","投資全体リターン","Overall return")+'：'+(performance.totalPct>0?'+':'')+performance.totalPct.toFixed(2)+'%</p>':'')+
+    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("每日现物总市值","日次現物評価額","Daily spot market value")+'</p><p class="fin-daily-caption fin-invest-returns">'+chartString("持仓盈亏率","保有銘柄損益率","Unrealized return")+'：'+(performance?.holdingPct==null?'—':(performance.holdingPct>0?'+':'')+performance.holdingPct.toFixed(2)+'%')+'　·　'+chartString("整体回报率","投資全体リターン","Overall return")+'：'+(performance.totalPct>0?'+':'')+performance.totalPct.toFixed(2)+'%</p>':'')+
     '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
     chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
     (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
