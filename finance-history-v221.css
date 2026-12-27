@@ -47,3 +47,17 @@ html[data-theme="dark"] .fin-daily-plot.net{--fin-line:#9dbaeb;--fin-area:rgba(1
 html[data-theme="dark"] .fin-daily-plot.investment{--fin-line:#8bc5bc;--fin-area:rgba(95,169,154,.12)}
 @media(max-width:360px){.fin-daily-toolbar{gap:2px}.fin-daily-toolbar button{padding:5px 8px}.fin-daily-toolbar button[aria-pressed="true"]{padding:4px 7px}}
 @media(prefers-reduced-motion:reduce){.fin-daily-toolbar button{transition:none}}
+
+/* Investment chart: independent principal and profit/loss series. */
+.fin-daily-plot.investment .fin-invest-principal,.fin-daily-plot.investment .fin-invest-profit{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:butt;stroke-linejoin:miter}
+.fin-daily-plot.investment .fin-invest-principal{stroke:#8b9eb8;stroke-width:2.1;stroke-dasharray:5 4}
+.fin-daily-plot.investment .fin-invest-profit{stroke:#55a99a;stroke-width:2.6}
+.fin-invest-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.fin-invest-key{display:inline-block;width:18px;height:0;border-top:2px dashed #8b9eb8}
+.fin-invest-key.profit{border-top:2.5px solid #55a99a;margin-left:8px}
+.fin-daily-crosshair-principal{fill:#8b9eb8;stroke:var(--surface,#fff);stroke-width:2}
+.fin-daily-crosshair-profit{fill:#55a99a;stroke:var(--surface,#fff);stroke-width:2}
+html[data-theme="dark"] .fin-daily-plot.investment .fin-invest-principal{stroke:#a8b8ce}
+html[data-theme="dark"] .fin-daily-plot.investment .fin-invest-profit{stroke:#79cbb9}
+html[data-theme="dark"] .fin-daily-crosshair-principal{stroke:#283344}
+html[data-theme="dark"] .fin-daily-crosshair-profit{stroke:#283344}
