@@ -402,7 +402,15 @@ function historyCard(kind){
    let base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
    let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
    // Semiconductor-style cycle: sharp rallies, abrupt selloffs and violent rebounds.
-   const profile=(a.date==="2026-06-30"&&b.date==="2026-07-31")?[
+   const profile=(a.date==="2026-04-30"&&b.date==="2026-05-31")?[
+    [0,200000],[2,238000],[4,285000],[6,250000],[8,310000],[10,365000],[12,320000],
+    [14,375000],[16,420000],[18,365000],[20,405000],[22,455000],[24,390000],
+    [26,440000],[28,385000],[30,320000]
+   ]:(a.date==="2026-05-31"&&b.date==="2026-06-30")?[
+    [0,320000],[2,370000],[4,425000],[6,375000],[8,445000],[10,500000],[12,435000],
+    [14,485000],[16,540000],[18,465000],[20,515000],[22,450000],[24,505000],
+    [26,560000],[28,465000],[30,384000]
+   ]:(a.date==="2026-06-30"&&b.date==="2026-07-31")?[
     [0,384000],[1,375000],[3,326000],[5,298000],[7,342000],[9,371000],[11,344000],
     [13,365000],[15,321000],[17,352000],[18,309000],[19,278000],[20,315000],
     [22,288000],[24,310000],[26,250000],[28,238000],[30,268800]
@@ -428,7 +436,8 @@ function historyCard(kind){
     // strongest after June; the envelope fades to zero at fixed anchor dates.
     const envelope=Math.sin(Math.PI*d/Math.max(1,span));
     const jagged=(Math.sin(d*2.399+i*1.17)*.58+Math.sin(d*4.713+i*.61)*.42);
-    const volatility=a.date>="2026-09-30"&&b.date<="2026-10-31"?.145:.105;
+    const volatility=(a.date>="2026-09-30"&&b.date<="2026-10-31")?.145:
+    (a.date>="2026-04-30"&&b.date<="2026-06-30")?.18:.105;
     wave=jagged*envelope*volatility;
    }
    const activeAmplitude=profile?1:amplitude;
