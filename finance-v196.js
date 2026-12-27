@@ -409,7 +409,7 @@ function historyCard(kind){
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
   const L=54,R=636,T=24,B=292;
-  const chartValues=investing?points.flatMap(p=>[p.principal,p.profit]):points.map(p=>p.value);
+  const chartValues=investing?points.flatMap(p=>[p.principal,p.value]):points.map(p=>p.value);
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
@@ -432,7 +432,7 @@ function historyCard(kind){
   }
   const smoothPath=plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.y.toFixed(2)).join("");
   const principalPath=investing?plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.principalY.toFixed(2)).join(""):"";
-  const profitPath=investing?plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.profitY.toFixed(2)).join(""):"";
+  const coloredValuePaths=investing?(()=>{const paths={profit:"",loss:""};for(let i=1;i<plotted.length;i++){const a=plotted[i-1],b=plotted[i],da=a.record.value-a.record.principal,db=b.record.value-b.record.principal;let x1=a.x,y1=a.y,x2=b.x,y2=b.y;if(da*db<0){const ratio=Math.abs(da)/(Math.abs(da)+Math.abs(db)),cross={x:x1+(x2-x1)*ratio,y:y1+(y2-y1)*ratio};const key=da>0?"profit":"loss",other=key==="profit"?"loss":"profit";paths[key]+=(paths[key]?" L":"M")+x1.toFixed(2)+","+y1.toFixed(2)+" L"+cross.x.toFixed(2)+","+cross.y.toFixed(2);paths[other]+="M"+cross.x.toFixed(2)+","+cross.y.toFixed(2)+" L"+x2.toFixed(2)+","+y2.toFixed(2)}else{const key=(da+db)/2>=0?"profit":"loss";paths[key]+=(paths[key]?" L":"M")+x1.toFixed(2)+","+y1.toFixed(2)+" L"+x2.toFixed(2)+","+y2.toFixed(2)}}return paths})():null;
   const areaPath=smoothPath+" L"+R+","+B+" L"+L+","+B+" Z";
   const chartId=investing?"investment":"net";
   const dots=(points.length<=12?plotted.slice(0,-1).map(p=>'<circle class="fin-daily-point fin-daily-point-muted" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="2.2"/>').join(""):"")+
@@ -445,14 +445,14 @@ function historyCard(kind){
   const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(p.principal):null,profitY:investing?axisY(p.profit):null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
-   grid+(investing?'<path class="fin-invest-principal" d="'+principalPath+'"/><path class="fin-invest-profit" d="'+profitPath+'"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
+   grid+(investing?'<path d="'+principalPath+'" fill="none" stroke="#a78bfa" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.profit||'')+'" fill="none" stroke="#ef626c" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.loss||'')+'" fill="none" stroke="#35b779" stroke-width="2.1" vector-effect="non-scaling-stroke"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
    '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><circle class="fin-daily-crosshair-profit" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-125" y="-82" width="250" height="72" rx="14"/><text class="fin-daily-tooltip-date" x="-105" y="-54">2026/11/14</text><text class="fin-daily-tooltip-value" x="-105" y="-23">¥251,683</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
-    (investing?'<p class="fin-daily-caption fin-invest-legend"><span class="fin-invest-key principal"></span>'+chartString("累计本金","累計元本","Principal")+' '+historyMoney(last.principal)+' <span class="fin-invest-key profit"></span>'+chartString("投资收益","投資損益","Profit / loss")+' '+historyMoney(last.profit)+'</p>':'')+
+    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("累计本金","累計元本","Principal")+' '+historyMoney(last.principal)+' <span style="display:inline-block;width:18px;border-top:2px solid '+(last.profit>=0?'#ef626c':'#35b779')+';vertical-align:middle;margin:0 5px 0 12px"></span>'+chartString("当前市值","現在評価額","Market value")+' '+historyMoney(last.value)+'</p>':'')+
     '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
     chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
     (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
@@ -1375,7 +1375,7 @@ function bind(){
   const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(132,Math.min(515,selected.x)),tipY=Math.max(96,Math.min(250,selected.y-10));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
-  tip.querySelector('.fin-daily-tooltip-value').textContent=selected.principal==null?'¥'+Math.round(selected.value).toLocaleString('ja-JP'):'本金 ¥'+Math.round(selected.principal).toLocaleString('ja-JP')+' · 收益 '+(selected.profit<0?'−':'')+'¥'+Math.round(Math.abs(selected.profit)).toLocaleString('ja-JP');
+  tip.querySelector('.fin-daily-tooltip-value').textContent=selected.principal==null?'¥'+Math.round(selected.value).toLocaleString('ja-JP'):'市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP')+' · '+(selected.profit<0?'亏损 ':'收益 ')+(selected.profit<0?'−':'')+'¥'+Math.round(Math.abs(selected.profit)).toLocaleString('ja-JP');
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
