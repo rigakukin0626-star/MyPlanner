@@ -272,3 +272,12 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 /* v287: preserve the SVG's native 16:9 geometry; never stretch chart coordinates. */
 #pageFinance .fin-daily-plot{width:calc(100% + 28px)!important;margin:10px -14px 0!important;overflow:visible!important}
 #pageFinance .fin-daily-svg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:640/360!important;max-width:none!important}
+
+
+/* v288: show selected-period investment return beneath the live valuation. */
+#pageFinance .fin-period-return{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 2px;padding:0 1px;font-size:12px;line-height:1.5}
+#pageFinance .fin-period-return span{color:var(--muted);font-weight:550}
+#pageFinance .fin-period-return strong{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+#pageFinance .fin-period-return strong.positive{color:#ef626c}
+#pageFinance .fin-period-return strong.negative{color:#35b779}
+#pageFinance .fin-period-return strong.neutral{color:var(--muted)}
