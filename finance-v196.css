@@ -240,3 +240,10 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 /* SBI-inspired precise, restrained stroke */
 #pageFinance .fin-daily-line{stroke-width:1.9}
 #pageFinance .fin-daily-line-glow{stroke-width:3.8;opacity:.10}
+
+
+/* Investment inspection tooltip: clear two-line values and subtle P/L gradients */
+#pageFinance .fin-daily-tooltip rect{stroke-width:1.4}
+#pageFinance .fin-daily-tooltip-value{font-size:15px;font-weight:750}
+#pageFinance .fin-daily-tooltip-profit{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+#pageFinance .fin-invest-gradient{pointer-events:none}
