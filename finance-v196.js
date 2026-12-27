@@ -1544,9 +1544,16 @@ function bind(){
   if(!chartPressActive&&chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>9){hideChartCrosshair();return}
   if(chartPressActive)updateChartCrosshair(chartPressTarget,e);
  });
- ['pointerup','pointercancel','pointerleave'].forEach(type=>financeRoot?.addEventListener(type,e=>{
+ financeRoot?.addEventListener('pointerup',e=>{
+  if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
+  if(chartPressTimer){clearTimeout(chartPressTimer);chartPressTimer=null}
+  // Keep the tooltip visible after the finger is lifted.
+  if(!chartPressActive)hideChartCrosshair();
+  chartPressPointer=null;chartPressStart=null;
+ });
+ financeRoot?.addEventListener('pointercancel',e=>{
   if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
- }));
+ });
  financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
    const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730,1825].includes(d)){financeHistoryRange[k]=d;render()}return}
