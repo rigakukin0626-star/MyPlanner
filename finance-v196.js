@@ -423,9 +423,9 @@ function historyCard(kind){
     [12,185000],[14,211000],[16,176000],[18,202000],[20,166000],
     [22,190000],[24,158000],[26,181000],[28,145000],[30,193536]
    ]:(a.date==="2026-09-30"&&b.date==="2026-10-31")?[
-    [0,193536],[2,165000],[4,138000],[6,112000],[8,96000],[10,82000],
-    [12,104000],[14,88000],[16,76000],[18,92000],[20,73000],
-    [22,98000],[24,132000],[26,176000],[28,218000],[30,280000]
+    [0,193536],[2,196000],[4,194000],[6,198000],[8,193000],[10,195000],
+    [12,192500],[14,196000],[16,194000],[18,199000],[20,193500],
+    [22,205000],[24,222000],[26,244000],[28,263000],[30,280000]
    ]:null;
    if(profile){
     let k=0;while(k<profile.length-2&&d>profile[k+1][0])k++;
@@ -443,7 +443,9 @@ function historyCard(kind){
    const activeAmplitude=profile?1:amplitude;
    const rawValue=Math.round(base+mid*activeAmplitude*wave);
    const peakDay=day==="2026-05-22"||day==="2026-06-18";
-   const value=(day>="2026-04-30"&&day<="2026-06-30")?(peakDay?420000:Math.min(419000,rawValue)):rawValue;
+   const springValue=(day>="2026-04-30"&&day<="2026-06-30")?(peakDay?420000:Math.min(419000,rawValue)):rawValue;
+   // Historical drawdown never exceeded 45% of the unified ¥350,000 baseline.
+   const value=day>="2026-07-02"?Math.max(192500,springValue):springValue;
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
   }
@@ -484,8 +486,8 @@ function historyCard(kind){
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
-  const axisMax=investing?Math.max(niceStep,Math.ceil(Math.max(Math.abs(lo),Math.abs(hi))/niceStep)*niceStep):Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
-  const axisMin=investing?-axisMax:Math.min(0,Math.floor(lo/niceStep)*niceStep);
+  const axisMax=investing?Math.max(niceStep,Math.ceil(Math.max(0,hi)/niceStep)*niceStep):Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+   const axisMin=investing?-50:Math.min(0,Math.floor(lo/niceStep)*niceStep);
   const pad=0;
   const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
   const axisLabel=value=>investing?(value>0?"+":"")+value.toFixed(1)+"%":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
