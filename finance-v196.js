@@ -532,23 +532,9 @@ function historyCard(kind){
    chartString("有资产记录后将开始每天保存净资产","資産登録後に純資産の記録を開始","Daily snapshots begin when you add assets"))+'</div>';
  }else{
   const first=points[0],last=points.at(-1);
-  let delta=last.value-first.value,pct=first.value===0?null:delta/Math.abs(first.value)*100;
-  if(investing){
-   let heldMarket=0,heldBasis=0,knownHeldBasis=true,heldCount=0;
-   for(const item of doc.holdings){
-    const shares=qty(item);if(!(shares>0))continue;
-    heldCount++;
-    const value=priceValue(item),basis=holdingBasis(item),fx=holdingFX(item);
-    if(!Number.isFinite(value)||!(basis>0)||fx===null){knownHeldBasis=false;continue}
-    heldMarket+=value;heldBasis+=shares*basis*fx;
-   }
-   delta=heldMarket-heldBasis;
-   pct=heldCount>0&&knownHeldBasis&&heldBasis>0?delta/heldBasis*100:null;
-  }
+  const delta=last.value-first.value,pct=first.value===0?null:delta/Math.abs(first.value)*100;
   const up=delta>0?"positive":delta<0?"negative":"neutral";
-  const change=investing?(pct===null?chartString("暂无持仓成本数据","保有コストデータなし","Holding cost data unavailable"):
-   (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)"):
-   points.length===1?chartString("首日记录","初日記録","First recorded day"):
+  const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
   const L=54,R=636,T=24,B=292;
@@ -589,7 +575,7 @@ function historyCard(kind){
   const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null}})).replace/(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null}})).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+(investing?'<line class="fin-daily-principal-line" x1="'+L+'" y1="'+axisY(200000).toFixed(2)+'" x2="'+R+'" y2="'+axisY(200000).toFixed(2)+'"/>':'')+
@@ -600,15 +586,11 @@ function historyCard(kind){
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
-  const periodName=days===7?["近七天盈亏率","直近7日損益率","7-day return"]:days===30?["近三十天盈亏率","直近30日損益率","30-day return"]:days===90?["近九十天盈亏率","直近90日損益率","90-day return"]:days===365?["近一年盈亏率","直近1年損益率","1-year return"]:days===730?["近两年盈亏率","直近2年損益率","2-year return"]:["近五年盈亏率","直近5年損益率","5-year return"];
   const periodProfitText=periodProfitPct==null?'—':(periodProfitPct>0?'+':'')+periodProfitPct.toFixed(2)+'%';
-  const periodLabelBase=periodName[language==="ja"?1:language==="en"?2:0];
-  const periodLabel=observedDays<days?periodLabelBase+chartString("（历史不足，按已有记录计算）","（履歴不足のため記録開始以降で計算）"," (based on available history; full period not yet available)"):periodLabelBase;
   const periodTone=periodProfitPct==null?"neutral":periodProfitPct<0?"negative":"positive";
-  const periodReturn=investing?'<div class="fin-period-return"><span>'+periodLabel+'</span><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
+  const periodReturn=investing?'<div class="fin-period-return"><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
-    '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
-    periodReturn+
+    (investing?periodReturn:'<span class="fin-daily-delta '+up+'">'+change+'</span>')+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>';
  }
  const note=investing?
@@ -1538,25 +1520,38 @@ function bind(){
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
  };
  financeRoot?.addEventListener('pointerdown',e=>{
-  const svg=e.target.closest('.fin-daily-svg');if(!svg||e.pointerType==='mouse'&&e.button!==0)return;
-  hideChartCrosshair();chartPressTarget=svg;chartPressPointer=e.pointerId;chartPressStart={x:e.clientX,y:e.clientY};
-  chartPressTimer=setTimeout(()=>{chartPressActive=true;updateChartCrosshair(svg,e)},260);
- });
+  const svg=e.target.closest?.('.fin-daily-svg');
+  if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
+  hideChartCrosshair();
+  const pointerId=e.pointerId,startPoint={x:e.clientX,y:e.clientY};
+  chartPressTarget=svg;chartPressPointer=pointerId;chartPressStart=startPoint;
+  try{svg.setPointerCapture(pointerId)}catch{}
+  chartPressTimer=setTimeout(()=>{
+   if(chartPressTarget!==svg||chartPressPointer!==pointerId)return;
+   chartPressActive=true;
+   updateChartCrosshair(svg,startPoint);
+  },380);
+ },true);
  financeRoot?.addEventListener('pointermove',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
-  if(!chartPressActive&&chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>9){hideChartCrosshair();return}
+  if(!chartPressActive&&chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>14){hideChartCrosshair();return}
   if(chartPressActive)updateChartCrosshair(chartPressTarget,e);
- });
+ },true);
  financeRoot?.addEventListener('pointerup',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
   if(chartPressTimer){clearTimeout(chartPressTimer);chartPressTimer=null}
-  // Keep the tooltip visible after the finger is lifted.
   if(!chartPressActive)hideChartCrosshair();
   chartPressPointer=null;chartPressStart=null;
- });
+ },true);
  financeRoot?.addEventListener('pointercancel',e=>{
-  if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
- });
+  if(chartPressTarget&&e.pointerId===chartPressPointer){
+   if(chartPressActive){if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressPointer=null;chartPressStart=null}
+   else hideChartCrosshair();
+  }
+ },true);
+ financeRoot?.addEventListener('contextmenu',e=>{
+  if(e.target.closest?.('.fin-daily-svg'))e.preventDefault();
+ },true);
  financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
    const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730,1825].includes(d)){financeHistoryRange[k]=d;render()}return}
