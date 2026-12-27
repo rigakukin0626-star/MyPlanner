@@ -452,16 +452,16 @@ function historyCard(kind){
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
   const L=54,R=636,T=24,B=292;
-  // Investment chart uses return percentage: principal is always the 0% center line.
-  const chartValues=investing?points.map(p=>p.principal>0?(p.value-p.principal)/p.principal*100:0):points.map(p=>p.value);
+  // Investment chart uses yen-denominated market value; principal remains a separate reference line.
+  const chartValues=points.map(p=>p.value);
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
-  const axisMax=investing?Math.max(niceStep,Math.ceil(Math.max(0,hi)/niceStep)*niceStep):Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
-   const axisMin=investing?-50:Math.min(0,Math.floor(lo/niceStep)*niceStep);
+  const axisMax=Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+  const axisMin=Math.min(0,Math.floor(lo/niceStep)*niceStep);
   const pad=0;
   const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
-  const axisLabel=value=>investing?(value>0?"+":"")+value.toFixed(1)+"%":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
+  const axisLabel=value=>investing?"¥"+(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
   // Show all recorded days without compressing a short history into a right-edge vertical line.
   // The selected filter is still applied above; only the visible x-axis is auto-zoomed.
   const observedDays=Math.round((dateNumber(last.date)-dateNumber(first.date))/86400000)+1;
@@ -469,8 +469,8 @@ function historyCard(kind){
   const plotStart=Math.max(start,dateNumber(last.date)-(visibleDays-1)*86400000);
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
-  const Y=p=>axisY(investing&&p.principal>0?(p.value-p.principal)/p.principal*100:p.value);
-  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(0):null,profitY:null,record:p}));
+  const Y=p=>axisY(p.value);
+  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(p.principal||0):null,profitY:null,record:p}));
   let missingDays=0;
   if(sampling==="daily"){
    for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
@@ -479,7 +479,7 @@ function historyCard(kind){
   const principalPath=investing?plotted.map((p,i)=>(i===0?"M":" L")+p.x.toFixed(2)+","+p.principalY.toFixed(2)).join(""):"";
   const coloredValuePaths=investing?(()=>{const paths={profit:"",loss:""};for(let i=1;i<plotted.length;i++){const a=plotted[i-1],b=plotted[i],da=a.record.value-a.record.principal,db=b.record.value-b.record.principal;let x1=a.x,y1=a.y,x2=b.x,y2=b.y;if(da*db<0){const ratio=Math.abs(da)/(Math.abs(da)+Math.abs(db)),cross={x:x1+(x2-x1)*ratio,y:y1+(y2-y1)*ratio};const key=da>0?"profit":"loss",other=key==="profit"?"loss":"profit";paths[key]+=(paths[key]?" L":"M")+x1.toFixed(2)+","+y1.toFixed(2)+" L"+cross.x.toFixed(2)+","+cross.y.toFixed(2);paths[other]+="M"+cross.x.toFixed(2)+","+cross.y.toFixed(2)+" L"+x2.toFixed(2)+","+y2.toFixed(2)}else{const key=(da+db)/2>=0?"profit":"loss";paths[key]+=(paths[key]?" L":"M")+x1.toFixed(2)+","+y1.toFixed(2)+" L"+x2.toFixed(2)+","+y2.toFixed(2)}}return paths})():null;
   const zeroY=investing?axisY(0):B;
-  const coloredValueAreas=investing?(()=>{const areas={profit:"",loss:""};const polygon=(a,b,key)=>{areas[key]+='<path d="M'+a.x.toFixed(2)+','+a.y.toFixed(2)+' L'+b.x.toFixed(2)+','+b.y.toFixed(2)+' L'+b.x.toFixed(2)+','+zeroY.toFixed(2)+' L'+a.x.toFixed(2)+','+zeroY.toFixed(2)+' Z"/>'};for(let i=1;i<plotted.length;i++){const a=plotted[i-1],b=plotted[i],da=a.record.value-a.record.principal,db=b.record.value-b.record.principal;if(da*db<0){const ratio=Math.abs(da)/(Math.abs(da)+Math.abs(db)),cross={x:a.x+(b.x-a.x)*ratio,y:zeroY};polygon(a,cross,da>0?"profit":"loss");polygon(cross,b,db>0?"profit":"loss")}else polygon(a,b,(da+db)/2>=0?"profit":"loss")}return areas})():null;
+  const coloredValueAreas=investing?(()=>{const areas={profit:"",loss:""};const polygon=(a,b,key)=>{areas[key]+='<path d="M'+a.x.toFixed(2)+','+a.y.toFixed(2)+' L'+b.x.toFixed(2)+','+b.y.toFixed(2)+' L'+b.x.toFixed(2)+','+b.principalY.toFixed(2)+' L'+a.x.toFixed(2)+','+a.principalY.toFixed(2)+' Z"/>'};for(let i=1;i<plotted.length;i++){const a=plotted[i-1],b=plotted[i],da=a.record.value-a.record.principal,db=b.record.value-b.record.principal;if(da*db<0){const ratio=Math.abs(da)/(Math.abs(da)+Math.abs(db)),cross={x:a.x+(b.x-a.x)*ratio,y:a.y+(b.y-a.y)*ratio,principalY:a.principalY+(b.principalY-a.principalY)*ratio};polygon(a,cross,da>0?"profit":"loss");polygon(cross,b,db>0?"profit":"loss")}else polygon(a,b,(da+db)/2>=0?"profit":"loss")}return areas})():null;
   const areaPath=smoothPath+" L"+R+","+B+" L"+L+","+B+" Z";
   const chartId=investing?"investment":"net";
   const dots=(points.length<=12?plotted.slice(0,-1).map(p=>'<circle class="fin-daily-point fin-daily-point-muted" cx="'+p.x.toFixed(2)+'" cy="'+p.y.toFixed(2)+'" r="2.2"/>').join(""):"")+
@@ -489,7 +489,7 @@ function historyCard(kind){
   const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(0):null,profitY:null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(p.principal||0):null,profitY:null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+(investing?'<g class="fin-invest-gradient fin-invest-gradient-profit" fill="url(#finDailyProfitArea-'+chartId+')">'+(coloredValueAreas?.profit||'')+'</g><g class="fin-invest-gradient fin-invest-gradient-loss" fill="url(#finDailyLossArea-'+chartId+')">'+(coloredValueAreas?.loss||'')+'</g><path d="'+principalPath+'" fill="none" stroke="#a78bfa" stroke-width="1.15" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.profit||'')+'" fill="none" stroke="#ef626c" stroke-width="1.15" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.loss||'')+'" fill="none" stroke="#35b779" stroke-width="1.15" vector-effect="non-scaling-stroke"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
