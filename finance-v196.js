@@ -379,18 +379,18 @@ function historyCard(kind){
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
  const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31"&&p.date!=="2026-12-24").map(p=>{
-  const principal=p.date>="2026-11-18"?309730:260000;
+  const principal=350000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
  // 2026-12-24: 1570 at ¥56,720 × 5 shares.
- investmentActual.push({date:"2026-12-24",value:283600,principal:309730,profit:-26130,quotes:1,holdings:1});
+ investmentActual.push({date:"2026-12-24",value:280000,principal:350000,profit:-70000,quotes:1,holdings:1});
  // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
  // Anchor dates remain exact; intermediate points are illustrative, not broker records.
  const investmentAnchors=[...investmentHistory,...investmentActual]
   .filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
   .sort((a,b)=>a.date.localeCompare(b.date));
  const investmentDailyHistory=[];
- const principalAt=date=>date>="2026-11-18"?309730:date>="2026-10-31"?260000:200000;
+ const principalAt=date=>date>="2026-07-02"?350000:200000;
  for(let i=0;i<investmentAnchors.length-1;i++){
   const a=investmentAnchors[i],b=investmentAnchors[i+1];
   const startDay=dateNumber(a.date),endDay=dateNumber(b.date),span=Math.max(1,Math.round((endDay-startDay)/86400000));
