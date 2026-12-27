@@ -410,14 +410,16 @@ function historyCard(kind){
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
   const L=54,R=636,T=24,B=292;
-  const chartValues=investing?points.flatMap(p=>[p.principal,p.value]):points.map(p=>p.value);
+  // Investment chart uses return percentage: principal is always the 0% center line.
+  const chartValues=investing?points.map(p=>p.principal>0?(p.value-p.principal)/p.principal*100:0):points.map(p=>p.value);
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
   const rawStep=Math.max(1,Math.abs(hi),Math.abs(lo))/4,power=Math.pow(10,Math.floor(Math.log10(rawStep)));
   const normalized=rawStep/power,niceStep=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
-  const axisMin=Math.min(0,Math.floor(lo/niceStep)*niceStep),axisMax=Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+  const axisMax=investing?Math.max(niceStep,Math.ceil(Math.max(Math.abs(lo),Math.abs(hi))/niceStep)*niceStep):Math.max(niceStep,Math.ceil(hi/niceStep)*niceStep);
+  const axisMin=investing?-axisMax:Math.min(0,Math.floor(lo/niceStep)*niceStep);
   const pad=0;
   const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
-  const axisLabel=value=>Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
+  const axisLabel=value=>investing?(value>0?"+":"")+value.toFixed(1)+"%":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
   // Show all recorded days without compressing a short history into a right-edge vertical line.
   // The selected filter is still applied above; only the visible x-axis is auto-zoomed.
   const observedDays=Math.round((dateNumber(last.date)-dateNumber(first.date))/86400000)+1;
@@ -425,8 +427,8 @@ function historyCard(kind){
   const plotStart=Math.max(start,dateNumber(last.date)-(visibleDays-1)*86400000);
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
-  const Y=p=>axisY(p.value);
-  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(p.principal):null,profitY:null,record:p}));
+  const Y=p=>axisY(investing&&p.principal>0?(p.value-p.principal)/p.principal*100:p.value);
+  const plotted=points.map(p=>({x:X(p),y:Y(p),principalY:investing?axisY(0):null,profitY:null,record:p}));
   let missingDays=0;
   if(sampling==="daily"){
    for(let i=1;i<points.length;i++)missingDays+=Math.max(0,Math.round((dateNumber(points[i].date)-dateNumber(points[i-1].date))/86400000)-1);
@@ -443,7 +445,7 @@ function historyCard(kind){
   const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
-  const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(p.principal):null,profitY:null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const pointData=JSON.stringify(points.map(p=>({date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,x:X(p),y:Y(p),principalY:investing?axisY(0):null,profitY:null}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
   const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+(investing?'<path d="'+principalPath+'" fill="none" stroke="#a78bfa" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.profit||'')+'" fill="none" stroke="#ef626c" stroke-width="2.1" vector-effect="non-scaling-stroke"/><path d="'+(coloredValuePaths?.loss||'')+'" fill="none" stroke="#35b779" stroke-width="2.1" vector-effect="non-scaling-stroke"/>':'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+dots+
