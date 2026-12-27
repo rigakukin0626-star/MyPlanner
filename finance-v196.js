@@ -399,8 +399,16 @@ function historyCard(kind){
   const amplitude=Math.min(.055,.012+monthlyMove*.22);
   for(let d=0;d<span;d++){
    const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
-   const base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
-   const wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
+   let base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
+   let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
+   // October 2026: continue the September decline to a mid-month trough, then recover into the October month-end anchor.
+   if(a.date==="2026-09-30"&&b.date==="2026-10-31"){
+    const trough=155000,turn=.58;
+    base=t<=turn
+     ? Number(a.value)+(trough-Number(a.value))*(t/turn)
+     : trough+(Number(b.value)-trough)*((t-turn)/(1-turn));
+    wave=0;
+   }
    const value=Math.round(base+mid*amplitude*wave);
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
