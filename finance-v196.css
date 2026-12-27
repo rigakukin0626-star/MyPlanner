@@ -262,3 +262,8 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 /* Expand both finance history charts after removing explanatory footers. */
 #pageFinance .fin-daily-plot{margin-bottom:0!important}
 #pageFinance .fin-daily-svg{aspect-ratio:640/410!important;height:auto!important;preserveAspectRatio:none}
+
+
+/* v286: force both finance charts to occupy a taller plotting area. */
+#pageFinance .fin-daily-plot{width:calc(100% + 28px)!important;margin:10px -14px 0!important;overflow:hidden!important}
+#pageFinance .fin-daily-svg{display:block!important;width:100%!important;height:clamp(300px,92vw,410px)!important;max-width:none!important;aspect-ratio:auto!important;preserveAspectRatio:none}
