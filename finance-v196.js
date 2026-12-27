@@ -596,7 +596,7 @@ function historyCard(kind){
    (investing
     ?'<g class="fin-daily-investment-zones"><g fill="url(#finDailyProfitArea-'+chartId+')">'+coloredValueAreas.profit+'</g><g fill="url(#finDailyLossArea-'+chartId+')">'+coloredValueAreas.loss+'</g></g><path d="'+coloredValuePaths.profit+'" fill="none" stroke="#ef626c" stroke-width="2.2" stroke-linejoin="miter"/><path d="'+coloredValuePaths.loss+'" fill="none" stroke="#35b779" stroke-width="2.2" stroke-linejoin="miter"/>'
     :'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+' '+dots+
-   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-76" width="300" height="88" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-55">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-28">市值 ¥251,683</text><text class="fin-daily-tooltip-change" x="-130" y="1">当日涨跌 +¥1,234 (+0.50%)</text></g></g>'+
+   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-100" width="300" height="124" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-76">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-49">市值 ¥251,683</text><text class="fin-daily-tooltip-profit" x="-130" y="-22">收益 +¥51,683</text><text class="fin-daily-tooltip-change" x="-130" y="5">当日增长率 +0.50%</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
@@ -1522,12 +1522,14 @@ function bind(){
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(155,Math.min(485,selected.x)),tipY=Math.max(112,Math.min(260,selected.y-10));
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(155,Math.min(485,selected.x)),tipY=Math.max(132,Math.min(260,selected.y-10));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
-  tip.querySelector('.fin-daily-tooltip-value').textContent=selected.principal==null?'市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP'):'市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP');
+  tip.querySelector('.fin-daily-tooltip-value').textContent='市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP');
+  const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
+  if(profitLine){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
-  if(dailyLine){const daily=selected.dailyChange,pct=selected.dailyPct;dailyLine.textContent=daily==null?'当日涨跌 —':('当日涨跌 '+(daily>0?'+':daily<0?'−':'')+'¥'+Math.round(Math.abs(daily)).toLocaleString('ja-JP')+(pct==null?'':' ('+(pct>0?'+':'')+pct.toFixed(2)+'%)'));dailyLine.setAttribute('fill',daily==null?'#9ca3af':daily<0?'#35b779':daily>0?'#ef626c':'#9ca3af')}
+  if(dailyLine){const pct=selected.dailyPct;dailyLine.textContent=pct==null?'当日增长率 —':'当日增长率 '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
