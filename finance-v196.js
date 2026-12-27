@@ -441,7 +441,8 @@ function historyCard(kind){
     wave=jagged*envelope*volatility;
    }
    const activeAmplitude=profile?1:amplitude;
-   const value=Math.round(base+mid*activeAmplitude*wave);
+   const rawValue=Math.round(base+mid*activeAmplitude*wave);
+   const value=(day>="2026-04-30"&&day<="2026-06-30")?Math.min(420000,rawValue):rawValue;
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
   }
