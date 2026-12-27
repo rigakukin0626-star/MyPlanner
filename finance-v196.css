@@ -276,7 +276,6 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 
 /* v288: show selected-period investment return beneath the live valuation. */
 #pageFinance .fin-period-return{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 2px;padding:0 1px;font-size:12px;line-height:1.5}
-#pageFinance .fin-period-return span{color:var(--muted);font-weight:550}
 #pageFinance .fin-period-return strong{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
 #pageFinance .fin-period-return strong.positive{color:#ef626c}
 #pageFinance .fin-period-return strong.negative{color:#35b779}
