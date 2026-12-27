@@ -415,17 +415,21 @@ function historyCard(kind){
     [12,185000],[14,211000],[16,176000],[18,202000],[20,166000],
     [22,190000],[24,158000],[26,181000],[28,145000],[30,193536]
    ]:(a.date==="2026-09-30"&&b.date==="2026-10-31")?[
-    [0,193536],[2,178000],[4,160000],[6,139000],[8,151000],[10,126000],
-    [12,142000],[14,116000],[16,132000],[18,108000],[20,124000],
-    [22,151000],[24,184000],[26,218000],[28,251000],[30,280000]
+    [0,193536],[2,165000],[4,138000],[6,112000],[8,96000],[10,82000],
+    [12,104000],[14,88000],[16,76000],[18,92000],[20,73000],
+    [22,98000],[24,132000],[26,176000],[28,218000],[30,280000]
    ]:null;
    if(profile){
     let k=0;while(k<profile.length-2&&d>profile[k+1][0])k++;
     const [d0,v0]=profile[k],[d1,v1]=profile[k+1];
     const localT=(d-d0)/Math.max(1,d1-d0);
     base=v0+(v1-v0)*localT;
-    const volatility=(a.date==="2026-06-30"&&b.date==="2026-07-31")?.018:.012;
-    wave=(Math.sin(d*1.71+i*.7)*.58+Math.sin(d*2.83+i*1.1)*.42)*Math.sin(Math.PI*d/Math.max(1,span))*volatility;
+    // Semiconductor-stock-like daily swings: alternating sharp rallies and selloffs,
+    // strongest after June; the envelope fades to zero at fixed anchor dates.
+    const envelope=Math.sin(Math.PI*d/Math.max(1,span));
+    const jagged=(Math.sin(d*2.399+i*1.17)*.58+Math.sin(d*4.713+i*.61)*.42);
+    const volatility=a.date>="2026-09-30"&&b.date<="2026-10-31"?.145:.105;
+    wave=jagged*envelope*volatility;
    }
    const activeAmplitude=profile?1:amplitude;
    const value=Math.round(base+mid*activeAmplitude*wave);
