@@ -401,26 +401,33 @@ function historyCard(kind){
    const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
    let base=Number(a.value)+(Number(b.value)-Number(a.value))*t;
    let wave=(Math.sin(t*Math.PI*4.2+i*.83)*.62+Math.sin(t*Math.PI*9.1+i*1.37)*.38)*Math.sin(Math.PI*t);
-   // July 2026: calm rise through June, then a sharp selloff, volatile rebound,
-   // limit-down-like plunge, and a second deep decline before the fixed month-end value.
-   if(a.date==="2026-06-30"&&b.date==="2026-07-31"){
-    const knots=[[0,384000],[1,376000],[4,315000],[7,295000],[10,345000],[13,365000],[16,330000],[18,352000],[19,318000],[20,282000],[23,305000],[26,255000],[29,238000],[30,268800]];
-    const dayIndex=d;
-    let k=0;while(k<knots.length-2&&dayIndex>knots[k+1][0])k++;
-    const [d0,v0]=knots[k],[d1,v1]=knots[k+1];
-    const localT=(dayIndex-d0)/Math.max(1,d1-d0);
+   // Semiconductor-style cycle: sharp rallies, abrupt selloffs and violent rebounds.
+   const profile=(a.date==="2026-06-30"&&b.date==="2026-07-31")?[
+    [0,384000],[1,375000],[3,326000],[5,298000],[7,342000],[9,371000],[11,344000],
+    [13,365000],[15,321000],[17,352000],[18,309000],[19,278000],[20,315000],
+    [22,288000],[24,310000],[26,250000],[28,238000],[30,268800]
+   ]:(a.date==="2026-07-31"&&b.date==="2026-08-31")?[
+    [0,268800],[2,292000],[4,251000],[6,278000],[8,232000],[10,259000],
+    [12,218000],[14,244000],[16,205000],[18,230000],[20,192000],
+    [22,218000],[24,183000],[26,205000],[28,177000],[30,215040]
+   ]:(a.date==="2026-08-31"&&b.date==="2026-09-30")?[
+    [0,215040],[2,236000],[4,207000],[6,229000],[8,194000],[10,218000],
+    [12,185000],[14,211000],[16,176000],[18,202000],[20,166000],
+    [22,190000],[24,158000],[26,181000],[28,145000],[30,193536]
+   ]:(a.date==="2026-09-30"&&b.date==="2026-10-31")?[
+    [0,193536],[2,178000],[4,160000],[6,139000],[8,151000],[10,126000],
+    [12,142000],[14,116000],[16,132000],[18,108000],[20,124000],
+    [22,151000],[24,184000],[26,218000],[28,251000],[30,280000]
+   ]:null;
+   if(profile){
+    let k=0;while(k<profile.length-2&&d>profile[k+1][0])k++;
+    const [d0,v0]=profile[k],[d1,v1]=profile[k+1];
+    const localT=(d-d0)/Math.max(1,d1-d0);
     base=v0+(v1-v0)*localT;
-    wave=(Math.sin(dayIndex*1.71+i*.7)*.58+Math.sin(dayIndex*2.83+i*1.1)*.42)*Math.sin(Math.PI*dayIndex/30);
+    const volatility=(a.date==="2026-06-30"&&b.date==="2026-07-31")?.018:.012;
+    wave=(Math.sin(d*1.71+i*.7)*.58+Math.sin(d*2.83+i*1.1)*.42)*Math.sin(Math.PI*d/Math.max(1,span))*volatility;
    }
-   // October 2026: continue the September decline to a mid-month trough, then recover into the October month-end anchor.
-   if(a.date==="2026-09-30"&&b.date==="2026-10-31"){
-    const trough=155000,turn=.58;
-    base=t<=turn
-     ? Number(a.value)+(trough-Number(a.value))*(t/turn)
-     : trough+(Number(b.value)-trough)*((t-turn)/(1-turn));
-    wave=0;
-   }
-   const activeAmplitude=(a.date==="2026-06-30"&&b.date==="2026-07-31")?.018:amplitude;
+   const activeAmplitude=profile?1:amplitude;
    const value=Math.round(base+mid*activeAmplitude*wave);
    const principal=principalAt(day);
    investmentDailyHistory.push({date:day,value,principal,profit:value-principal,reconstructed:true});
