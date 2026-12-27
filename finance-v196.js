@@ -406,7 +406,7 @@ function historyCard(kind){
   for(let d=1;d<=span;d++){shocks[d]=seededShock(i,d);walk[d]=walk[d-1]+shocks[d];}
   const isSpring=a.date>="2026-04-30"&&b.date<="2026-06-30";
   const isOctober=a.date==="2026-09-30"&&b.date==="2026-10-31";
-  const dailyVolatility=isSpring?.026:isOctober?.034:.039;
+  const dailyVolatility=isSpring ? 0.026 : isOctober ? 0.034 : 0.039;
   for(let d=0;d<span;d++){
    const t=d/span,day=new Date(startDay+d*86400000).toISOString().slice(0,10);
    const logStart=Math.log(Math.max(1,Number(a.value))),logEnd=Math.log(Math.max(1,Number(b.value)));
