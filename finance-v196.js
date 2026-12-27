@@ -486,7 +486,6 @@ function historyCard(kind){
     '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
     chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
     (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
-    (investing?'<p class="fin-daily-footnote">'+chartString("每日走势为历史重建：月末市值准确，中间日期为估算。","日次推移は過去データから再構成したものです。月末評価額は確定値、中間日は推定値です。","Daily history is reconstructed: month-end values are fixed; dates between them are estimates.")+'</p>':'')+
     (missingDays>0?'<p class="fin-daily-footnote"><span aria-hidden="true" style="display:inline-block;width:24px;border-top:2px solid currentColor;vertical-align:middle;margin-inline-end:7px"></span>'+chartString("实线跨越缺失的每日记录日期（"+missingDays+"天）","実線は日次記録の欠落期間をつないでいます（"+missingDays+"日）","Solid line bridges missing daily records ("+missingDays+(missingDays===1?" day)":" days)"))+'</p>':'');
  }
  const note=investing?
