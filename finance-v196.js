@@ -378,9 +378,10 @@ function historyCard(kind){
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
- const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>({
-  ...p,principal:260000,profit:Number(p.value)-260000
- }));
+ const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
+  const principal=p.date>="2026-11-18"?309730:260000;
+  return {...p,principal,profit:Number(p.value)-principal};
+ });
  const source=investing?[...investmentHistory,...investmentActual] : [...manualHistory,...actualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
