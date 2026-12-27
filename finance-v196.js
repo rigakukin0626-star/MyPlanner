@@ -1508,7 +1508,7 @@ function bind(){
   if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
  }));
  financeRoot?.addEventListener('click',e=>{
-  const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;captureFinanceDay(true);render();return}
+  const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
    const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730,1825].includes(d)){financeHistoryRange[k]=d;render()}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
