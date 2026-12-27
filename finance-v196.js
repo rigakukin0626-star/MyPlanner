@@ -602,8 +602,12 @@ function historyCard(kind){
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
   const periodName=days===7?["近七天盈亏率","直近7日損益率","7-day return"]:days===30?["近三十天盈亏率","直近30日損益率","30-day return"]:days===90?["近九十天盈亏率","直近90日損益率","90-day return"]:days===365?["近一年盈亏率","直近1年損益率","1-year return"]:days===730?["近两年盈亏率","直近2年損益率","2-year return"]:["近五年盈亏率","直近5年損益率","5-year return"];
   const periodProfitText=periodProfitPct==null?'—':(periodProfitPct>0?'+':'')+periodProfitPct.toFixed(2)+'%';
+  const periodLabel=periodName[language==="ja"?1:language==="en"?2:0];
+  const periodTone=periodProfitPct==null?"neutral":periodProfitPct<0?"negative":"positive";
+  const periodReturn=investing?'<div class="fin-period-return"><span>'+periodLabel+'</span><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
+    periodReturn+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>';
  }
  const note=investing?
