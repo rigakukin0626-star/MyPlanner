@@ -406,19 +406,20 @@ function historyCard(kind){
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
- const investmentActual=investmentSnapshotHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
-  const principal=350000;
+ const investmentActual=investmentSnapshotHistory.filter(p=>p&&p.date>"2026-10-31"&&p.date!=="2026-12-24").map(p=>{
+  const principal=p.date>="2026-11-18"?309730:260000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
- // Keep the confirmed 2026-12-24 anchor only when no real snapshot exists for that date.
- if(!investmentActual.some(p=>p.date==="2026-12-24"))investmentActual.push({date:"2026-12-24",value:280000,principal:350000,profit:-70000,quotes:1,holdings:1});
+ // 2026-12-24 is a confirmed historical correction: 1570 at ¥56,720 × 5 shares.
+ // Always override any stale device snapshot for this date in the chart projection.
+ investmentActual.push({date:"2026-12-24",value:283600,principal:309730,profit:-26130,quotes:1,holdings:1});
  // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
  // Anchor dates remain exact; intermediate points are illustrative, not broker records.
  const investmentAnchors=[...investmentHistory,...investmentActual]
   .filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
   .sort((a,b)=>a.date.localeCompare(b.date));
  const investmentDailyHistory=[];
- const principalAt=date=>date>="2026-07-01"?350000:200000;
+ const principalAt=date=>date>="2026-11-18"?309730:date>="2026-10-31"?260000:200000;
  // Deterministic seeded Brownian bridge: irregular daily market moves, exact anchor closes.
  const seededShock=(segment,dayIndex)=>{
   const x=Math.sin((segment+1)*127.1+(dayIndex+1)*311.7)*43758.5453123;
@@ -466,14 +467,50 @@ function historyCard(kind){
   const adjustment=Number(currentPoint.value)-previousInvestment-salaryAdjustment;
   return {...p,value:p.value+adjustment,investmentAdjusted:true};
  });
- const netActualHistory=actualHistory.map(p=>{
-  const investmentPoint=investmentDailyHistory.find(q=>q.date===p.date);
-  if(!investmentPoint)return p;
-  const baseline=Number.isFinite(Number(p.investedValue))?Number(p.investedValue):p.date>="2026-12-24"?280000:null;
-  if(baseline===null)return p;
-  return {...p,value:Number(p.value)+Number(investmentPoint.value)-baseline,investmentAdjusted:true};
- });
- const source=investing?investmentDailyHistory:[...netManualHistory,...netActualHistory];
+ // From 2026-11-01 onward, build net worth from the cash/debt balance plus
+ // the same daily investment valuation used by the investment chart.
+ // 2026-10-31 was ¥286,000 total, including ¥280,000 investments and ¥6,000 cash.
+ const cashEvents=new Map();
+ const addCashEvent=(date,amount)=>{
+  if(typeof date!=="string"||date<"2026-11-01"||!Number.isFinite(dateNumber(date))||!Number.isFinite(amount))return;
+  cashEvents.set(date,(cashEvents.get(date)||0)+amount);
+ };
+ for(const tx of doc.transactions){
+  const amount=Number(tx.amount)||0,a=account(tx.from),b=account(tx.to);
+  if(tx.kind==="income"&&b)addCashEvent(tx.date,toJPY(amount,b.currency));
+  else if(tx.kind==="expense"&&a)addCashEvent(tx.date,-toJPY(amount,a.currency));
+  else if(tx.kind==="transfer"&&a&&b){
+   const toAmount=tx.toAmount==null?amount:Number(tx.toAmount);
+   addCashEvent(tx.date,-toJPY(amount,a.currency)+toJPY(toAmount,b.currency));
+  }else if(tx.kind==="adjust"&&a){
+   addCashEvent(tx.date,(credit(a)?-1:1)*toJPY(amount,a.currency));
+  }
+ }
+ for(const trade of doc.trades){
+  const a=account(trade.account);if(!a)continue;
+  const gross=(Number(trade.qty)||0)*(Number(trade.price)||0)*(Number(trade.fx)||1);
+  const accountFX=Number(trade.accountFx)||1;
+  const accountDelta=(trade.side==="buy"?-gross:gross)/accountFX-
+   (trade.feeUnit==="account"?(Number(trade.fees)||0):(Number(trade.fees)||0)/accountFX);
+  addCashEvent(trade.date,(credit(a)?-1:1)*toJPY(accountDelta,a.currency));
+ }
+ const cashSnapshotByDate=new Map(actualHistory.filter(p=>p&&p.date>="2026-11-01"&&
+  Number.isFinite(Number(p.value))&&Number.isFinite(Number(p.investedValue)))
+  .map(p=>[p.date,Number(p.value)-Number(p.investedValue)]));
+ const cashDates=[...new Set([...cashEvents.keys(),...cashSnapshotByDate.keys()])].sort();
+ const netPostOctober=[];
+ let cashBalance=6000,eventIndex=0;
+ for(const point of investmentDailyHistory.filter(p=>p.date>"2026-10-31")){
+  while(eventIndex<cashDates.length&&cashDates[eventIndex]<=point.date){
+   const date=cashDates[eventIndex];
+   cashBalance+=cashEvents.get(date)||0;
+   if(cashSnapshotByDate.has(date))cashBalance=cashSnapshotByDate.get(date);
+   eventIndex++;
+  }
+  netPostOctober.push({...point,value:Math.round((cashBalance+Number(point.value))*100)/100,
+   investedValue:Number(point.value),cashComponent:cashBalance,investmentAdjusted:true});
+ }
+ const source=investing?investmentDailyHistory:[...netManualHistory,...netPostOctober];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
