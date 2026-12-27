@@ -604,19 +604,14 @@ function historyCard(kind){
   const periodProfitText=periodProfitPct==null?'—':(periodProfitPct>0?'+':'')+periodProfitPct.toFixed(2)+'%';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<span class="fin-daily-delta '+up+'">'+change+'</span>'+
-    '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>'+
-    (investing?'<p class="fin-daily-caption fin-invest-legend"><span style="display:inline-block;width:18px;border-top:2px solid #a78bfa;vertical-align:middle;margin-right:5px"></span>'+chartString("每日现物总市值","日次現物評価額","Daily spot market value")+'</p><p class="fin-daily-caption fin-invest-returns">'+chartString(...periodName)+'：'+periodProfitText+'　·　'+chartString("整体回报率","投資全体リターン","Overall return")+'：'+(performance.totalPct>0?'+':'')+performance.totalPct.toFixed(2)+'%</p>':'')+
-    '<p class="fin-daily-caption"><span class="fin-dot"></span>'+points.length+' '+
-    chartString("个记录日","日分の記録","recorded days")+' · '+last.date+
-    (visibleDays<days?' · '+chartString("图表聚焦已记录日期","記録済み期間に自動拡大","Chart zoomed to recorded dates"):'')+'</p>'+
-    (missingDays>0?'<p class="fin-daily-footnote"><span aria-hidden="true" style="display:inline-block;width:24px;border-top:2px solid currentColor;vertical-align:middle;margin-inline-end:7px"></span>'+chartString("实线跨越缺失的每日记录日期（"+missingDays+"天）","実線は日次記録の欠落期間をつないでいます（"+missingDays+"日）","Solid line bridges missing daily records ("+missingDays+(missingDays===1?" day)":" days)"))+'</p>':'');
+    '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>';
  }
  const note=investing?
   chartString("每日估值 · 参考行情可能延迟","日次評価 · 参考株価は遅延する場合があります","Daily valuation · reference prices may be delayed"):
   chartString("每日估值 · 包含账户、投资及负债","日次評価 · 口座・投資・負債を含みます","Daily valuation · accounts, investments and liabilities");
  return '<section class="fin-card fin-daily-chart"><div class="fin-section-title"><h2>'+title+
   '</h2></div><div class="fin-daily-toolbar" role="group" aria-label="'+title+'">'+periods+'</div>'+
-  content+'<p class="fin-daily-footnote fin-daily-brief">'+note+'</p></section>';
+  content+'</section>';
 }
 function netChart(){return historyCard("net")}
 function investmentChart(){return historyCard("investment")}
