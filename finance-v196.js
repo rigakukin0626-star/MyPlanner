@@ -304,12 +304,12 @@ function captureFinanceDay(persist=true,force=false){
  if(!Array.isArray(doc.investmentSnapshots)){doc.investmentSnapshots=[];changed=true}
  const put=(key,value)=>{
   if(value===null||!Number.isFinite(value)||Math.abs(value)>1e13)return;
-  const record={date:today,value:Math.round(value*100)/100,quotes:quoteCount,holdings:heldCount};
+  const record={date:today,value:Math.round(value*100)/100,quotes:quoteCount,holdings:heldCount,...(key==="snapshots"?{investedValue:Math.round(investedValue*100)/100}:{})};
   const rows=doc[key],index=rows.findIndex(p=>p?.date===today);
   if(index>=0){
    const old=rows[index];
    if(!force&&(Number(old.quotes)||0)>quoteCount)return;
-   if(old.value===record.value&&old.quotes===record.quotes&&old.holdings===record.holdings)return;
+   if(old.value===record.value&&old.quotes===record.quotes&&old.holdings===record.holdings&&old.investedValue===record.investedValue)return;
    rows[index]=record;
   }else rows.push(record);
   rows.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
@@ -404,12 +404,12 @@ function historyCard(kind){
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
- const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31"&&p.date!=="2026-12-24").map(p=>{
+ const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
   const principal=350000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
- // 2026-12-24: 1570 at ¥56,720 × 5 shares.
- investmentActual.push({date:"2026-12-24",value:280000,principal:350000,profit:-70000,quotes:1,holdings:1});
+ // Keep the confirmed 2026-12-24 anchor only when no real snapshot exists for that date.
+ if(!investmentActual.some(p=>p.date==="2026-12-24"))investmentActual.push({date:"2026-12-24",value:280000,principal:350000,profit:-70000,quotes:1,holdings:1});
  // Reconstruct daily values between confirmed month-end and actual snapshot anchors.
  // Anchor dates remain exact; intermediate points are illustrative, not broker records.
  const investmentAnchors=[...investmentHistory,...investmentActual]
@@ -464,7 +464,14 @@ function historyCard(kind){
   const adjustment=Number(currentPoint.value)-previousInvestment-salaryAdjustment;
   return {...p,value:p.value+adjustment,investmentAdjusted:true};
  });
- const source=investing?investmentDailyHistory:[...netManualHistory,...actualHistory];
+ const netActualHistory=actualHistory.map(p=>{
+  const investmentPoint=investmentDailyHistory.find(q=>q.date===p.date);
+  if(!investmentPoint)return p;
+  const baseline=Number.isFinite(Number(p.investedValue))?Number(p.investedValue):p.date>="2026-12-24"?280000:null;
+  if(baseline===null)return p;
+  return {...p,value:Number(p.value)+Number(investmentPoint.value)-baseline,investmentAdjusted:true};
+ });
+ const source=investing?investmentDailyHistory:[...netManualHistory,...netActualHistory];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
