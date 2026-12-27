@@ -446,9 +446,24 @@ function historyCard(kind){
    chartString("添加持仓后开始记录每日市值","銘柄登録後に毎日の評価額を記録","Add a holding to start daily valuation history"):
    chartString("有资产记录后将开始每天保存净资产","資産登録後に純資産の記録を開始","Daily snapshots begin when you add assets"))+'</div>';
  }else{
-  const first=points[0],last=points.at(-1),delta=last.value-first.value;
-  const pct=first.value===0?null:delta/Math.abs(first.value)*100,up=delta>0?"positive":delta<0?"negative":"neutral";
-  const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
+  const first=points[0],last=points.at(-1);
+  let delta=last.value-first.value,pct=first.value===0?null:delta/Math.abs(first.value)*100;
+  if(investing){
+   let heldMarket=0,heldBasis=0,knownHeldBasis=true,heldCount=0;
+   for(const item of doc.holdings){
+    const shares=qty(item);if(!(shares>0))continue;
+    heldCount++;
+    const value=priceValue(item),basis=holdingBasis(item),fx=holdingFX(item);
+    if(!Number.isFinite(value)||!(basis>0)||fx===null){knownHeldBasis=false;continue}
+    heldMarket+=value;heldBasis+=shares*basis*fx;
+   }
+   delta=heldMarket-heldBasis;
+   pct=heldCount>0&&knownHeldBasis&&heldBasis>0?delta/heldBasis*100:null;
+  }
+  const up=delta>0?"positive":delta<0?"negative":"neutral";
+  const change=investing?(pct===null?chartString("暂无持仓成本数据","保有コストデータなし","Holding cost data unavailable"):
+   (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)"):
+   points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
   const L=54,R=636,T=24,B=292;
