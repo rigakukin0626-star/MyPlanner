@@ -390,7 +390,8 @@ function historyCard(kind){
  }
  const manualHistory=dailyManualHistory;
  const actualHistory=Array.isArray(doc[key])?doc[key]:[];
- const firstInvestmentDate=actualHistory.filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
+ const investmentSnapshotHistory=Array.isArray(doc.investmentSnapshots)?doc.investmentSnapshots:[];
+ const firstInvestmentDate=investmentSnapshotHistory.filter(p=>p&&Number.isFinite(Number(p.value))&&Number.isFinite(dateNumber(p.date)))
   .map(p=>p.date).sort()[0]||null;
  const investmentZeroHistory=manualHistory
   .filter(p=>!firstInvestmentDate||p.date<firstInvestmentDate)
@@ -404,7 +405,7 @@ function historyCard(kind){
   {date:"2026-09-30",principal:200000,profit:-6464,value:193536},
   {date:"2026-10-31",principal:260000,profit:20000,value:280000}
  ];
- const investmentActual=actualHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
+ const investmentActual=investmentSnapshotHistory.filter(p=>p&&p.date>"2026-10-31").map(p=>{
   const principal=350000;
   return {...p,principal,profit:Number(p.value)-principal};
  });
