@@ -1526,11 +1526,9 @@ function bind(){
   const pointerId=e.pointerId,startPoint={x:e.clientX,y:e.clientY};
   chartPressTarget=svg;chartPressPointer=pointerId;chartPressStart=startPoint;
   try{svg.setPointerCapture(pointerId)}catch{}
-  chartPressTimer=setTimeout(()=>{
-   if(chartPressTarget!==svg||chartPressPointer!==pointerId)return;
-   chartPressActive=true;
-   updateChartCrosshair(svg,startPoint);
-  },380);
+  // Show the selected data immediately on the first press.
+  chartPressActive=true;
+  updateChartCrosshair(svg,e);
  },true);
  financeRoot?.addEventListener('pointermove',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
