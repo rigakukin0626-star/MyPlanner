@@ -988,7 +988,7 @@ function render(){
  const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN · PRIVATE BANKING</p><h1>'+chartString("财富管理","ウェルスマネジメント","Wealth Management")+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  (pane==='overview'?summary+netChart()+investmentSummary()+investmentChart()+alerts()+cashFlow()+accounts()+bars()+categoryBreakdown()+entries(7):pane==='history'?entries():pane==='invest'?investmentSummary()+portfolio():pane==='budgets'?budgetView():settings()+accounts());
- const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=t('title');
+ const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
   if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
 }
 function dialog(title,body,onSave,after){
