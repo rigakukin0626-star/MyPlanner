@@ -996,6 +996,7 @@ function renderWealth(){
  '<section class="wealth-foot"><span>'+chartString("数据来自现有账户与投资记录","既存の口座・投資記録を使用","Based on existing account and investment records")+'</span><button type="button" data-wealth-assets>'+chartString("管理资产与流水","資産・取引を管理","Manage assets & records")+' ↗</button></section>';
 }
 function render(){
+ if(wealthMode&&document.body.dataset.activePage==='wealth'){renderWealth();return}
  wealthMode=false;
  const root=document.getElementById('financeRoot');if(!root)return;
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
