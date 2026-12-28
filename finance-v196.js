@@ -996,7 +996,7 @@ function render(){
  const content=home?summary+netChart()+quickActions+modules:
   pane==='history'?cashFlow()+bars()+categoryBreakdown()+entries():
   pane==='invest'?investmentSummary()+marketStatus()+investmentChart()+portfolio():
-  pane==='budgets'?budgetView():settings()+accounts();
+  pane==='budgets'?budgetView():accounts()+settings();
  root.innerHTML=header+content;
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
  if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
