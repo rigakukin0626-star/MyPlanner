@@ -996,7 +996,8 @@ function render(){
  const home=pane==='overview';
  const paneTitles={history:chartString('收支与交易','収支と取引','Cash flow'),invest:chartString('投资组合','ポートフォリオ','Portfolio'),budgets:t('budgets'),manage:chartString('账户与管理','口座と管理','Accounts & management')};
  const header='<header class="fin-head fin-head-redesigned"><div><p>SOVEREIGN <span> / PRIVATE WEALTH</span></p><h1>'+(home?chartString('财富总览','ウェルス','Wealth'):paneTitles[pane]||chartString('财富管理','資産管理','Wealth'))+'</h1></div><div class="fin-head-actions">'+(home?'':'<button type="button" class="fin-back-home" data-fin-pane="overview" aria-label="'+chartString('返回总览','概要に戻る','Back to overview')+'">←</button>')+'<label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></div></header>';
- const content=home?summary+netChart()+modules:
+ const quickActions='<div class="fin-quick-actions">'+button(chartString('＋ 记一笔','＋ 取引を記録','＋ Add transaction'),'tx')+button(chartString('＋ 添加持仓','＋ 銘柄を追加','＋ Add holding'),'holding')+'</div>';
+ const content=home?summary+netChart()+quickActions+modules:
   pane==='history'?cashFlow()+bars()+categoryBreakdown()+entries():
   pane==='invest'?investmentSummary()+investmentChart()+portfolio():
   pane==='budgets'?budgetView():settings()+accounts();
