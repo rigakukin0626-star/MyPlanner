@@ -590,7 +590,7 @@ applyLanguage();refreshAuthUI();
 function switchPlannerPage(page){
  if(refreshPlannerDay())render();
  if(document.body.dataset.activePage===page)return;
- if(!["tasks","longterm","calendar","chat","finance","settings"].includes(page))page="tasks";
+ if(!["tasks","chat","wealth","finance","settings"].includes(page))page="tasks";
  document.querySelectorAll(".app-page").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.target===page));
  document.body.dataset.activePage=page;
@@ -604,7 +604,11 @@ function switchPlannerPage(page){
   updateLongTermFormMode();
  }
  if(page==="calendar")renderCalendar();
- if(page==="finance")window.MyPlannerFinance?.render();
+ if(page==="wealth"||page==="finance"){
+  const financeRoot=$("financeRoot"),destination=$(page==="wealth"?"pageWealth":"pageFinance");
+  if(financeRoot&&destination&&financeRoot.parentElement!==destination)destination.append(financeRoot);
+  if(page==="wealth")window.MyPlannerFinance?.renderWealth();else window.MyPlannerFinance?.render();
+ }
  if(page==="settings"&&currentUser)chatLoadMyUsername();
  if(page==="chat"){if(!chatPeer&&!chatActiveGroup){if(chatMode==="group")groupShowCachedList();else chatShowCachedFriends()}if(chatActiveGroup){if(Date.now()-groupMessageLastFetched>2500)groupLoadMessages()}else if(chatPeer){loadChatMessages();chatMarkRead()}else if(chatMode==="group")groupLoadList();else if(Date.now()-chatFriendsLastLoaded>9500)loadChatFriends();}
  window.scrollTo({top:0,behavior:"instant"});
