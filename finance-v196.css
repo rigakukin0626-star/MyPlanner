@@ -314,3 +314,36 @@ html[data-theme="light"] #pageFinance .fin-daily-tooltip-value{fill:#1b1820}
 .wealth-foot span{font-size:10px;color:var(--muted);line-height:1.5}
 .wealth-foot button{border:0;background:transparent;color:var(--ink);font-size:11px;font-weight:650;white-space:nowrap}
 @media(min-width:700px){#pageWealth{padding-top:28px}.wealth-overview{padding:30px 32px}.wealth-chart-block .fin-daily-chart{padding:22px!important}}
+
+/* v291 — SOVEREIGN private banking unified wealth terminal */
+#pageFinance{max-width:860px;margin:0 auto;padding:18px 5px calc(142px + env(safe-area-inset-bottom))}
+#pageFinance #financeRoot{display:grid;gap:19px}
+#pageFinance .fin-head{align-items:center;padding:9px 7px 5px}
+#pageFinance .fin-head>div p{font-size:9px;letter-spacing:.24em;color:var(--muted);font-weight:700}
+#pageFinance .fin-head h1{font-size:27px;line-height:1.15;letter-spacing:-.045em;font-weight:650;margin:8px 0 0}
+#pageFinance .fin-head>span{display:none}
+#pageFinance .fin-record-currency{min-width:88px}
+#pageFinance .fin-tabs{display:flex;gap:2px;padding:4px;border-radius:4px;background:rgba(132,116,158,.075);border:1px solid rgba(153,137,180,.13)}
+#pageFinance .fin-tabs button{border-radius:3px;font-size:11px;letter-spacing:.015em;padding:10px 4px}
+#pageFinance .fin-tabs button.active{background:linear-gradient(135deg,rgba(133,107,174,.22),rgba(88,76,112,.13));border-color:rgba(177,155,211,.25);color:var(--ink);box-shadow:inset 0 1px rgba(255,255,255,.05)}
+#pageFinance .fin-hero{position:relative;overflow:hidden;padding:24px 21px 19px;border:1px solid rgba(174,151,211,.2);border-radius:5px;background:linear-gradient(122deg,#211b2c 0%,#15131d 55%,#0d0c13 100%);color:#f4f0f8;box-shadow:0 18px 38px rgba(0,0,0,.2)}
+#pageFinance .fin-hero:after{content:"";position:absolute;right:-62px;top:-104px;width:220px;height:220px;border:1px solid rgba(194,171,226,.13);transform:rotate(35deg);pointer-events:none}
+#pageFinance .fin-hero>small{font-size:10px;letter-spacing:.16em;color:#b8adc9}
+#pageFinance .fin-hero>strong{display:block;margin:10px 0 22px;font-size:clamp(35px,8vw,48px);font-weight:560;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#pageFinance .fin-hero>div{display:flex;gap:34px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+#pageFinance .fin-hero>div span{display:grid;gap:5px;color:#aaa1b7;font-size:10px;letter-spacing:.07em}
+#pageFinance .fin-hero>div b{font-size:15px;color:#f4f0f8;font-weight:600;letter-spacing:0}
+#pageFinance .fin-card{border-radius:5px;border:1px solid rgba(148,132,171,.13);box-shadow:0 9px 25px rgba(0,0,0,.055)}
+#pageFinance .fin-card .fin-section-title{font-size:13px;letter-spacing:.025em;font-weight:650}
+#pageFinance .fin-daily-chart{padding:18px 14px 14px}
+#pageFinance .fin-daily-value{font-size:26px;font-weight:620;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#pageFinance .fin-daily-plot{margin-top:14px}
+#pageFinance .fin-daily-svg{width:100%;height:auto;min-height:180px}
+#pageFinance .fin-daily-toolbar{gap:4px;overflow-x:auto;scrollbar-width:none}
+#pageFinance .fin-daily-toolbar button{min-width:40px;border-radius:3px}
+#pageFinance .fin-invest-summary{border-radius:5px}
+#pageFinance .fin-account,#pageFinance .fin-holding-card{border-radius:5px}
+#pageFinance .fin-actions button,#pageFinance .fin-actions .fin-button{border-radius:4px}
+#pageFinance .fin-dialog{border-radius:6px}
+@media(min-width:700px){#pageFinance{padding-top:28px}#pageFinance .fin-hero{padding:30px 28px}#pageFinance .fin-daily-chart{padding:22px 20px}}
+@media(prefers-reduced-motion:no-preference){#pageFinance .fin-hero{animation:wealth-enter .35s ease-out both}@keyframes wealth-enter{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
