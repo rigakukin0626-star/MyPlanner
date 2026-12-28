@@ -27,7 +27,7 @@ html,html[data-theme="light"],html[data-theme="dark"]{
 *{box-sizing:border-box}
 html,body{width:100%;min-width:0;max-width:100%;margin:0;overflow-x:hidden!important;background:var(--sv-black)!important;color:var(--sv-white)!important}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-feature-settings:"ss01" 1,"cv11" 1;letter-spacing:-.018em}
-.app-shell{width:100%;max-width:100%;min-width:0;margin:0 auto;padding-bottom:calc(102px + env(safe-area-inset-bottom))!important;overflow:clip;background:var(--sv-bg)!important}
+.app-shell{width:100%;max-width:100%;min-width:0;margin:0 auto;padding-bottom:calc(102px + env(safe-area-inset-bottom))!important;overflow:visible;background:var(--sv-bg)!important}
 #appMain{width:100%;max-width:900px;min-width:0;margin:0 auto;padding:clamp(16px,4vw,38px)!important;padding-bottom:28px!important;overflow:visible}
 .topbar{width:100%;max-width:900px;min-width:0;min-height:74px;margin:0 auto;padding:16px clamp(18px,4vw,38px)!important;display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--sv-bg)!important;border:0!important;border-bottom:1px solid var(--sv-line)!important}
 .nova-identity{min-width:0;gap:12px!important}
