@@ -515,7 +515,7 @@ function historyCard(kind){
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
  // Investment charts always retain daily resolution for every selected range.
- const sampling=investing?"daily":days<=90?"daily":days===365?"weekly":"monthly";
+ const sampling=investing?"daily":days===90?"weekly":days===365||days===1825?"monthly":"daily";
  const sampled=new Map();
  for(const point of rawPoints){
   const bucket=sampling==="daily"?point.date:
@@ -575,8 +575,9 @@ function historyCard(kind){
   const grid=ticks.map(value=>'<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(value).toFixed(2)+'" x2="'+R+'" y2="'+axisY(value).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(value)+4).toFixed(2)+'" text-anchor="end">'+axisLabel(value)+'</text>').join("");
   const from=new Date(plotStart).toISOString().slice(5,10).replace("-","/");
   const to=last.date.slice(5).replace("-","/");
+  const pointPeriod=investing||days===7||days===30?"day":days===90?"week":"month";
   const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null}})).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'" data-fin-chart-points="'+pointData+'">'+
+  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'" data-fin-period="'+pointPeriod+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+(investing?'<line class="fin-daily-principal-line" x1="'+L+'" y1="'+axisY(200000).toFixed(2)+'" x2="'+R+'" y2="'+axisY(200000).toFixed(2)+'"/>':'')+
    (investing
@@ -1516,7 +1517,7 @@ function bind(){
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
   if(profitLine){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
-  if(dailyLine){const pct=selected.dailyPct;dailyLine.textContent=pct==null?'当日增长率 —':'当日增长率 '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
+  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
