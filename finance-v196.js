@@ -1003,7 +1003,7 @@ function render(){
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN / FINANCE</p><h1>'+t('title')+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  (pane==='overview'?summary+netChart()+alerts()+cashFlow()+accounts()+bars()+categoryBreakdown()+entries(7):pane==='history'?entries():pane==='invest'?investmentSummary()+investmentChart()+portfolio():pane==='budgets'?budgetView():settings()+accounts());
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=t('title');
-  if(((document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))||document.body.dataset.activePage==='wealth')||document.body.dataset.activePage==='wealth')void refreshQuotes();
+  if((document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))||document.body.dataset.activePage==='wealth')void refreshQuotes();
 }
 function dialog(title,body,onSave,after){
  const openedOwner=owner;
@@ -1624,7 +1624,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(rollover){
     lastFinanceDate=today;
     captureFinanceDay(true);
-    if(document.body.dataset.activePage==='finance')render();
+    if(document.body.dataset.activePage==='finance')render();else if(document.body.dataset.activePage==='wealth')renderWealth();
    }
    if(owner!=='guest'&&navigator.onLine!==false&&
       ((document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))||document.body.dataset.activePage==='wealth'))
