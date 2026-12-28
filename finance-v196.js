@@ -1003,7 +1003,7 @@ function render(){
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN / FINANCE</p><h1>'+t('title')+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  (pane==='overview'?summary+netChart()+alerts()+cashFlow()+accounts()+bars()+categoryBreakdown()+entries(7):pane==='history'?entries():pane==='invest'?investmentSummary()+investmentChart()+portfolio():pane==='budgets'?budgetView():settings()+accounts());
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=t('title');
-  if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
+  if(((document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))||document.body.dataset.activePage==='wealth')||document.body.dataset.activePage==='wealth')void refreshQuotes();
 }
 function dialog(title,body,onSave,after){
  const openedOwner=owner;
@@ -1584,6 +1584,15 @@ function bind(){
 // node may be rendered/recovered after initial binding; delegation keeps tabs live.
 document.addEventListener('click',e=>{
  const target=e.target;
+ const assets=target&&typeof target.closest==='function'?target.closest('#financeRoot [data-wealth-assets]'):null;
+ if(assets){
+  e.preventDefault();e.stopImmediatePropagation();wealthMode=false;
+  const financeRoot=document.getElementById('financeRoot'),page=document.getElementById('pageFinance');
+  if(financeRoot&&page&&financeRoot.parentElement!==page)page.append(financeRoot);
+  document.querySelectorAll('.app-page').forEach(el=>el.classList.toggle('active',el.dataset.page==='finance'));
+  document.querySelectorAll('.bottom-tabs .tab').forEach(el=>el.classList.toggle('active',el.dataset.target==='finance'));
+  document.body.dataset.activePage='finance';pane='overview';render();window.scrollTo({top:0,behavior:'instant'});return;
+ }
  const p=target&&typeof target.closest==='function'?target.closest('#financeRoot [data-fin-pane]'):null;
  if(!p)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -1603,7 +1612,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(owner!=='guest'&&(dirty||cloud!=='synced'||!busy))await fetchCloud();
     captureFinanceDay(true);
     if(owner!=='guest')void refreshQuotes();
-    if(document.body.dataset.activePage==='finance')render();
+    if(document.body.dataset.activePage==='finance')render();else if(document.body.dataset.activePage==='wealth')renderWealth();
    })();
   });
   window.addEventListener('online',()=>{if(!document.hidden)void (async()=>{if(owner!=='guest')await fetchCloud();captureFinanceDay(true);if(owner!=='guest')void refreshQuotes()})()});
