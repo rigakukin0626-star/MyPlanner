@@ -154,3 +154,33 @@ hr,.divider{border-color:var(--sv-line)!important}
   #pageChat .chat-conversation{border-radius:19px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Final high-specificity pass over legacy component styles */
+#pageTasks button,#pageCalendar button,#pageLongTerm button,#pageSettings button,
+#pageChat button,#pageFinance button,#financeRoot button{
+  border-radius:13px!important;
+}
+#pageTasks .button-primary,#pageCalendar .button-primary,#pageLongTerm .button-primary,
+#pageSettings .button-primary,#pageChat .button-primary,#pageFinance .button-primary,
+#financeRoot .button-primary,#pageChat .chat-send .button-primary{
+  background:linear-gradient(135deg,#dfd2b5,#b9a987)!important;
+  color:#171613!important;border-color:rgba(232,218,188,.55)!important;
+}
+#pageChat [class*="bubble"],#pageChat [class*="message-bubble"]{
+  border-radius:17px!important;border-color:var(--sv-line)!important;
+}
+#pageChat [class*="mine"],#pageChat [class*="own"],#pageChat [data-own="true"]{
+  background:#292a2a!important;color:#f2f0e9!important;
+}
+#pageChat [class*="received"],#pageChat [class*="other"]{
+  background:#171b20!important;color:#e5e3dc!important;
+}
+#financeRoot :is(.sv-chart-section,.fin-daily-chart,.fin-chart,.fin-invest-chart) svg :is(polyline,path){
+  stroke:var(--sv-metal)!important;
+}
+#financeRoot :is(.sv-chart-section,.fin-daily-chart,.fin-chart,.fin-invest-chart) svg :is(.grid,.grid-line,.axis-line){
+  stroke:rgba(210,210,205,.13)!important;
+}
+#financeRoot :is(.sv-chart-section,.fin-daily-chart,.fin-chart,.fin-invest-chart) svg text{
+  fill:#92949a!important;
+}
