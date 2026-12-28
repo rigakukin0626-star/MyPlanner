@@ -226,3 +226,68 @@ footer{display:none!important}
  #financeRoot .sv-hero-bottom{gap:15px}
  #financeRoot .sv-hero-bottom b{font-size:11px}
 }
+
+
+/* BLACK LABEL III — soft geometry + true edge-to-edge mobile canvas */
+:root{--sv-radius-xs:9px;--sv-radius-sm:13px;--sv-radius-md:18px;--sv-radius-lg:24px;--sv-radius-xl:30px}
+.panel,#financeRoot .fin-section,#financeRoot .fin-card,#financeRoot .fin-daily-chart,
+#financeRoot .fin-wallet-overview,#financeRoot .fin-sync-panel,#financeRoot .fin-invest-terminal,
+#financeRoot .sv-networth-hero,#financeRoot .sv-chart-section,#financeRoot .sv-overview-aside,
+#financeRoot .fin-wallet-card,#financeRoot .fin-dialog,.chat-conversation,
+#pageSettings .appearance-panel,#pageSettings .auth-panel,
+#pageTasks .tasks-panel,#pageCalendar .calendar-panel,
+#pageLongTerm .countdown-panel{
+ border-radius:var(--sv-radius-md)!important;
+}
+#financeRoot .fin-hero-minimal{border-radius:var(--sv-radius-lg)!important}
+#financeRoot :is(button,.fin-small,.fin-dialog button){border-radius:var(--sv-radius-sm)!important}
+#financeRoot :is(input,select,textarea){border-radius:var(--sv-radius-sm)!important}
+#financeRoot .sv-command-row button{border-radius:var(--sv-radius-sm)!important}
+#financeRoot .sv-wealth-nav button{border-radius:var(--sv-radius-sm) var(--sv-radius-sm) 0 0!important}
+#financeRoot .fin-dialog{border-radius:var(--sv-radius-lg)!important}
+.bottom-tabs{border-radius:24px!important;padding:8px!important}
+.bottom-tabs .tab{border-radius:16px!important}
+#pageChat .chat-list-search,#pageChat .chat-conversation,#pageChat .chat-send textarea{border-radius:17px!important}
+#pageChat .chat-header-add{border-radius:50%!important}
+#pageSettings .appearance-options button{border-radius:14px!important}
+#pageTasks :is(button,input,select),#pageCalendar :is(button,input,select){border-radius:13px!important}
+#financeRoot .sv-module-list button{border-radius:12px!important}
+@media(max-width:680px){
+ html,body{width:100%;min-width:0;max-width:100%;margin:0;padding:0}
+ .app-shell{width:100%!important;max-width:none!important;min-height:100svh;min-height:100dvh;padding:0 0 calc(88px + env(safe-area-inset-bottom))!important;margin:0!important}
+ .topbar{width:100%!important;max-width:none!important;min-height:58px!important;padding:10px 15px!important;margin:0!important}
+ #appMain{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:12px 12px 12px!important}
+ #pageFinance,#financeRoot{width:100%!important;max-width:none!important;min-width:0!important}
+ #financeRoot .sv-page-head{margin:0 1px 12px!important;padding:4px 2px 12px!important}
+ #financeRoot .sv-wealth-nav{width:100%;margin:0 0 14px!important;gap:3px}
+ #financeRoot .sv-wealth-nav button{flex:1 1 0;justify-content:center;gap:5px;padding:10px 5px 11px!important}
+ #financeRoot .sv-wealth-nav button small{font-size:6px}
+ #financeRoot .sv-wealth-nav button span{font-size:9px}
+ #financeRoot .sv-overview-grid,#financeRoot .sv-pane-layout{width:100%;max-width:none}
+ #financeRoot .sv-overview-grid{gap:12px!important}
+ #financeRoot .sv-networth-hero{width:100%;padding:20px 17px 17px!important;border-radius:22px!important}
+ #financeRoot .sv-chart-section,#financeRoot .sv-overview-aside{width:100%;border-radius:19px!important}
+ #financeRoot .sv-overview-aside{padding:15px!important}
+ #financeRoot .sv-pane-layout .fin-section{width:100%;max-width:none;margin-bottom:11px;padding:15px!important;border-radius:18px!important}
+ #financeRoot .sv-invest-layout,#financeRoot .sv-activity-layout,#financeRoot .sv-wallet-layout{gap:11px!important}
+ #financeRoot .fin-daily-chart{padding:13px 10px 11px!important}
+ #financeRoot .fin-wallet-grid{grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important}
+ #financeRoot .fin-wallet-card{border-radius:18px!important}
+ #financeRoot .fin-invest-terminal{padding:16px!important;border-radius:19px!important}
+ #financeRoot .fin-dialog{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;border-radius:22px!important}
+ #pageChat .chat-panel{width:100%;max-width:none}
+ #pageChat .chat-conversation{width:100%;max-width:none;border-radius:18px!important}
+ #pageSettings .appearance-panel,#pageSettings .auth-panel{border-radius:18px!important}
+ .bottom-tabs{width:calc(100vw - 20px)!important;max-width:none!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;border-radius:22px!important}
+ .app-page{min-height:calc(100dvh - 150px)}
+}
+@media(max-width:390px){
+ #appMain{padding-left:10px!important;padding-right:10px!important}
+ .topbar{padding-left:13px!important;padding-right:13px!important}
+ #financeRoot .sv-networth-hero>strong{font-size:clamp(32px,8.8vw,43px)!important;letter-spacing:-.07em}
+ #financeRoot .sv-hero-bottom{gap:14px!important}
+ #financeRoot .sv-hero-bottom b{font-size:11px!important}
+ #financeRoot .sv-wealth-nav button{padding-inline:3px!important}
+ #financeRoot .sv-wealth-nav button span{font-size:8px!important}
+ .bottom-tabs{width:calc(100vw - 16px)!important}
+}
