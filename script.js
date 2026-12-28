@@ -590,7 +590,7 @@ applyLanguage();refreshAuthUI();
 function switchPlannerPage(page){
  if(refreshPlannerDay())render();
  if(document.body.dataset.activePage===page)return;
- if(!["tasks","chat","wealth","finance","settings"].includes(page))page="tasks";
+ if(!["tasks","chat","finance","settings"].includes(page))page="tasks";
  document.querySelectorAll(".app-page").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.target===page));
  document.body.dataset.activePage=page;
@@ -604,18 +604,18 @@ function switchPlannerPage(page){
   updateLongTermFormMode();
  }
  if(page==="calendar")renderCalendar();
- if(page==="wealth"||page==="finance"){
-  const financeRoot=$("financeRoot"),destination=$(page==="wealth"?"pageWealth":"pageFinance");
+ if(page==="finance"){
+  const financeRoot=$("financeRoot"),destination=$("pageFinance");
   if(financeRoot&&destination&&financeRoot.parentElement!==destination)destination.append(financeRoot);
-  if(page==="wealth")window.MyPlannerFinance?.renderWealth();else window.MyPlannerFinance?.render();
+  window.MyPlannerFinance?.render();
  }
  if(page==="settings"&&currentUser)chatLoadMyUsername();
  if(page==="chat"){if(!chatPeer&&!chatActiveGroup){if(chatMode==="group")groupShowCachedList();else chatShowCachedFriends()}if(chatActiveGroup){if(Date.now()-groupMessageLastFetched>2500)groupLoadMessages()}else if(chatPeer){loadChatMessages();chatMarkRead()}else if(chatMode==="group")groupLoadList();else if(Date.now()-chatFriendsLastLoaded>9500)loadChatFriends();}
  window.scrollTo({top:0,behavior:"instant"});
 }
 function updatePlannerTabLanguage(){
- const labels={zh:["任务","聊天","财富","资产","设置"],ja:["タスク","チャット","資産推移","資産管理","設定"],en:["Tasks","Chat","Wealth","Assets","Settings"]}[uiLanguage];
- ["tabTasksLabel","tabChatLabel","tabWealthLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
+ const labels={zh:["任务","聊天","财富","设置"],ja:["タスク","チャット","資産管理","設定"],en:["Tasks","Chat","Wealth","Settings"]}[uiLanguage];
+ ["tabTasksLabel","tabChatLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
  const title=$("settingsTitle");if(title)title.textContent=labels[4];
  window.MyPlannerFinance?.setLanguage(uiLanguage);
  updateChatLanguage();
