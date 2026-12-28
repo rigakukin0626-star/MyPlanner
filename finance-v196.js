@@ -550,8 +550,8 @@ function historyCard(kind){
   // Show all recorded days without compressing a short history into a right-edge vertical line.
   // The selected filter is still applied above; only the visible x-axis is auto-zoomed.
   const observedDays=Math.round((dateNumber(last.date)-dateNumber(first.date))/86400000)+1;
-  const visibleDays=Math.min(days,Math.max(7,observedDays));
-  const plotStart=Math.max(start,dateNumber(last.date)-(visibleDays-1)*86400000);
+  const visibleDays=Math.max(1,observedDays);
+  const plotStart=dateNumber(first.date);
   const plotEnd=dateNumber(last.date);
   const X=p=>L+(dateNumber(p.date)-plotStart)/Math.max(plotEnd-plotStart,86400000)*(R-L);
   const Y=p=>axisY(p.value);
