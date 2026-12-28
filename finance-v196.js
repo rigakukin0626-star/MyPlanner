@@ -102,7 +102,7 @@ let financeSyncEpoch=0;
 // v222: poll reference quotes while Finance is in view; upstream prices may be delayed.
 const LIVE_FINANCE_POLL_MS=3*60*1000;
 const liveQuotes=new Map();let liveBusy=false,liveAttempt=0,liveError='';
-const financeHistoryRange={net:1825,investment:1825};let lastFinanceDate='';
+const financeHistoryRange={net:1825,investment:1825};let lastFinanceDate='';let wealthMode=false;
 const liveCode=x=>String(x?.symbol||'').trim().toUpperCase().replace(/\.T$/,'');
 function liveQuote(x){
  const q=liveQuotes.get(liveCode(x)),age=q?Date.now()-Date.parse(q.asOf):Infinity;
@@ -982,7 +982,21 @@ function settings(){
  '<div class="fin-actions fin-sync-secondary-actions">'+button(t('import'),'import')+button(t('csv'),'csv')+'</div>'+
  (owner!=='guest'&&localStorage.getItem(BASE+'guest')?'<div class="fin-sync-guest">'+button(t('guest'),'guest')+'</div>':''));
 }
+function renderWealth(){
+ const root=document.getElementById('financeRoot');if(!root)return;
+ wealthMode=true;
+ if(financeReadBlocked){wealthMode=false;render();wealthMode=true;return}
+ const x=nativeTotals(),p=investmentPerformance();
+ const netLabel=chartString("净资产","純資産","NET WORTH");
+ const investLabel=chartString("投资市值","投資評価額","INVESTMENT VALUE");
+ root.innerHTML='<header class="wealth-head"><div><p class="wealth-eyebrow">SOVEREIGN / PRIVATE WEALTH</p><h1>'+chartString("财富中心","ウェルスセンター","Wealth Center")+'</h1></div><span class="wealth-mark">S</span></header>'+
+ '<section class="wealth-overview"><div class="wealth-kicker">'+netLabel+'</div><strong class="wealth-total">'+currencyMoney(x.net)+'</strong><div class="wealth-metrics"><span>'+chartString("资产总额","総資産","ASSETS")+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+chartString("负债","負債","LIABILITIES")+'<b>'+currencyMoney(x.debt)+'</b></span></div></section>'+
+ '<section class="wealth-chart-block"><div class="wealth-chart-heading"><div><small>01 / BALANCE</small><h2>'+chartString("净资产走势","純資産の推移","Net Worth")+'</h2></div><span>'+currencyMoney(x.net)+'</span></div>'+netChart()+'</section>'+
+ '<section class="wealth-chart-block"><div class="wealth-chart-heading"><div><small>02 / PORTFOLIO</small><h2>'+chartString("投资走势","投資推移","Investments")+'</h2></div><span>'+currencyMoney(p.market)+'</span></div>'+investmentChart()+'</section>'+
+ '<section class="wealth-foot"><span>'+chartString("数据来自现有账户与投资记录","既存の口座・投資記録を使用","Based on existing account and investment records")+'</span><button type="button" data-wealth-assets>'+chartString("管理资产与流水","資産・取引を管理","Manage assets & records")+' ↗</button></section>';
+}
 function render(){
+ wealthMode=false;
  const root=document.getElementById('financeRoot');if(!root)return;
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
  const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
@@ -1577,7 +1591,7 @@ document.addEventListener('click',e=>{
  render();
  try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; pane navigation remains available.',error)}
 },true);
-window.MyPlannerFinance={render,setLanguage(l){language=translations[l]?l:'zh';if(wealthMode)renderWealth();else render()}};
+window.MyPlannerFinance={render,renderWealth,setLanguage(l){language=translations[l]?l:'zh';if(wealthMode)renderWealth();else render()}};
 document.addEventListener('DOMContentLoaded',()=>{
  const v=document.getElementById('languageSelect')?.value||'auto';
  language=v!=='auto'?v:(navigator.language||'en').startsWith('ja')?'ja':(navigator.language||'en').startsWith('zh')?'zh':'en';
