@@ -1,0 +1,156 @@
+/* SOVEREIGN — GLOBAL COLOR SYSTEM / BLACK LABEL IV
+   App-wide presentation layer. No application data, storage, calculations or actions are changed. */
+:root{
+  color-scheme:dark!important;
+  --sv-black:#070809;--sv-bg:#090b0e;--sv-surface:#101317;--sv-raised:#171b20;
+  --sv-line:rgba(225,220,207,.12);--sv-line-strong:rgba(225,220,207,.22);
+  --sv-white:#f2f0e9;--sv-muted:#92949a;--sv-dim:#666b73;
+  --sv-metal:#d4c6a6;--sv-metal-soft:#a99d84;--sv-accent:#d8c7a2;
+  --sv-gold:#cbb88f;--sv-positive:#9bb9a2;--sv-negative:#d39b91;
+  --bg:#090b0e;--surface:#101317;--subtle:#171b20;--field:#171b20;
+  --conversation:#0b0e12;--line:var(--sv-line);--muted:var(--sv-muted);
+  --accent:#d4c6a6;--accent-ink:#eee4ce;--mine:#292a2a;
+  --ios-hairline:var(--sv-line);--ios-dock:rgba(12,14,17,.96);--ios-dock-active:rgba(212,198,166,.13);
+  --glass-fill:rgba(19,22,26,.94);--glass-stroke:var(--sv-line);
+  --glass-highlight:rgba(255,255,255,.045);--glass-shadow:rgba(0,0,0,.48);
+  --group-fill:#11151a;--group-line:var(--sv-line);--search-fill:#171b20;
+}
+html,html[data-theme="light"],html[data-theme="dark"]{
+  color-scheme:dark!important;background:#070809!important;
+  --bg:#090b0e;--surface:#101317;--subtle:#171b20;--field:#171b20;
+  --conversation:#0b0e12;--line:rgba(225,220,207,.12);--muted:#92949a;
+  --accent:#d4c6a6;--accent-ink:#eee4ce;--mine:#292a2a;
+  --ios-hairline:rgba(225,220,207,.12);--ios-dock:rgba(12,14,17,.96);
+  --ios-dock-active:rgba(212,198,166,.13);--glass-fill:rgba(19,22,26,.94);
+  --glass-stroke:rgba(225,220,207,.12);--glass-highlight:rgba(255,255,255,.045);
+  --glass-shadow:rgba(0,0,0,.48);--group-fill:#11151a;--group-line:rgba(225,220,207,.12);
+  --search-fill:#171b20;
+}
+html,body,.app-shell,#appMain,.app-page{background-color:var(--sv-bg)!important;color:var(--sv-white)!important}
+body{accent-color:var(--sv-metal)!important}
+::selection{background:rgba(212,198,166,.28)!important;color:#fff!important}
+/* All shared surfaces, regardless of feature/page */
+.panel,.card,.modal,.dialog,[role="dialog"],.welcome-auth-card,
+#pageTasks .tasks-panel,#pageCalendar .calendar-panel,#pageLongTerm .countdown-panel,
+#pageSettings .appearance-panel,#pageSettings .auth-panel,
+#pageChat .chat-conversation,#pageChat .chat-invite-section,
+#pageChat .chat-search-result,.chat-friend,.chat-group,
+#pageFinance .fin-section,#pageFinance .fin-card,#pageFinance .fin-daily-chart,
+#pageFinance .fin-wallet-overview,#pageFinance .fin-sync-panel,
+#pageFinance .fin-invest-terminal,#financeRoot .sv-networth-hero,
+#financeRoot .sv-chart-section,#financeRoot .sv-overview-aside,
+#financeRoot .fin-wallet-card,#financeRoot .fin-dialog{
+  background-color:var(--sv-surface)!important;color:var(--sv-white)!important;
+  border-color:var(--sv-line)!important;
+}
+:is(.panel,.card,.modal,.dialog,[role="dialog"],.welcome-auth-card,
+#pageTasks .tasks-panel,#pageCalendar .calendar-panel,#pageLongTerm .countdown-panel,
+#pageSettings .appearance-panel,#pageSettings .auth-panel,
+#pageChat .chat-conversation,#pageChat .chat-invite-section,
+#pageFinance .fin-section,#pageFinance .fin-card,#pageFinance .fin-daily-chart,
+#pageFinance .fin-wallet-overview,#pageFinance .fin-sync-panel,
+#pageFinance .fin-invest-terminal,#financeRoot .sv-networth-hero,
+#financeRoot .sv-chart-section,#financeRoot .sv-overview-aside,
+#financeRoot .fin-wallet-card,#financeRoot .fin-dialog){border-radius:19px!important;box-shadow:0 10px 30px rgba(0,0,0,.12)!important}
+/* Header, page headings and global navigation */
+.topbar{background:rgba(9,11,14,.96)!important;border-color:var(--sv-line)!important}
+.nova-emblem,.chat-brand-icon{color:var(--sv-metal)!important}
+.nova-identity-copy h1,.settings-title,.chat-app-brand h2{color:var(--sv-white)!important}
+.eyebrow,.subtitle,.nova-identity-copy .eyebrow,.chat-app-brand small{color:var(--sv-muted)!important}
+.bottom-tabs{background:rgba(16,19,23,.96)!important;border:1px solid var(--sv-line-strong)!important;box-shadow:0 14px 42px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.04)!important}
+.bottom-tabs .tab{color:#858991!important}
+.bottom-tabs .tab.active{color:var(--sv-metal)!important;background:rgba(212,198,166,.10)!important}
+.bottom-tabs .tab.active .tab-icon{color:var(--sv-metal)!important}
+/* Buttons and interactive controls across every module */
+button,.button,.tab,.chat-header-add,.fin-small,.sv-command-row button,
+.appearance-options button,.welcome-modes button{
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease!important;
+}
+button,.button,.welcome-modes button,.appearance-options button{
+  border-color:var(--sv-line)!important;border-radius:13px!important;
+}
+button:not(:disabled),.button:not(:disabled){color:var(--sv-white)}
+button:hover:not(:disabled),.button:hover:not(:disabled){border-color:var(--sv-line-strong)!important;background-color:#20242a!important}
+button:active:not(:disabled),.button:active:not(:disabled){transform:scale(.985)}
+.button-primary,.button.button-primary,#chatSendButton,.chat-send .button-primary,
+#welcomeSubmit,.fin-primary,.fin-save,.sv-command-row button:first-child{
+  background:linear-gradient(135deg,#dfd2b5,#b9a987)!important;
+  border-color:rgba(232,218,188,.55)!important;color:#171613!important;
+}
+.button-primary:hover:not(:disabled),.chat-send .button-primary:hover:not(:disabled),#welcomeSubmit:hover:not(:disabled){
+  background:linear-gradient(135deg,#eee2c7,#cbb995)!important;color:#111!important;
+}
+.button-ghost,.button-secondary,.chat-invite-actions button{
+  background:#171b20!important;color:#d7d0c1!important;border-color:var(--sv-line)!important;
+}
+:where(input,select,textarea,.chat-list-search,.language-picker select){
+  background:#15191e!important;color:var(--sv-white)!important;
+  border-color:var(--sv-line)!important;border-radius:13px!important;
+  caret-color:var(--sv-metal)!important;
+}
+:where(input,select,textarea)::placeholder{color:#686e77!important;opacity:1}
+:where(input,select,textarea):focus{border-color:rgba(212,198,166,.58)!important;box-shadow:0 0 0 3px rgba(212,198,166,.09)!important;outline:none!important}
+label,legend{color:#c8c7c1!important}
+hr,.divider{border-color:var(--sv-line)!important}
+/* Chat: room, message list, bubbles, composer, invite and friend lists */
+#pageChat .chat-panel{background:transparent!important}
+#pageChat .chat-app-header,#pageChat .chat-conversation-header,
+#pageChat .chat-send,#pageChat .chat-invite-section{background:#101317!important;border-color:var(--sv-line)!important}
+#pageChat .chat-messages{background:#0b0e12!important;color:var(--sv-white)!important}
+#pageChat .chat-conversation{background:#0b0e12!important;border-color:var(--sv-line)!important}
+#pageChat .chat-send textarea{background:#171b20!important;color:var(--sv-white)!important;border-color:var(--sv-line)!important}
+#pageChat :is(.chat-friend,.chat-group,#chatFriends .chat-friend,#chatGroups .chat-friend){
+  background:transparent!important;color:var(--sv-white)!important;border-color:var(--sv-line)!important;
+}
+#pageChat :is([class*="bubble"],[class*="message-content"],[class*="message-body"]){
+  border-color:var(--sv-line)!important;
+}
+#pageChat :is(.message.mine,.chat-message.mine,.own-message,[data-own="true"],[data-message-owner="self"]){
+  color:#f1eee6!important;
+}
+#pageChat .chat-header-add{background:#171b20!important;color:var(--sv-metal)!important;border-color:var(--sv-line)!important}
+#pageChat .chat-mode-switch{border-color:var(--sv-line)!important}
+#pageChat .chat-mode-switch button{color:var(--sv-muted)!important}
+#pageChat .chat-mode-switch button.active{color:var(--sv-metal)!important;border-color:var(--sv-metal)!important}
+/* Wealth & charts: consistent gold series, quiet grid, distinct P/L semantics */
+#pageFinance,#financeRoot{color:var(--sv-white)!important}
+#financeRoot :is(.sv-page-head,.sv-wealth-nav,.fin-head){border-color:var(--sv-line)!important}
+#financeRoot .sv-networth-hero,#financeRoot .fin-hero-minimal,#financeRoot .fin-invest-terminal{
+  background:radial-gradient(ellipse at 92% 5%,rgba(202,184,143,.12),transparent 42%),linear-gradient(145deg,#191c20 0%,#101317 64%,#0c0f12 100%)!important;
+  border-color:rgba(212,198,166,.22)!important;
+}
+#financeRoot :is(.sv-networth-hero>strong,.fin-hero-minimal>strong,.fin-invest-summary-main strong,.fin-daily-value){color:#f3f0e8!important}
+#financeRoot .sv-wealth-nav button.active{color:var(--sv-metal)!important;border-bottom-color:var(--sv-metal)!important}
+#financeRoot .sv-wealth-nav button.active small{color:var(--sv-metal-soft)!important}
+#financeRoot .sv-command-row button,#financeRoot .fin-quick-actions button{background:#1a1e23!important;color:#e0d8c7!important;border-color:var(--sv-line)!important}
+#financeRoot .fin-daily-toolbar button.active{background:rgba(212,198,166,.13)!important;color:var(--sv-metal)!important;border-color:rgba(212,198,166,.4)!important}
+#financeRoot :is(.fin-profit,.positive,.profit,.is-positive,[data-sign="positive"]){color:var(--sv-positive)!important}
+#financeRoot :is(.fin-loss,.negative,.loss,.is-negative,[data-sign="negative"]){color:var(--sv-negative)!important}
+#financeRoot svg text{fill:#858a91!important}
+#financeRoot svg line{stroke:rgba(210,210,205,.13)!important}
+#financeRoot svg [stroke="#d6c9aa"],#financeRoot svg [stroke="#c8c4bb"],
+#financeRoot svg [stroke="#d4c6a6"],#financeRoot svg [stroke="#ffffff"]{stroke:var(--sv-metal)!important}
+#financeRoot svg [fill="#d6c9aa"],#financeRoot svg [fill="#c8c4bb"]{fill:var(--sv-metal)!important}
+/* Tasks, calendar, countdown, settings, authentication and secondary views */
+#pageTasks,#pageCalendar,#pageLongTerm,#pageSettings{color:var(--sv-white)!important}
+#pageTasks :is(button,input,select,textarea),#pageCalendar :is(button,input,select,textarea),
+#pageLongTerm :is(button,input,select,textarea),#pageSettings :is(button,input,select,textarea){
+  background-color:#171b20!important;color:var(--sv-white)!important;border-color:var(--sv-line)!important;
+}
+#pageSettings .appearance-options button[aria-pressed="true"],
+#pageSettings .appearance-options button.active{background:rgba(212,198,166,.13)!important;color:var(--sv-metal)!important;border-color:rgba(212,198,166,.42)!important}
+#pageTasks :is(h1,h2,h3),#pageCalendar :is(h1,h2,h3),#pageLongTerm :is(h1,h2,h3),#pageSettings :is(h1,h2,h3){color:var(--sv-white)!important}
+#pageTasks p,#pageCalendar p,#pageLongTerm p,#pageSettings p{color:var(--sv-muted)}
+/* Welcome / login */
+.welcome-auth{background:rgba(5,7,9,.97)!important;color:var(--sv-white)!important}
+.welcome-auth-card{background:#101317!important;border:1px solid var(--sv-line)!important;border-radius:24px!important}
+.welcome-auth-card h2{color:var(--sv-white)!important}
+.welcome-auth-card :is(p,label){color:var(--sv-muted)!important}
+/* Scrollbars and keyboard focus */
+*{scrollbar-color:#45413a #101317}
+:focus-visible{outline:2px solid rgba(212,198,166,.72)!important;outline-offset:3px!important}
+@media(max-width:680px){
+  html,body,.app-shell,#appMain{background:#090b0e!important}
+  #pageChat .chat-conversation{border-radius:19px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
