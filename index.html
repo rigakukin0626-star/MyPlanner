@@ -228,9 +228,9 @@
   if(!document.querySelector(".bottom-tabs .tab.active"))show("chat");
  }
  function show(page){
-  if(!["tasks","chat","wealth","finance","settings"].includes(page))return;
+  if(!["tasks","chat","finance","settings"].includes(page))return;
   const panel=document.querySelector(".tasks-panel");
-  const target=document.getElementById(page==="longterm"?"pageLongTerm":page==="wealth"?"pageWealth":"pageTasks");
+  const target=document.getElementById("pageTasks");
   if(panel&&target&&(page==="tasks"||page==="longterm")){
    if(page==="longterm"){const countdown=target.querySelector(".countdown-panel");if(countdown)target.insertBefore(panel,countdown);else target.append(panel)}
    else target.append(panel);
@@ -239,10 +239,10 @@
   document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.target===page));
   document.body.dataset.activePage=page;
   document.body.classList.remove("chat-open");
-  if(page==="wealth"||page==="finance"){
-   const root=document.getElementById("financeRoot"),destination=document.getElementById(page==="wealth"?"pageWealth":"pageFinance");
+  if(page==="finance"){
+   const root=document.getElementById("financeRoot"),destination=document.getElementById("pageFinance");
    if(root&&destination&&root.parentElement!==destination)destination.append(root);
-   if(page==="wealth")window.MyPlannerFinance?.renderWealth();else window.MyPlannerFinance?.render();
+   window.MyPlannerFinance?.render();
   }
   window.scrollTo(0,0);
  }
@@ -261,11 +261,11 @@
   }catch(error){
    console.error("Navigation recovery:",error);
    recover();show(btn.dataset.target);
-   if(btn.dataset.target==="finance"||btn.dataset.target==="wealth"){
+   if(btn.dataset.target==="finance"){
     try{window.MyPlannerFinance?.render()}catch(renderError){console.error("Finance page render failed:",renderError)}
    }
   }
-  if((btn.dataset.target==="finance"||btn.dataset.target==="wealth")&&!document.getElementById("financeRoot")?.hasChildNodes()){
+  if(btn.dataset.target==="finance"&&!document.getElementById("financeRoot")?.hasChildNodes()){
    try{window.MyPlannerFinance?.render()}catch(renderError){console.error("Finance page render failed:",renderError)}
   }
  },true);
