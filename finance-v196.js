@@ -356,11 +356,11 @@ function investmentPerformance(){
  return {market,basis,unrealized,realized,holdingPct,totalPct:(unrealized+realized)/350000*100,known};
 }
 function historyCard(kind){
- const investing=kind==="investment",key=investing?"investmentSnapshots":"snapshots",days=financeHistoryRange[kind];
+ const investing=kind==="investment",key=investing?"investmentSnapshots":"snapshots";
  const performance=investing?investmentPerformance():null;
  const title=investing?chartString("市值走势","評価額の推移","Market value trend"):
   chartString("净资产走势","純資産の推移","Net worth trend");
- const current=dateNumber(japanFinanceDate()),start=current-(days-1)*86400000;
+ const current=dateNumber(japanFinanceDate());
  const monthEnds=[
   ["2025-01",30000],["2025-02",50000],["2025-03",40000],["2025-04",60000],
   ["2025-05",80000],["2025-06",100000],["2025-07",12000],["2025-08",40000],
@@ -512,10 +512,10 @@ function historyCard(kind){
  }
  const source=investing?investmentDailyHistory:[...netManualHistory,...netPostOctober];
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
-  Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)>=start&&dateNumber(p.date)<=current);
+  Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
  // Investment charts always retain daily resolution for every selected range.
- const sampling=investing?"daily":days===90?"weekly":days===365||days===1825?"monthly":"daily";
+ const sampling=investing?"daily":"monthly";
  const sampled=new Map();
  for(const point of rawPoints){
   const bucket=sampling==="daily"?point.date:
@@ -523,8 +523,7 @@ function historyCard(kind){
   sampled.set(bucket,point);
  }
  const points=[...sampled.values()];
- const periods=[7,30,90,365,730,1825].map(d=>'<button type="button" data-fin-history="'+kind+'" data-fin-days="'+d+
-  '" aria-pressed="'+(days===d)+'">'+(d===1825?chartString("5年","5年","5Y"):d===730?chartString("2年","2年","2Y"):d===365?chartString("1年","1年","1Y"):d+chartString("天","日","D"))+'</button>').join("");
+ const periods='<span class="fin-period-all">'+chartString("全期间","全期間","ALL TIME")+'</span>';
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
@@ -1555,7 +1554,6 @@ function bind(){
  },true);
  financeRoot?.addEventListener('click',e=>{
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
-   const range=e.target.closest('[data-fin-history][data-fin-days]');if(range){const k=range.dataset.finHistory,d=Number(range.dataset.finDays);if((k==='net'||k==='investment')&&[7,30,90,365,730,1825].includes(d)){financeHistoryRange[k]=d;render()}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
   const a=e.target.closest('[data-fin-action]');if(a){action(a.dataset.finAction);return}
