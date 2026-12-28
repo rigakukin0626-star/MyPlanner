@@ -526,3 +526,117 @@ html[data-theme="light"] #pageFinance .fin-tabs{background:rgba(250,250,253,.92)
  #pageFinance .fin-hero-minimal>strong{font-size:clamp(33px,8.6vw,43px)}
  #pageFinance .fin-head-redesigned h1{font-size:23px}
 }
+
+/* v296 — SOVEREIGN terminal refinement */
+#pageFinance{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#pageFinance button:focus-visible,#pageFinance select:focus-visible,#pageFinance input:focus-visible{outline:2px solid rgba(163,137,201,.72);outline-offset:3px}
+#pageFinance .fin-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:-3px}
+#pageFinance .fin-quick-actions .fin-small{min-height:42px;padding:10px 12px;border-radius:4px;border:1px solid rgba(160,139,188,.24);background:linear-gradient(135deg,rgba(134,111,166,.13),rgba(112,127,157,.055));color:var(--ink);font-size:11px;font-weight:620}
+#pageFinance .fin-quick-actions .fin-small:active{transform:scale(.985);background:rgba(145,120,177,.2)}
+#pageFinance .fin-card{border-radius:5px;transition:border-color .18s ease,background .18s ease}
+#pageFinance .fin-small{min-height:34px;padding:7px 11px;border-radius:4px;border:1px solid rgba(157,137,184,.22);background:rgba(132,111,163,.075);color:var(--ink);font-size:10px;font-weight:620;white-space:nowrap}
+#pageFinance .fin-small:active{background:rgba(145,120,177,.19);transform:translateY(1px)}
+/* Investment terminal */
+#pageFinance .fin-invest-summary{position:relative;overflow:hidden;padding:21px 18px 16px;border-radius:5px;border:1px solid rgba(157,137,184,.2);background:radial-gradient(ellipse at 100% 0%,rgba(139,112,177,.16),transparent 48%),linear-gradient(140deg,var(--surface),color-mix(in srgb,var(--surface) 88%,#75628f 12%))}
+#pageFinance .fin-invest-summary-main{display:grid;gap:7px}
+#pageFinance .fin-invest-summary-main small{font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+#pageFinance .fin-invest-summary-main strong{font-size:clamp(32px,8vw,43px);line-height:1.05;letter-spacing:-.055em;font-weight:560;font-variant-numeric:tabular-nums}
+#pageFinance .fin-invest-summary-main>span{font-size:10px;color:var(--muted)}
+#pageFinance .fin-invest-summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:19px}
+#pageFinance .fin-invest-summary-stats>div{display:grid;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+#pageFinance .fin-invest-summary-stats small{font-size:9px;letter-spacing:.08em}
+#pageFinance .fin-invest-summary-stats strong{font-size:clamp(15px,4vw,19px);font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-invest-holdings{padding:17px 16px 10px}
+#pageFinance .fin-invest-holdings>.fin-section-title{margin-bottom:7px}
+#pageFinance .fin-holding-card{padding:17px 0 16px;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#pageFinance .fin-holding-card:last-of-type{border-bottom:0}
+#pageFinance .fin-holding-card-head{display:flex;align-items:center;gap:8px}
+#pageFinance .fin-holding-identity{min-width:0;display:flex;align-items:center;gap:10px;text-align:left}
+#pageFinance .fin-holding-name{min-width:0;display:grid;gap:4px}
+#pageFinance .fin-holding-name strong{font-size:13px;font-weight:650;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pageFinance .fin-holding-name small{font-size:10px;color:var(--muted)}
+#pageFinance .fin-holding-card .fin-emblem{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border:1px solid rgba(157,137,184,.2);border-radius:4px;background:linear-gradient(145deg,rgba(142,119,176,.14),rgba(120,137,166,.055));color:var(--muted);font-size:15px}
+#pageFinance .fin-quote-link,#pageFinance .fin-holding-manage{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:31px;min-height:31px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--muted);font-size:10px}
+#pageFinance .fin-holding-manage{margin-left:auto}
+#pageFinance .fin-holding-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 12px;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#pageFinance .fin-holding-prices>div,#pageFinance .fin-holding-totals>div{display:grid;gap:5px;min-width:0}
+#pageFinance .fin-holding-prices small,#pageFinance .fin-holding-totals small{font-size:9px;color:var(--muted);letter-spacing:.035em}
+#pageFinance .fin-holding-prices strong{font-size:14px;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-holding-prices span{font-size:9px;color:var(--muted)}
+#pageFinance .fin-holding-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pageFinance .fin-holding-totals strong{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-holding-totals-right{text-align:right}
+#pageFinance .fin-holding-totals-right span{font-size:10px}
+#pageFinance .fin-invest-holdings .fin-actions{margin:13px 0 5px}
+/* Cash flow */
+#pageFinance .fin-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#pageFinance .fin-stats>div{min-width:0;padding:14px 13px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 92%,#8975a4 8%)}
+#pageFinance .fin-stats small{display:block;margin-bottom:7px;font-size:9px;color:var(--muted);letter-spacing:.06em}
+#pageFinance .fin-stats b{display:block;font-size:clamp(17px,4.5vw,22px);font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+#pageFinance .fin-bars{min-height:150px;padding:12px 5px 0}
+#pageFinance .fin-month-column .fin-bar{height:116px}
+#pageFinance .fin-month-column .fin-bar i{border-radius:2px 2px 0 0;background:linear-gradient(180deg,#a995c6,#76628f)}
+#pageFinance .fin-month-column .fin-bar b{border-radius:2px 2px 0 0;background:linear-gradient(180deg,#7d91ad,#52647f)}
+#pageFinance .fin-month-column small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-month-legend{display:flex;gap:16px;justify-content:center;margin-top:8px}
+#pageFinance .fin-month-legend span{font-size:9px;color:var(--muted)}
+#pageFinance .fin-category{padding:12px 0}
+#pageFinance .fin-category-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pageFinance .fin-category-head>span:first-child{font-size:11px;font-weight:560}
+#pageFinance .fin-category-meta strong{font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+#pageFinance .fin-category-meta small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-category>i{display:block;height:4px;margin-top:8px;border-radius:2px;background:var(--line);overflow:hidden}
+#pageFinance .fin-category>i>b{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#86729f,#b0a0c7)}
+#pageFinance .fin-entry{gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+#pageFinance .fin-entry-icon{width:35px;height:35px;border-radius:4px;border:1px solid var(--line);background:rgba(135,117,162,.08)}
+#pageFinance .fin-entry-copy b{font-size:12px;font-weight:620}
+#pageFinance .fin-entry-copy small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-entry-value strong{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}
+/* Accounts and budgets */
+#pageFinance .fin-account{display:flex;align-items:center;gap:11px;width:100%;padding:14px 2px;border-bottom:1px solid var(--line);text-align:left}
+#pageFinance .fin-account-name{display:grid;gap:4px;min-width:0}
+#pageFinance .fin-account-name b{font-size:12px;font-weight:620}
+#pageFinance .fin-account-name small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-account-amount{margin-left:auto;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pageFinance .fin-budget-month{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:10px;color:var(--muted)}
+#pageFinance .fin-total-budget-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pageFinance .fin-total-budget-values>div{display:grid;gap:6px;min-width:0}
+#pageFinance .fin-total-budget-values small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-total-budget-values strong{font-size:clamp(12px,3.2vw,16px);font-weight:640;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-track{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#pageFinance .fin-track>span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7e6c9b,#aa98c4)}
+#pageFinance .fin-track>span.over{background:linear-gradient(90deg,#bf626d,#e08b91)}
+#pageFinance .fin-budget{width:100%;padding:15px 0;border-bottom:1px solid var(--line);text-align:left}
+#pageFinance .fin-budget>div:first-child{display:flex;justify-content:space-between;gap:10px}
+#pageFinance .fin-budget strong{font-size:11px;font-weight:620}
+#pageFinance .fin-budget small{font-size:9px;color:var(--muted)}
+#pageFinance .fin-budget-detail{display:flex;justify-content:space-between;gap:10px;margin-top:7px}
+#pageFinance .fin-sync-panel{padding:16px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 94%,#86739e 6%)}
+#pageFinance .fin-sync{font-size:12px;font-weight:650}
+#pageFinance .fin-sync-description,#pageFinance .fin-note{font-size:10px;line-height:1.65;color:var(--muted)}
+/* Dialogs and accessibility */
+#pageFinance .fin-dialog{width:min(92vw,520px);max-width:520px;max-height:min(84dvh,760px);padding:0;border:1px solid rgba(157,137,184,.24);border-radius:6px;background:var(--surface);color:var(--ink);box-shadow:0 26px 90px rgba(0,0,0,.38)}
+#pageFinance .fin-dialog::backdrop{background:rgba(7,7,12,.64);backdrop-filter:blur(5px)}
+#pageFinance .fin-dialog>form>header{position:sticky;top:0;z-index:2;padding:17px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+#pageFinance .fin-dialog>form>header h2{font-size:16px;font-weight:650;letter-spacing:-.025em}
+#pageFinance .fin-dialog-fields{padding:17px 18px}
+#pageFinance .fin-dialog>form>footer{position:sticky;bottom:0;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface)}
+#pageFinance .fin-field{gap:7px;margin-bottom:14px}
+#pageFinance .fin-field>span{font-size:10px;color:var(--muted);font-weight:600}
+#pageFinance .fin-field input,#pageFinance .fin-field select{min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink);font-size:13px}
+#pageFinance .fin-empty{padding:22px 10px;text-align:center;font-size:11px;color:var(--muted)}
+html[data-theme="dark"] #pageFinance .fin-stats>div,html[data-theme="dark"] #pageFinance .fin-sync-panel{background:rgba(255,255,255,.025);border-color:rgba(164,145,188,.14)}
+html[data-theme="light"] #pageFinance .fin-stats>div{background:linear-gradient(145deg,#fff,#f7f6fa)}
+@media(max-width:390px){
+ #pageFinance .fin-quick-actions .fin-small{font-size:10px;padding:9px 7px}
+ #pageFinance .fin-invest-summary{padding:18px 14px 14px}
+ #pageFinance .fin-invest-holdings{padding:15px 12px 8px}
+ #pageFinance .fin-holding-prices{gap:8px}
+ #pageFinance .fin-holding-prices strong,#pageFinance .fin-holding-totals strong{font-size:12px}
+ #pageFinance .fin-dialog-fields{padding:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #pageFinance .fin-module-list button,#pageFinance .fin-account,#pageFinance .fin-budget{transition:background .16s ease,border-color .16s ease}
+ #pageFinance .fin-module-list button:active,#pageFinance .fin-account:active,#pageFinance .fin-budget:active{background:rgba(139,112,177,.07)}
+}
