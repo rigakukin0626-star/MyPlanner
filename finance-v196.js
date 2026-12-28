@@ -1627,7 +1627,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(document.body.dataset.activePage==='finance')render();
    }
    if(owner!=='guest'&&navigator.onLine!==false&&
-      document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))
+      ((document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))||document.body.dataset.activePage==='wealth'))
     void refreshQuotes(rollover);
   },60*1000);
 },{once:true});
