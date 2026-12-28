@@ -985,7 +985,6 @@ function render(){
  const root=document.getElementById('financeRoot');if(!root)return;
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
  const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
- root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN · PRIVATE BANKING</p><h1>'+chartString("财富管理","ウェルスマネジメント","Wealth Management")+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+
  const modules='<section class="fin-module-grid" aria-label="'+h(chartString('财富模块','資産メニュー','Wealth modules'))+'">'+
   '<button type="button" data-fin-pane="invest"><span class="fin-module-index">01</span><span><b>'+chartString('投资组合','ポートフォリオ','Portfolio')+'</b><small>'+chartString('持仓 · 市值走势','保有銘柄 · 評価額推移','Holdings · market value')+'</small></span><i>↗</i></button>'+
   '<button type="button" data-fin-pane="history"><span class="fin-module-index">02</span><span><b>'+chartString('收支记录','収支記録','Cash flow')+'</b><small>'+chartString('月度收支 · 分类 · 流水','月次収支 · 内訳 · 履歴','Monthly totals · categories · records')+'</small></span><i>↗</i></button>'+
@@ -998,7 +997,7 @@ function render(){
   pane==='budgets'?budgetView():settings()+accounts();
  root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN · PRIVATE BANKING</p><h1>'+chartString("财富管理","ウェルスマネジメント","Wealth Management")+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+content;
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
-  if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
+ if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
 }
 function dialog(title,body,onSave,after){
  const openedOwner=owner;
