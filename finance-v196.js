@@ -223,8 +223,20 @@ const field=(label,name,type='text',value='',extra='')=>'<label class="fin-field
 const pick=(label,name,choices,selected)=>'<label class="fin-field"><span>'+label+'</span>'+option(name,choices,selected)+'</label>';
 const accountOpts=()=>doc.accounts.map(a=>[a.id,a.name]);
 function accounts(){
- const b=balances();
- return section(t('accounts'),button('＋ '+t('addAccount'),'account'),doc.accounts.map(a=>'<button class="fin-account" data-fin-account="'+h(a.id)+'"><span class="fin-emblem">'+(credit(a)?'▣':a.type==='broker'?'↗':currencySymbol(a.currency||'JPY'))+'</span><span class="fin-account-name"><b>'+h(a.name)+'</b><small>'+t(a.type)+' · '+h(a.currency||'JPY')+(a.dueDay?' · '+a.dueDay:'')+'</small></span><strong class="fin-account-amount"><span>'+nativeMoney(b.get(a.id),a.currency)+'</span>'+''+'</strong></button>').join('')||'<p class="fin-empty">'+t('noAccounts')+'</p>');
+ const b=balances();let liquid=0,liabilities=0,known=true;
+ for(const a of doc.accounts){const value=toJPY(b.get(a.id),a.currency);if(!Number.isFinite(value)){known=false;continue}if(credit(a))liabilities+=value;else liquid+=value}
+ const total=known?historyMoney(liquid):'—',liability=known?historyMoney(liabilities):'—';
+ const cards=doc.accounts.map(a=>{
+  const type=credit(a)?'credit':a.type==='broker'?'broker':a.type==='cash'?'cash':a.type==='bank'?'bank':'other';
+  const label=credit(a)?syncWords('待还金额','未払残高','OUTSTANDING'):syncWords('账户余额','口座残高','AVAILABLE BALANCE');
+  const mark=type==='broker'?'↗':type==='cash'?'¥':type==='credit'?'▰':currencySymbol(a.currency||'JPY');
+  return '<button class="fin-wallet-card fin-wallet-'+type+'" data-fin-account="'+h(a.id)+'" aria-label="'+h(a.name+' '+nativeMoney(b.get(a.id),a.currency))+'">'+
+  '<span class="fin-wallet-card-top"><span class="fin-wallet-brand"><i>'+mark+'</i><b>'+h(a.name)+'</b></span><span class="fin-wallet-type">'+h(t(a.type))+'</span></span>'+
+  '<span class="fin-wallet-chip" aria-hidden="true"><i></i><i></i><i></i></span><span class="fin-wallet-balance-label">'+label+'</span><strong class="fin-wallet-balance">'+nativeMoney(b.get(a.id),a.currency)+'</strong>'+
+  '<span class="fin-wallet-card-bottom"><span>'+h(a.currency||'JPY')+(a.dueDay?' · '+h(a.dueDay)+' '+syncWords('日还款','日引落','DUE'):'')+'</span><span class="fin-wallet-mark">SOVEREIGN</span></span></button>';
+ }).join('');
+ const overview='<div class="fin-wallet-overview"><div><small>'+syncWords('账户资产','口座資産','ACCOUNT ASSETS')+'</small><strong>'+total+'</strong></div><div><small>'+syncWords('信用卡待还','カード未払','CARD OUTSTANDING')+'</small><strong>'+liability+'</strong></div></div>';
+ return section(t('accounts'),button('＋ '+t('addAccount'),'account'),overview+'<div class="fin-wallet-grid">'+(cards||'<p class="fin-empty">'+t('noAccounts')+'</p>')+'</div><p class="fin-wallet-hint">'+syncWords('点击卡片查看详情、修改或对账。','カードをタップして詳細・編集・残高照合。','Tap a card for details, editing or reconciliation.')+'</p>');
 }
 function entries(limit=80,ym=null,readOnly=false){
  return section(t('transactions'),readOnly?'':button('＋ '+t('addTx'),'tx'),doc.transactions.filter(x=>!ym||x.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
@@ -782,38 +794,22 @@ function openNativeQuote(x){
 function investmentSummary(){
  let marketJPY=0,grossProfitJPY=0,grossLossJPY=0,active=0,knownBasis=true;
  for(const item of doc.holdings){
-  const shares=qty(item);
-  if(!(shares>0))continue;
-  active++;
-  const holdingMarketJPY=priceValue(item);
-  marketJPY+=holdingMarketJPY;
+  const shares=qty(item);if(!(shares>0))continue;active++;
+  const holdingMarketJPY=priceValue(item);marketJPY+=holdingMarketJPY;
   const averageCost=holdingBasis(item),fx=holdingFX(item);
-  if(!(averageCost>0)||fx===null||!Number.isFinite(holdingMarketJPY)){
-   knownBasis=false;
-   continue;
-  }
-  const basisJPY=shares*averageCost*fx;
-  const unrealizedJPY=holdingMarketJPY-basisJPY;
-  if(unrealizedJPY>0)grossProfitJPY+=unrealizedJPY;
-  else if(unrealizedJPY<0)grossLossJPY+=-unrealizedJPY;
+  if(!(averageCost>0)||fx===null||!Number.isFinite(holdingMarketJPY)){knownBasis=false;continue}
+  const unrealizedJPY=holdingMarketJPY-shares*averageCost*fx;
+  if(unrealizedJPY>0)grossProfitJPY+=unrealizedJPY;else if(unrealizedJPY<0)grossLossJPY+=-unrealizedJPY;
  }
- const hasMarket=Number.isFinite(marketJPY);
- const hasPnL=hasMarket&&knownBasis;
+ const hasMarket=Number.isFinite(marketJPY),hasPnL=hasMarket&&knownBasis;
  const label=(zh,ja,en)=>chartString(zh,ja,en);
  const profitDisplay=hasPnL?(grossProfitJPY>0?'+':'')+historyMoney(grossProfitJPY):'—';
  const lossDisplay=hasPnL?(grossLossJPY>0?'−':'')+historyMoney(grossLossJPY):'—';
- const profitTone=hasPnL&&grossProfitJPY>0?'is-profit':'is-neutral';
- const lossTone=hasPnL&&grossLossJPY>0?'is-loss':'is-neutral';
- return '<section class="fin-invest-summary" aria-label="'+label('投资概况','投資サマリー','Investment overview')+'">'+
-  '<div class="fin-invest-summary-main"><small>'+label('总市值','総時価評価額','Total market value')+
-  '</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong>'+
-  '<span>'+active+' '+label('项持仓','銘柄','holdings')+'</span></div>'+
-  '<div class="fin-invest-summary-stats">'+
-  '<div><small>'+label('总盈利','評価益合計','Total gains')+
-  '</small><strong class="'+profitTone+'">'+profitDisplay+'</strong></div>'+
-  '<div><small>'+label('总亏损','評価損合計','Total losses')+
-  '</small><strong class="'+lossTone+'">'+lossDisplay+'</strong></div>'+
-  '</div></section>';
+ return '<section class="fin-invest-terminal" aria-label="'+label('证券账户终端','証券口座ターミナル','Brokerage terminal')+'">'+
+ '<div class="fin-terminal-topline"><span><i></i>'+label('证券账户 · 投资组合','証券口座 · ポートフォリオ','BROKERAGE ACCOUNT · PORTFOLIO')+'</span><span>JPY / JPN</span></div>'+
+ '<div class="fin-invest-summary-main"><small>'+label('投资总市值','投資評価額','PORTFOLIO MARKET VALUE')+'</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong><span>'+active+' '+label('项持仓','銘柄','POSITIONS')+' <b>·</b> '+label('全期间','全期間','ALL TIME')+'</span></div>'+
+ '<div class="fin-invest-summary-stats"><div><small>'+label('持仓盈利','評価益','UNREALIZED GAINS')+'</small><strong class="'+(hasPnL&&grossProfitJPY>0?'is-profit':'is-neutral')+'">'+profitDisplay+'</strong></div><div><small>'+label('持仓亏损','評価損','UNREALIZED LOSSES')+'</small><strong class="'+(hasPnL&&grossLossJPY>0?'is-loss':'is-neutral')+'">'+lossDisplay+'</strong></div></div>'+
+ '<div class="fin-terminal-foot"><span>'+label('估值按当前记录价格计算','登録価格に基づく評価額','Valuation based on recorded prices')+'</span><span>SOVEREIGN / 01</span></div></section>';
 }
 function portfolio(){
  const rows=doc.holdings.map(x=>{
@@ -841,7 +837,7 @@ function portfolio(){
    '<div class="fin-holding-totals-right"><small>'+gainLabel+'</small><strong class="'+pClass+'">'+pnlText+'</strong>'+
    '<span class="'+pClass+'">'+pctText+'</span></div></div></div>';
  }).join("");
- return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),marketStatus()+
+ return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),
   (rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
   '<div class="fin-actions">'+button(t("addTrade"),"trade")+'</div>',"fin-invest-holdings");
 }
@@ -999,7 +995,7 @@ function render(){
  const quickActions='<div class="fin-quick-actions">'+button(chartString('＋ 记一笔','＋ 取引を記録','＋ Add transaction'),'tx')+button(chartString('＋ 添加持仓','＋ 銘柄を追加','＋ Add holding'),'holding')+'</div>';
  const content=home?summary+netChart()+quickActions+modules:
   pane==='history'?cashFlow()+bars()+categoryBreakdown()+entries():
-  pane==='invest'?investmentSummary()+investmentChart()+portfolio():
+  pane==='invest'?investmentSummary()+marketStatus()+investmentChart()+portfolio():
   pane==='budgets'?budgetView():settings()+accounts();
  root.innerHTML=header+content;
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
