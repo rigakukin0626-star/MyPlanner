@@ -985,18 +985,22 @@ function render(){
  const root=document.getElementById('financeRoot');if(!root)return;
  try{
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
- const x=nativeTotals(),summary='<div class="fin-hero"><small>'+t('net')+'</small><strong>'+currencyMoney(x.net)+'</strong><div><span>'+t('assets')+'<b>'+currencyMoney(x.assets)+'</b></span><span>'+t('debt')+'<b>'+currencyMoney(x.debt)+'</b></span></div></div>';
- const modules='<section class="fin-module-grid" aria-label="'+h(chartString('财富模块','資産メニュー','Wealth modules'))+'">'+
-  '<button type="button" data-fin-pane="invest"><span class="fin-module-index">01</span><span><b>'+chartString('投资组合','ポートフォリオ','Portfolio')+'</b><small>'+chartString('持仓 · 市值走势','保有銘柄 · 評価額推移','Holdings · market value')+'</small></span><i>↗</i></button>'+
-  '<button type="button" data-fin-pane="history"><span class="fin-module-index">02</span><span><b>'+chartString('收支记录','収支記録','Cash flow')+'</b><small>'+chartString('月度收支 · 分类 · 流水','月次収支 · 内訳 · 履歴','Monthly totals · categories · records')+'</small></span><i>↗</i></button>'+
-  '<button type="button" data-fin-pane="budgets"><span class="fin-module-index">03</span><span><b>'+t('budgets')+'</b><small>'+chartString('预算与支出控制','予算と支出管理','Limits · spending control')+'</small></span><i>↗</i></button>'+
-  '<button type="button" data-fin-pane="manage"><span class="fin-module-index">04</span><span><b>'+t('manage')+'</b><small>'+chartString('账户 · 汇率 · 数据备份','口座 · 為替 · データ管理','Accounts · FX · data backup')+'</small></span><i>↗</i></button>'+
+ const x=nativeTotals();
+ const summary='<section class="fin-hero fin-hero-minimal"><div class="fin-hero-kicker"><small>'+chartString('TOTAL NET WORTH','純資産総額','TOTAL NET WORTH')+'</small><span class="fin-live-mark">SOVEREIGN</span></div><strong>'+currencyMoney(x.net)+'</strong><div class="fin-hero-stats"><span><small>'+t('assets')+'</small><b>'+currencyMoney(x.assets)+'</b></span><span><small>'+t('debt')+'</small><b>'+currencyMoney(x.debt)+'</b></span></div></section>';
+ const modules='<section class="fin-module-grid fin-module-list" aria-label="'+h(chartString('财富模块','資産メニュー','Wealth modules'))+'">'+
+  '<button type="button" data-fin-pane="invest"><span class="fin-module-symbol">↗</span><span><b>'+chartString('投资组合','ポートフォリオ','Portfolio')+'</b><small>'+chartString('持仓、市值与投资表现','保有銘柄・評価額・運用実績','Holdings, valuation and performance')+'</small></span><i>→</i></button>'+
+  '<button type="button" data-fin-pane="history"><span class="fin-module-symbol">⇄</span><span><b>'+chartString('收支与交易','収支と取引','Cash flow')+'</b><small>'+chartString('月度收支、分类与流水','月次収支・カテゴリ・明細','Monthly totals, categories and records')+'</small></span><i>→</i></button>'+
+  '<button type="button" data-fin-pane="budgets"><span class="fin-module-symbol">◎</span><span><b>'+t('budgets')+'</b><small>'+chartString('预算与支出控制','予算と支出管理','Budgets and spending limits')+'</small></span><i>→</i></button>'+
+  '<button type="button" data-fin-pane="manage"><span class="fin-module-symbol">▤</span><span><b>'+chartString('账户与管理','口座と管理','Accounts & management')+'</b><small>'+chartString('账户、汇率、备份与同步','口座・為替・バックアップ・同期','Accounts, FX, backup and sync')+'</small></span><i>→</i></button>'+
  '</section>';
- const content=pane==='overview'?summary+netChart()+alerts()+modules:
+ const home=pane==='overview';
+ const paneTitles={history:chartString('收支与交易','収支と取引','Cash flow'),invest:chartString('投资组合','ポートフォリオ','Portfolio'),budgets:t('budgets'),manage:chartString('账户与管理','口座と管理','Accounts & management')};
+ const header='<header class="fin-head fin-head-redesigned"><div><p>SOVEREIGN <span> / PRIVATE WEALTH</span></p><h1>'+(home?chartString('财富总览','ウェルス','Wealth'):paneTitles[pane]||chartString('财富管理','資産管理','Wealth'))+'</h1></div><div class="fin-head-actions">'+(home?'':'<button type="button" class="fin-back-home" data-fin-pane="overview" aria-label="'+chartString('返回总览','概要に戻る','Back to overview')+'">←</button>')+'<label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></div></header>';
+ const content=home?summary+netChart()+modules:
   pane==='history'?cashFlow()+bars()+categoryBreakdown()+entries():
   pane==='invest'?investmentSummary()+investmentChart()+portfolio():
   pane==='budgets'?budgetView():settings()+accounts();
- root.innerHTML='<header class="fin-head"><div><p>SOVEREIGN · PRIVATE BANKING</p><h1>'+chartString("财富管理","ウェルスマネジメント","Wealth Management")+'</h1></div><label class="fin-record-currency">'+option('recordCurrency',currencyOptions(),selectedRecordCurrency())+'</label></header><div class="fin-tabs">'+['overview','history','invest','budgets','manage'].map(k=>'<button data-fin-pane="'+k+'" class="'+(k===pane?'active':'')+'">'+t(k)+'</button>').join('')+'</div>'+content;
+ root.innerHTML=header+content;
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
  if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
  }catch(error){
