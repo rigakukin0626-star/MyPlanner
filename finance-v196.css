@@ -447,3 +447,13 @@ html[data-theme="light"] #pageFinance .fin-tabs{background:rgba(250,250,253,.92)
  #pageFinance .fin-card{padding:15px 13px}
  #pageFinance .fin-hero{padding:22px 17px 17px}
 }
+
+
+/* v293 — fixed all-time chart indicator */
+#pageFinance .fin-period-all{
+ display:inline-flex;align-items:center;justify-content:center;min-height:29px;
+ padding:5px 11px;border:1px solid rgba(157,137,184,.25);
+ border-radius:3px;background:rgba(130,108,163,.10);
+ color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.13em;
+}
+#pageFinance .fin-daily-toolbar{align-items:center;min-height:31px}
