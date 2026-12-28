@@ -614,12 +614,10 @@ function switchPlannerPage(page){
  window.scrollTo({top:0,behavior:"instant"});
 }
 function updatePlannerTabLanguage(){
- const labels={zh:["预定","长期预定","日历","聊天","设置"],ja:["予定","長期予定","カレンダー","チャット","設定"],en:["Plans","Goals","Calendar","Chat","Settings"]}[uiLanguage];
- ["tabTasksLabel","tabLongTermLabel","tabCalendarLabel","tabChatLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
+ const labels={zh:["任务","聊天","财富","资产","设置"],ja:["タスク","チャット","資産推移","資産管理","設定"],en:["Tasks","Chat","Wealth","Assets","Settings"]}[uiLanguage];
+ ["tabTasksLabel","tabChatLabel","tabWealthLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
  const title=$("settingsTitle");if(title)title.textContent=labels[4];
  window.MyPlannerFinance?.setLanguage(uiLanguage);
- const titleCountdown=$("countdownTitle");if(titleCountdown)titleCountdown.textContent=tr("長期予定のカウントダウン","长期预定倒计时","Long-term Countdowns");
- renderLongTermCountdowns();
  updateChatLanguage();
 }
 function initPlannerPages(){
