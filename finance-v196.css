@@ -477,3 +477,52 @@ html[data-theme="light"] #pageFinance .fin-tabs{background:rgba(250,250,253,.92)
 #pageFinance .fin-module-grid i{font-size:13px;font-style:normal;color:var(--muted);justify-self:end}
 @media(max-width:350px){#pageFinance .fin-module-grid{grid-template-columns:1fr}}
 @media(min-width:760px){#pageFinance .fin-module-grid{gap:11px}#pageFinance .fin-module-grid button{min-height:86px;padding:16px}}
+
+
+/* v295 — SOVEREIGN hybrid private wealth / minimal information architecture */
+#pageFinance{width:min(100%,900px);padding:18px 15px calc(132px + env(safe-area-inset-bottom))}
+#pageFinance #financeRoot{gap:17px}
+#pageFinance .fin-head-redesigned{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px 5px;min-height:64px}
+#pageFinance .fin-head-redesigned>div:first-child{min-width:0}
+#pageFinance .fin-head-redesigned>div:first-child p{margin:0;font-size:9px;letter-spacing:.22em;font-weight:700;color:var(--muted)}
+#pageFinance .fin-head-redesigned>div:first-child p span{opacity:.58}
+#pageFinance .fin-head-redesigned h1{margin:7px 0 0;font-size:25px;line-height:1.12;letter-spacing:-.055em;font-weight:620}
+#pageFinance .fin-head-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#pageFinance .fin-back-home{width:35px;height:35px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:19px}
+#pageFinance .fin-record-currency select{min-height:34px;padding:5px 24px 5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:11px}
+#pageFinance .fin-hero-minimal{min-height:0;padding:23px 21px 18px;border-radius:5px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 94% 0%,rgba(143,116,184,.23),transparent 43%),linear-gradient(128deg,#211b2c 0%,#17141f 56%,#0e0d14 100%);border:1px solid rgba(181,158,211,.22);box-shadow:0 16px 36px rgba(0,0,0,.16)}
+#pageFinance .fin-hero-minimal:after{content:"";position:absolute;right:-70px;bottom:-135px;width:220px;height:220px;border:1px solid rgba(205,186,230,.12);transform:rotate(38deg);pointer-events:none}
+#pageFinance .fin-hero-kicker{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#pageFinance .fin-hero-kicker>small{font-size:9px;letter-spacing:.19em;color:#c0b4d0;font-weight:700}
+#pageFinance .fin-live-mark{font-size:8px;letter-spacing:.15em;color:rgba(235,226,245,.48)}
+#pageFinance .fin-hero-minimal>strong{display:block;margin:16px 0 23px;font-size:clamp(37px,9vw,53px);line-height:1.04;letter-spacing:-.06em;font-weight:540;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-hero-minimal .fin-hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.13)}
+#pageFinance .fin-hero-minimal .fin-hero-stats span{display:grid;gap:5px;color:#b8aec2;font-size:10px}
+#pageFinance .fin-hero-minimal .fin-hero-stats small{font-size:9px;letter-spacing:.09em;color:#aaa0b6}
+#pageFinance .fin-hero-minimal .fin-hero-stats b{font-size:15px;color:#f4f0f8;font-weight:590;font-variant-numeric:tabular-nums}
+#pageFinance .fin-module-list{display:grid;grid-template-columns:1fr;gap:0;margin-top:1px;border-top:1px solid var(--line)}
+#pageFinance .fin-module-list button{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:center;gap:12px;min-height:72px;padding:12px 5px;text-align:left;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0}
+#pageFinance .fin-module-list button:active{background:rgba(139,112,180,.09)}
+#pageFinance .fin-module-symbol{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(157,137,184,.22);border-radius:4px;color:var(--muted);font-size:17px}
+#pageFinance .fin-module-list button>span:nth-child(2){display:grid;gap:4px;min-width:0}
+#pageFinance .fin-module-list button b{font-size:13px;font-weight:620;letter-spacing:-.015em}
+#pageFinance .fin-module-list button small{font-size:10px;line-height:1.4;color:var(--muted);font-weight:400}
+#pageFinance .fin-module-list button i{font-style:normal;color:var(--muted);font-size:17px;text-align:right}
+#pageFinance .fin-daily-chart{border-radius:5px}
+#pageFinance .fin-daily-chart>.fin-section-title h2{font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+#pageFinance .fin-daily-value{font-size:clamp(26px,6vw,32px)}
+#pageFinance .fin-daily-plot{margin-top:10px}
+#pageFinance .fin-period-all{font-size:9px;letter-spacing:.16em}
+@media(min-width:700px){
+ #pageFinance{padding:27px 20px 150px}
+ #pageFinance #financeRoot{gap:20px}
+ #pageFinance .fin-hero-minimal{padding:30px 29px 22px}
+ #pageFinance .fin-module-list{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+ #pageFinance .fin-module-list button{min-height:82px}
+}
+@media(max-width:390px){
+ #pageFinance{padding-left:11px;padding-right:11px}
+ #pageFinance .fin-hero-minimal{padding:21px 17px 16px}
+ #pageFinance .fin-hero-minimal>strong{font-size:clamp(33px,8.6vw,43px)}
+ #pageFinance .fin-head-redesigned h1{font-size:23px}
+}
