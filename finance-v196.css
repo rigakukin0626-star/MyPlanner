@@ -640,3 +640,58 @@ html[data-theme="light"] #pageFinance .fin-stats>div{background:linear-gradient(
  #pageFinance .fin-module-list button,#pageFinance .fin-account,#pageFinance .fin-budget{transition:background .16s ease,border-color .16s ease}
  #pageFinance .fin-module-list button:active,#pageFinance .fin-account:active,#pageFinance .fin-budget:active{background:rgba(139,112,177,.07)}
 }
+
+/* v297 — SOVEREIGN brokerage terminal + Wallet account surfaces */
+#pageFinance .fin-invest-terminal{position:relative;overflow:hidden;padding:19px 17px 14px;border:1px solid rgba(163,143,190,.25);border-radius:5px;background:radial-gradient(ellipse at 92% 0%,rgba(126,104,164,.2),transparent 44%),linear-gradient(145deg,#17151e 0%,#111117 65%,#0b0b10 100%);color:#f5f2f8;box-shadow:0 15px 34px rgba(0,0,0,.18)}
+#pageFinance .fin-invest-terminal:after{content:"";position:absolute;right:-74px;bottom:-105px;width:190px;height:190px;border:1px solid rgba(194,177,218,.11);transform:rotate(45deg);pointer-events:none}
+#pageFinance .fin-terminal-topline{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:15px;border-bottom:1px solid rgba(255,255,255,.12);font-size:8px;letter-spacing:.12em;color:#b9adc9}
+#pageFinance .fin-terminal-topline>span:first-child{display:flex;align-items:center;gap:7px}
+#pageFinance .fin-terminal-topline i{width:6px;height:6px;border-radius:50%;background:#9d8ab8;box-shadow:0 0 9px rgba(174,151,207,.55)}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main{position:relative;z-index:1;padding-top:18px;gap:8px}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main small{font-size:9px;letter-spacing:.16em;color:#b8adc6}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main strong{font-size:clamp(34px,8.5vw,46px);font-weight:560;letter-spacing:-.055em;color:#fff}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main>span{font-size:10px;color:#aaa1b5}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main>span b{padding:0 4px;color:#756b80}
+#pageFinance .fin-invest-terminal .fin-invest-summary-stats{position:relative;z-index:1;margin-top:19px;gap:10px}
+#pageFinance .fin-invest-terminal .fin-invest-summary-stats>div{padding:12px 11px 10px;border:1px solid rgba(255,255,255,.1);border-radius:3px;background:rgba(255,255,255,.025)}
+#pageFinance .fin-invest-terminal .fin-invest-summary-stats small{font-size:8px;letter-spacing:.11em;color:#aaa0b5}
+#pageFinance .fin-invest-terminal .fin-invest-summary-stats strong{font-size:clamp(14px,3.8vw,18px);font-weight:630}
+#pageFinance .fin-terminal-foot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;margin-top:13px;font-size:8px;letter-spacing:.035em;color:#837b8e}
+#pageFinance .fin-market-status{margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:3px;background:rgba(130,110,158,.045)}
+#pageFinance .fin-invest-holdings{border-top:1px solid var(--line)}
+#pageFinance .fin-invest-holdings>.fin-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pageFinance .fin-invest-holdings>.fin-section-title h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#pageFinance .fin-invest-holdings .fin-small{min-height:31px}
+#pageFinance .fin-holding-card{padding:16px 0}
+#pageFinance .fin-holding-card-head{min-height:38px}
+#pageFinance .fin-holding-name strong{font-variant-numeric:tabular-nums}
+#pageFinance .fin-holding-prices,#pageFinance .fin-holding-totals{font-variant-numeric:tabular-nums}
+#pageFinance .fin-wallet-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 15px;padding:15px 14px;border:1px solid var(--line);border-radius:4px;background:linear-gradient(135deg,rgba(137,116,166,.09),rgba(112,126,153,.035))}
+#pageFinance .fin-wallet-overview>div{display:grid;gap:6px;min-width:0}
+#pageFinance .fin-wallet-overview small{font-size:9px;letter-spacing:.08em;color:var(--muted)}
+#pageFinance .fin-wallet-overview strong{font-size:clamp(16px,4.2vw,21px);font-weight:640;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-wallet-grid{display:grid;grid-template-columns:1fr;gap:12px}
+#pageFinance .fin-wallet-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;min-height:174px;padding:16px 17px 13px;overflow:hidden;text-align:left;color:#f6f3f9;border:1px solid rgba(210,199,225,.2);border-radius:8px;background:linear-gradient(130deg,#292630 0%,#17161d 60%,#101015 100%);box-shadow:0 10px 24px rgba(0,0,0,.17);isolation:isolate}
+#pageFinance .fin-wallet-card:before{content:"";position:absolute;z-index:-1;right:-38px;top:-75px;width:190px;height:190px;border:1px solid rgba(231,221,244,.12);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.018),0 0 0 38px rgba(255,255,255,.012)}
+#pageFinance .fin-wallet-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.035) 50%,transparent 75%);pointer-events:none}
+#pageFinance .fin-wallet-bank{background:linear-gradient(125deg,#28262e,#17171e 62%,#101116)}
+#pageFinance .fin-wallet-cash{background:linear-gradient(125deg,#29272b,#1b1a20 62%,#121116)}
+#pageFinance .fin-wallet-broker{background:linear-gradient(125deg,#282431,#191620 62%,#100e15)}
+#pageFinance .fin-wallet-credit{background:linear-gradient(125deg,#30242b,#1c171d 62%,#100e13);border-color:rgba(192,135,151,.25)}
+#pageFinance .fin-wallet-other{background:linear-gradient(125deg,#252a30,#171b20 62%,#101216)}
+#pageFinance .fin-wallet-card:active{transform:scale(.99);filter:brightness(1.12)}
+#pageFinance .fin-wallet-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#pageFinance .fin-wallet-brand{display:flex;align-items:center;gap:9px;min-width:0}
+#pageFinance .fin-wallet-brand>i{display:grid;place-items:center;width:29px;height:29px;border:1px solid rgba(255,255,255,.22);border-radius:5px;font-size:14px;font-style:normal;color:#e3dbea}
+#pageFinance .fin-wallet-brand>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:640;letter-spacing:.015em}
+#pageFinance .fin-wallet-type{flex:0 0 auto;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(239,232,246,.62)}
+#pageFinance .fin-wallet-chip{display:flex;gap:3px;margin-top:19px;width:29px;height:21px;padding:4px;border:1px solid rgba(226,215,237,.3);border-radius:4px}
+#pageFinance .fin-wallet-chip i{width:1px;background:rgba(226,215,237,.27)}
+#pageFinance .fin-wallet-balance-label{margin-top:13px;font-size:8px;letter-spacing:.13em;color:rgba(236,229,244,.62)}
+#pageFinance .fin-wallet-balance{display:block;margin-top:4px;font-size:clamp(24px,6vw,31px);line-height:1.08;letter-spacing:-.045em;font-weight:560;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pageFinance .fin-wallet-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:14px;font-size:8px;letter-spacing:.1em;color:rgba(235,228,242,.62)}
+#pageFinance .fin-wallet-mark{font-size:8px;letter-spacing:.16em;color:rgba(235,228,242,.38)}
+#pageFinance .fin-wallet-hint{margin:11px 0 0;font-size:9px;color:var(--muted);line-height:1.6}
+@media(min-width:700px){#pageFinance .fin-wallet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#pageFinance .fin-wallet-card{min-height:185px}}
+@media(max-width:390px){#pageFinance .fin-invest-terminal{padding:17px 14px 12px}#pageFinance .fin-terminal-foot{font-size:7px}#pageFinance .fin-wallet-card{min-height:165px;padding:14px}#pageFinance .fin-wallet-balance{font-size:25px}}
+@media(prefers-reduced-motion:no-preference){#pageFinance .fin-wallet-card{transition:transform .16s ease,filter .16s ease}}
