@@ -1494,3 +1494,16 @@ input,textarea,select{
  border-bottom:0!important;
  box-shadow:none!important;
 }
+
+
+/* Release 82 — match all positive asset and investment returns to the cashflow income red. */
+#financeRoot .sv-home-layout>.sv-networth-hero>.fin-daily-delta.positive,
+#financeRoot .sv-home-chart .fin-networth-chart .fin-daily-delta.positive,
+#financeRoot .sv-home-layout .fin-investment-chart .fin-period-return .positive,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-period-return .positive,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-period-return .positive,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong.is-profit,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong.sv-holding-profit,
+#financeRoot .sv-invest-layout .sv-invest-primary .sv-holding-profit{
+ color:#f04444!important;
+}
