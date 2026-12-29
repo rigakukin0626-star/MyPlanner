@@ -753,7 +753,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout>.sv-networth-hero{padding-bottom:12px}
 #financeRoot .sv-home-layout .sv-networth-hero>strong{margin:18px 0 2px!important}
 #financeRoot .sv-home-layout .sv-networth-hero>.fin-daily-delta{display:block;margin:0 0 13px!important;font-size:12px;line-height:1.35;font-weight:550;letter-spacing:0;font-variant-numeric:tabular-nums}
-#financeRoot .sv-home-layout .sv-home-chart{padding:12px 0 15px;border-top:0}
+#financeRoot .sv-home-layout .sv-home-chart{padding:2px 0 15px;border-top:0}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric-row{justify-content:flex-end!important}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric:empty{display:none!important}
 
@@ -776,3 +776,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout .fin-networth-chart>.fin-section-title .fin-range-picker b{right:1px!important}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-daily-value{margin-top:0!important;margin-bottom:2px!important}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric-row{justify-content:flex-start!important;margin:0 0 3px!important}
+
+/* Release 42 — lift the net-worth trend section by reducing excess space above it. */
+#financeRoot .sv-home-layout .fin-networth-chart{margin-top:0!important}
+#financeRoot .sv-home-layout .fin-networth-chart>.fin-section-title{margin-top:0!important}
