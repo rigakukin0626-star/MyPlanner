@@ -1299,3 +1299,10 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title:after{border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important;background-image:none!important}
 #financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{padding:0!important;margin:0 0 8px!important}
 #financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-allocation{border:0!important;box-shadow:none!important}
+
+
+/* Release 66 — compact adaptive A-style chart detail label. */
+#financeRoot .fin-daily-tooltip rect{fill:#000!important;stroke:none!important;stroke-width:0!important}
+#financeRoot .fin-daily-tooltip-date{font-size:11px!important;font-weight:400!important;fill:#a3a3a3!important;letter-spacing:0!important}
+#financeRoot .fin-daily-tooltip-value{font-size:16px!important;font-weight:550!important;fill:#f5f5f5!important;letter-spacing:0!important}
+#financeRoot .fin-daily-tooltip-profit,#financeRoot .fin-daily-tooltip-change{font-size:12px!important;font-weight:450!important;letter-spacing:0!important}
