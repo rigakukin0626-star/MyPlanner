@@ -256,23 +256,20 @@ function cashFlowMonthLabel(k){
 function cashFlowLineChart(){
  const range=chartRanges.cashflow||"1y";
  const today=japanFinanceDate(),latest=today.slice(0,7);
- // Historical chart estimate: assume a stable monthly take-home salary of ¥120,000.
- // Changes in confirmed month-end cash balances are used to estimate spending; this is chart-only.
+ // Estimated historical cash flow: monthly take-home pay varies within a plausible ¥110,000–¥140,000 band.
+ // Spending is estimated from the change in month-end cash balance; chart-only, never written to transactions.
  const monthEndBalances=[
-  ["2025-01",30000],["2025-02",50000],["2025-03",40000],["2025-04",60000],
-  ["2025-05",80000],["2025-06",100000],["2025-07",12000],["2025-08",40000],
-  ["2025-09",135000],["2025-10",5000],["2025-11",30000],["2025-12",60000],
-  ["2026-01",120000],["2026-02",150000],["2026-03",170000],["2026-04",200000],
-  ["2026-05",350000],["2026-06",420000],["2026-07",294000],["2026-08",235200],
-  ["2026-09",240000],["2026-10",286000],["2026-11",300000]
+  ["2025-01",30000,125000],["2025-02",50000,130000],["2025-03",40000,115000],["2025-04",60000,125000],
+  ["2025-05",80000,130000],["2025-06",100000,125000],["2025-07",12000,110000],["2025-08",40000,130000],
+  ["2025-09",135000,140000],["2025-10",5000,115000],["2025-11",30000,125000],["2025-12",60000,130000],
+  ["2026-01",120000,135000],["2026-02",150000,125000],["2026-03",170000,120000],["2026-04",200000,130000],
+  ["2026-05",350000,140000],["2026-06",420000,135000],["2026-07",294000,115000],["2026-08",235200,120000],
+  ["2026-09",240000,125000],["2026-10",286000,130000],["2026-11",300000,125000]
  ];
  const estimatedMonths=new Map();
  let previousMonthEnd=0;
- const assumedMonthlyIncome=120000;
- for(const [month,balance] of monthEndBalances){
+ for(const [month,balance,income] of monthEndBalances){
   const balanceChange=balance-previousMonthEnd;
-  const income=assumedMonthlyIncome;
-  // If savings rose by more than the assumed salary, show zero spending rather than negative spending.
   const expense=Math.max(0,income-balanceChange);
   estimatedMonths.set(month,{income,expense});
   previousMonthEnd=balance;
