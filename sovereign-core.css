@@ -1016,3 +1016,19 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-home-layout>.sv-networth-hero>strong{margin:4px 0 6px!important}
  #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{padding-top:6px!important}
 }
+
+
+/* Release 55 — make investment unrealized gain/loss typography identical to the asset summary figures. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{
+ color:var(--muted)!important;font-family:inherit!important;font-size:9px!important;
+ font-weight:400!important;letter-spacing:0!important;line-height:1.35!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{
+ color:inherit;font-family:inherit!important;font-size:14px!important;
+ font-weight:520!important;letter-spacing:0!important;line-height:1.35!important;
+ font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{font-size:9px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{font-size:14px!important;font-weight:520!important}
+}
