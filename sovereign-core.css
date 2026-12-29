@@ -691,7 +691,6 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 
 /* Release 29 — compact overview chart after removing redundant heading */
 #financeRoot .sv-home-chart>.fin-daily-chart{margin-top:0}
-#financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{display:none}
 #financeRoot .sv-home-chart{margin-top:0;padding-top:0}
 
 
@@ -728,3 +727,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-cashflow-card .fin-actions{margin-top:8px}
 #financeRoot .sv-activity-layout>section:first-child>.fin-card:first-child{margin-top:0}
 #financeRoot .sv-activity-layout>section:first-child>.fin-card:first-child+.fin-card{margin-top:0}
+
+/* Release 33 — restore the net-worth trend heading on the overview chart. */
+#financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{display:flex}
+#financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{margin-bottom:0}
