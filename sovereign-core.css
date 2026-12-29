@@ -1574,3 +1574,76 @@ input,textarea,select{
  stroke:#D8C6A5!important;
  opacity:.8!important;
 }
+
+
+/* SOVEREIGN — private office authentication */
+#welcomeAuth.welcome-auth{
+ position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+ min-height:100svh;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
+ overflow-y:auto;background:#050505;color:#f1eee8;
+}
+#welcomeAuth.welcome-auth[hidden]{display:none!important}
+#welcomeAuth:before{
+ content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+ background:radial-gradient(ellipse at 50% 28%,rgba(216,198,165,.10),transparent 48%);
+}
+#welcomeAuth .welcome-auth-card{
+ position:relative;width:min(100%,390px);margin:auto;padding:30px 27px 25px;
+ background:linear-gradient(155deg,rgba(20,19,17,.78),rgba(7,7,7,.96) 58%);
+ border:1px solid rgba(216,198,165,.22);border-radius:3px;
+ box-shadow:0 24px 90px rgba(0,0,0,.52);text-align:center;
+}
+#welcomeAuth .welcome-logo{
+ display:grid;place-items:center;width:76px;height:76px;margin:0 auto 20px;
+ border:1px solid rgba(216,198,165,.25);background:#080808;
+}
+#welcomeAuth .welcome-logo img{display:block;width:58px;height:58px;object-fit:contain}
+#welcomeAuth h2{
+ margin:0;color:#e9dfcc;font-size:19px;font-weight:500;
+ letter-spacing:.29em;text-indent:.29em;
+}
+#welcomeAuth .welcome-subtitle{
+ margin:10px 0 27px;color:#89847b;font-size:11px;letter-spacing:.08em;
+}
+#welcomeAuth .welcome-modes{
+ display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 23px;
+ border-bottom:1px solid rgba(216,198,165,.18);
+}
+#welcomeAuth .welcome-modes button{
+ position:relative;min-height:42px;padding:8px 12px;border:0;border-radius:0;
+ background:transparent;color:#77736b;font-size:12px;letter-spacing:.12em;
+}
+#welcomeAuth .welcome-modes button.active{color:#e3d2b2}
+#welcomeAuth .welcome-modes button.active:after{
+ content:"";position:absolute;bottom:-1px;left:22%;right:22%;height:1px;background:#c9b58e;
+}
+#welcomeAuth #welcomeAuthForm{display:grid;gap:15px;text-align:left}
+#welcomeAuth #welcomeAuthForm label{
+ display:grid;gap:7px;color:#aaa397;font-size:10px;letter-spacing:.08em;
+}
+#welcomeAuth #welcomeAuthForm input{
+ width:100%;min-height:48px;padding:0 14px;border:1px solid rgba(221,211,190,.16);
+ border-radius:2px;background:#0b0b0a;color:#f2eee6;font-size:13px;
+ box-shadow:none;outline:none;
+}
+#welcomeAuth #welcomeAuthForm input:focus{
+ border-color:rgba(216,198,165,.66);box-shadow:0 0 0 2px rgba(216,198,165,.07);
+}
+#welcomeAuth #welcomeAuthForm input::placeholder{color:#56534d}
+#welcomeAuth #welcomeSubmit{
+ width:100%;min-height:48px;margin-top:5px;border:1px solid #c9b58e;
+ border-radius:2px;background:#c9b58e;color:#11100d;
+ font-size:12px;font-weight:650;letter-spacing:.18em;
+}
+#welcomeAuth #welcomeSubmit:active{background:#b9a47d}
+#welcomeAuth #welcomeStatus{
+ min-height:16px;margin:13px 0 0;color:#c9b58e;font-size:11px;line-height:1.6;
+}
+#welcomeAuth .welcome-footnote{
+ margin:17px 0 0;padding-top:15px;border-top:1px solid rgba(216,198,165,.12);
+ color:#666158;font-size:9px;line-height:1.7;
+}
+@media(max-width:420px){
+ #welcomeAuth{padding-left:17px;padding-right:17px}
+ #welcomeAuth .welcome-auth-card{padding:27px 21px 22px}
+}
