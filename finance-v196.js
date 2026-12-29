@@ -1063,14 +1063,9 @@ function render(){
  const homeContent='<div class="sv-home-layout">'+
   summary+
   '<section class="sv-home-chart">'+netChart()+'</section>'+
-  '<div class="sv-home-lower">'+
+  '<div class="sv-home-lower sv-home-lower-single">'+
    '<section class="sv-home-allocation">'+overviewAllocation+'</section>'+
-   '<section class="sv-home-cashflow">'+overviewMetrics+'</section>'+
   '</div>'+
-  '<section class="sv-home-recent">'+
-   '<div class="sv-card-heading"><div><h2>'+chartString('最近交易','最近の取引','Recent activity')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('全部记录 ↗','すべて表示 ↗','All activity ↗')+'</button></div>'+
-   recentTransactions+
-  '</section>'+
  '</div>';
  const content=home?homeContent:
   pane==='history'?'<div class="sv-cashflow-layout">'+cashFlow()+'<section class="sv-cashflow-trend">'+bars()+'</section><div class="sv-cashflow-bottom"><section>'+categoryBreakdown()+'</section><section>'+entries()+'</section></div></div>':
