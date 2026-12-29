@@ -282,8 +282,9 @@ function cashFlowLineChart(){
  const path=key=>rows.map((p,i)=>(i?"L":"M")+X(i).toFixed(2)+","+axisY(p[key]).toFixed(2)).join(" ");
  const incomePath=path("income"),expensePath=path("expense");
  const dots=rows.map((p,i)=>'<circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.income).toFixed(2)+'" r="3" fill="#ef626c"/><circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.expense).toFixed(2)+'" r="3" fill="#35b779"/>').join("");
- const ticks=rows.length<=6?rows.map((p,i)=>({p,i})): [0,Math.floor((rows.length-1)/2),rows.length-1].map(i=>({p:rows[i],i}));
- const xlabels=ticks.map(({p,i})=>'<text x="'+X(i).toFixed(2)+'" y="340" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'" class="fin-daily-label">'+Number(p.date.slice(5,7))+'月</text>').join("");
+ const tickIndexes=rows.length<=4?rows.map((p,i)=>i):[0,Math.round((rows.length-1)/2),rows.length-1];
+ const ticks=tickIndexes.map(i=>({p:rows[i],i}));
+ const xlabels=ticks.map(({p,i})=>'<text x="'+X(i).toFixed(2)+'" y="340" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'" class="fin-daily-label">'+p.date.slice(0,7).replace("-","/")+'</text>').join("");
  const options=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
  const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="cashflow" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(range===v?"selected":"")+'>'+chartString(l,v==="1y"?"1年":v==="all"?"全期間":l,v==="1y"?"1Y":v==="all"?"All":l)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
  const svg='<svg class="fin-daily-svg fin-cashflow-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
