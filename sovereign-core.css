@@ -872,3 +872,55 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart>.fin-section-title{margin-top:0!important;padding-top:0!important}
 #financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart>.fin-daily-plot{margin-bottom:0!important;padding-bottom:0!important}
 
+/* Release 50 — balanced density: reclaim dead space without compressing touch targets or content. */
+#pageFinance{padding:8px 0 20px!important}
+#financeRoot .sv-page-head{padding:7px 0 12px!important;margin-bottom:14px!important}
+#financeRoot .sv-home-layout{row-gap:16px!important}
+#financeRoot .sv-home-layout>.sv-networth-hero{padding:18px 0 14px!important}
+#financeRoot .sv-home-layout>.sv-networth-hero>strong{margin:16px 0 15px!important}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{padding-top:10px!important;gap:16px!important}
+#financeRoot .sv-home-layout>.sv-home-chart{padding:0!important;margin:0!important}
+#financeRoot .sv-home-layout .fin-networth-chart>.fin-section-title{margin-bottom:8px!important}
+#financeRoot .sv-home-layout>.sv-home-lower{margin-top:2px!important;gap:20px!important}
+#financeRoot .sv-home-layout .sv-card-heading{margin-bottom:10px!important}
+#financeRoot .sv-home-layout>.sv-home-recent{margin-top:16px!important;padding-top:15px!important}
+#financeRoot .sv-home-layout .fin-entry{padding:10px 0!important}
+#financeRoot .sv-pane-layout{gap:18px!important}
+#financeRoot .sv-pane-layout>section>.fin-card,
+#financeRoot .sv-pane-layout>section>.fin-sync-panel{margin-bottom:17px!important}
+#financeRoot .sv-pane-layout .fin-section-title{margin-bottom:10px!important;padding-bottom:8px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-invest-terminal{padding:19px 0 13px!important;margin:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main{margin:17px 0 0!important;gap:5px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-period-return{margin-top:5px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{margin-top:11px!important;padding:11px 0!important;gap:10px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-meta{margin-top:7px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart{padding:0!important;margin:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart>.fin-section-title{margin:0 0 8px!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-card{padding:11px 0!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-prices,
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-totals{margin-top:8px!important}
+#financeRoot .fin-wallet-card{min-height:132px!important;padding:13px 0!important}
+#financeRoot .sv-account-totals{padding:0 0 15px!important;gap:12px!important}
+#financeRoot .sv-account-row{padding:12px 2px!important}
+#financeRoot .fin-entry{padding:10px 0!important}
+#financeRoot .fin-category{padding:8px 0!important}
+#financeRoot .fin-market-status{margin:8px 0!important;padding:8px 0!important}
+#financeRoot .fin-bars,#financeRoot .fin-month-bars{padding:9px 0!important}
+@media(max-width:760px){
+ #pageFinance{padding-top:5px!important;padding-bottom:16px!important}
+ #financeRoot .sv-page-head{padding:6px 0 11px!important;margin-bottom:12px!important}
+ #financeRoot .sv-home-layout{row-gap:14px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero{padding:16px 0 12px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero>strong{margin:14px 0 13px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{padding-top:9px!important;gap:13px!important}
+ #financeRoot .sv-home-layout>.sv-home-lower{gap:17px!important}
+ #financeRoot .sv-home-layout>.sv-home-recent{margin-top:14px!important;padding-top:13px!important}
+ #financeRoot .sv-pane-layout{gap:16px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary>.fin-invest-terminal{padding:16px 0 11px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main{margin-top:15px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{padding:10px 0!important;margin-top:10px!important}
+ #financeRoot .fin-wallet-card{min-height:122px!important;padding:11px 0!important}
+ #financeRoot .sv-account-row{padding:11px 0!important}
+ #financeRoot .fin-entry{padding:9px 0!important}
+}
+
