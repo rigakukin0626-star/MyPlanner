@@ -515,7 +515,7 @@ function historyCard(kind){
  // Range selection changes only the displayed window and sampling density.
  const rangeKey=investing?"investment":"net";
  const range=chartRanges[rangeKey]||"1y";
- const rangeDays={"7d":7,"30d":30,"90d":90,"1y":365}[range]||365;
+ const rangeDays={"7d":7,"30d":30,"90d":90,"1y":365,"all":Infinity}[range]||365;
  const latestDate=rawPoints.at(-1)?.date||japanFinanceDate();
  const cutoff=dateNumber(latestDate)-(rangeDays-1)*86400000;
  const rangedPoints=rawPoints.filter(p=>dateNumber(p.date)>=cutoff);
@@ -526,9 +526,9 @@ function historyCard(kind){
   sampled.set(bucket,point);
  }
  const points=[...sampled.values()];
- const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"]];
+ const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
  const selectedRange=rangeOptions.find(([value])=>value===range)?.[1]||"1年";
- const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="'+rangeKey+'" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+rangeOptions.map(([value,label])=>'<option value="'+value+'" '+(range===value?"selected":"")+'>'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
+ const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="'+rangeKey+'" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+rangeOptions.map(([value,label])=>'<option value="'+value+'" '+(range===value?"selected":"")+'>'+chartString(label,value==="1y"?"1年":value==="all"?"全期間":label,value==="1y"?"1Y":value==="all"?"All":label)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
