@@ -1061,7 +1061,7 @@ function render(){
    '<button type="button" data-fin-pane="manage">'+chartString('账户列表 ↗','口座一覧 ↗','Accounts ↗')+'</button>'+
    '<button type="button" data-fin-pane="invest">'+chartString('投资组合 ↗','投資一覧 ↗','Portfolio ↗')+'</button>'+
   '</div>'+
-  '<section class="sv-home-chart"><div class="sv-section-heading"><div><small>NET WORTH · ALL TIME</small><h2>'+chartString('资产走势','純資産の推移','Net worth history')+'</h2></div><span>'+chartString('每月更新','月次','MONTHLY')+'</span></div>'+netChart()+'</section>'+
+  '<section class="sv-home-chart">'+netChart()+'</section>'+
   '<div class="sv-home-lower">'+
    '<section class="sv-home-allocation">'+overviewAllocation+'</section>'+
    '<section class="sv-home-cashflow">'+overviewMetrics+'</section>'+
