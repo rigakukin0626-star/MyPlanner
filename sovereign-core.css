@@ -969,3 +969,27 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title>.fin-small{
  align-self:flex-end!important;flex:none!important;width:auto!important;margin:0!important;
 }
+
+
+/* Release 53 — remove dead space and redundant brokerage metadata in the investment terminal. */
+#financeRoot .sv-invest-layout{gap:16px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary{gap:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-invest-terminal{
+ padding:7px 0 12px!important;margin:0 0 12px!important;border-bottom:1px solid var(--line)!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main{
+ margin:5px 0 0!important;gap:4px!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{
+ margin-top:9px!important;padding:9px 0 7px!important;gap:12px!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-period-return{margin-top:5px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart{margin-top:0!important;padding-top:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart>.fin-section-title{margin:0 0 6px!important;padding:0!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings{margin-top:0!important}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout{row-gap:13px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary>.fin-invest-terminal{padding:5px 0 10px!important;margin-bottom:10px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main{margin-top:3px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{margin-top:7px!important;padding:8px 0 6px!important}
+}
