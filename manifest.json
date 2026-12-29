@@ -4,8 +4,8 @@
   "description": "SOVEREIGN — private wealth, daily plans, calendar and personal communication",
   "start_url": "/MyPlanner/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#070708",
+  "theme_color": "#070708",
   "icons": [
     {
       "src": "sovereign-icon-v253.png?v=273",
