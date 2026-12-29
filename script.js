@@ -91,7 +91,7 @@ function applyLanguage(){
  }
  updateWelcomeLanguage();
  // Keep both navigation bars in sync with the selected interface language.
- const navLabels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","収支"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
+ const navLabels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","キャッシュフロー"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
  ["tabOverviewLabel","tabAccountsLabel","tabInvestLabel","tabCashflowLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=navLabels[i]});
  const settingsLabel=$("settingsTitle");if(settingsLabel)settingsLabel.textContent=({zh:"设置",ja:"設定",en:"Settings"}[uiLanguage]);
  window.MyPlannerFinance?.setLanguage(uiLanguage);
@@ -620,7 +620,7 @@ function switchPlannerPage(page){
  window.scrollTo({top:0,behavior:"instant"});
 }
 function updatePlannerTabLanguage(){
-  const labels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","収支"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
+  const labels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","キャッシュフロー"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
   ["tabOverviewLabel","tabAccountsLabel","tabInvestLabel","tabCashflowLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
  const title=$("settingsTitle");if(title)title.textContent=({zh:"设置",ja:"設定",en:"Settings"}[uiLanguage]);
  window.MyPlannerFinance?.setLanguage(uiLanguage);
