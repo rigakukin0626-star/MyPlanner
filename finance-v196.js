@@ -293,7 +293,7 @@ function cashFlowLineChart(){
   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><text class="fin-daily-tooltip-date fin-cashflow-date" x="'+L+'" y="12" text-anchor="middle"></text><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="37" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="58" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
  const legend='<div class="fin-cashflow-line-legend"><span><i class="income"></i>'+t("income")+'</span><span><i class="expense"></i>'+t("expense")+'</span></div>';
  const note=rows.length===0?'<p class="fin-daily-empty">'+t("noData")+'</p>':svg;
- return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div><div class="fin-cashflow-detail-strip" hidden><span class="fin-cashflow-detail-date"></span><span class="fin-cashflow-detail-income"></span><span class="fin-cashflow-detail-expense"></span></div>'+legend+'</section>';
+ return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div>'+legend+'</section>';
 }
 
 function bars(){
@@ -1614,7 +1614,7 @@ function bind(){
   if(rangeSelect){chartRanges[rangeSelect.dataset.finChartRange]=rangeSelect.value;hideChartCrosshair?.();render()}
  });
  let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false,chartPressLastPoint=null;
- const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;const group=chartPressTarget?.querySelector('.fin-daily-crosshair');if(group){group.setAttribute('hidden','');group.style.display='none'}const strip=chartPressTarget?.closest('.fin-cashflow-line-chart')?.querySelector('.fin-cashflow-detail-strip');if(strip){strip.setAttribute('hidden','');strip.style.display='none'}chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
+ const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;const group=chartPressTarget?.querySelector('.fin-daily-crosshair');if(group){group.setAttribute('hidden','');group.style.display='none'}chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
  const updateChartCrosshair=(svg,event)=>{
   const data=svg.dataset.finChartPoints;if(!data)return;
   let points;try{points=JSON.parse(data)}catch{return}if(!points.length)return;
@@ -1641,8 +1641,7 @@ function bind(){
    incomeValue.textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');
    expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
    incomeValue.setAttribute('x',String(labelX));expenseValue.setAttribute('x',String(labelX));
-   const strip=svg.closest('.fin-cashflow-line-chart')?.querySelector('.fin-cashflow-detail-strip');
-   if(strip){strip.querySelector('.fin-cashflow-detail-date').textContent=String(selected.date||'').slice(0,7).replace('-','/');strip.querySelector('.fin-cashflow-detail-income').textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');strip.querySelector('.fin-cashflow-detail-expense').textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');strip.removeAttribute('hidden');strip.style.setProperty('display','flex','important');}
+   
   }else{
    const dot=group.querySelector('.fin-daily-crosshair-dot');
    dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
