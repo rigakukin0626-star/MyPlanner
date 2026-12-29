@@ -554,7 +554,7 @@ function historyCard(kind){
   const axisMin=investing?Math.min(200000,Math.floor(lo/niceStep)*niceStep):Math.min(0,Math.floor(lo/niceStep)*niceStep);
   const pad=0;
   const axisY=value=>T+(axisMax-value)/(axisMax-axisMin)*(B-T);
-  const axisLabel=value=>investing?"¥"+(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP");
+  const axisLabel=value=>"¥"+(Math.abs(value)>=10000?(value/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(value).toLocaleString("ja-JP"));
   // Show all recorded days without compressing a short history into a right-edge vertical line.
   // The selected filter is still applied above; only the visible x-axis is auto-zoomed.
   const observedDays=Math.round((dateNumber(last.date)-dateNumber(first.date))/86400000)+1;
