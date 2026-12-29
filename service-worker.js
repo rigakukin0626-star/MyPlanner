@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v361-cashflow-direction-colors";
+const CACHE_NAME = "sovereign-v362-holdings-cleanup";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=24","./script.js?v=275","./finance-v196.js?v=363","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=25","./script.js?v=275","./finance-v196.js?v=364","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
