@@ -641,3 +641,27 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Release 24: cash-flow direction colors — increase red, decrease green. */
 #financeRoot .sv-cashflow-increase{color:#f04444!important}
 #financeRoot .sv-cashflow-decrease{color:#35b56a!important}
+
+/* Release 25 — tidy holding cards and requested P/L colors. */
+#financeRoot .sv-holding-card{padding:16px 0 17px;border-bottom:1px solid rgba(255,255,255,.12)}
+#financeRoot .sv-holding-card .fin-holding-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+#financeRoot .sv-holding-card .fin-holding-identity{gap:10px;padding:0;min-width:0}
+#financeRoot .sv-holding-card .fin-emblem{width:34px;height:34px;border:0;background:#111;color:#bbb;font-size:15px}
+#financeRoot .sv-holding-card .fin-holding-name{gap:4px}
+#financeRoot .sv-holding-card .fin-holding-name strong{font-size:12px;font-weight:620;letter-spacing:.01em}
+#financeRoot .sv-holding-card .fin-holding-name small{font-size:10px}
+#financeRoot .sv-holding-card .fin-holding-prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
+#financeRoot .sv-holding-card .fin-holding-prices>div{gap:5px}
+#financeRoot .sv-holding-card .fin-holding-prices>div+div{padding-left:12px;border-left:1px solid rgba(255,255,255,.07)}
+#financeRoot .sv-holding-card .fin-holding-prices small,#financeRoot .sv-holding-card .fin-holding-totals small{font-size:9px;letter-spacing:.04em}
+#financeRoot .sv-holding-card .fin-holding-prices strong{font-size:13px;font-weight:570}
+#financeRoot .sv-holding-card .fin-holding-prices span{font-size:9px;color:#777}
+#financeRoot .sv-holding-card .fin-holding-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px;align-items:center}
+#financeRoot .sv-holding-card .fin-holding-totals>div{gap:5px}
+#financeRoot .sv-holding-card .fin-holding-totals>div:first-child strong{font-size:15px;font-weight:620}
+#financeRoot .sv-holding-card .fin-holding-totals-right{text-align:right;align-items:flex-end}
+#financeRoot .sv-holding-card .fin-holding-totals-right strong{font-size:15px;font-weight:650}
+#financeRoot .sv-holding-card .fin-holding-totals-right span{font-size:10px;font-variant-numeric:tabular-nums}
+#financeRoot .sv-holding-profit{color:#f04444!important}
+#financeRoot .sv-holding-loss{color:#35b56a!important}
+@media(max-width:360px){#financeRoot .sv-holding-card .fin-holding-prices,#financeRoot .sv-holding-card .fin-holding-totals{gap:8px}#financeRoot .sv-holding-card .fin-holding-prices>div+div{padding-left:8px}#financeRoot .sv-holding-card .fin-holding-prices strong{font-size:12px}#financeRoot .sv-holding-card .fin-holding-totals-right strong{font-size:13px}}
