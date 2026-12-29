@@ -234,7 +234,7 @@ function entries(limit=80,ym=null,readOnly=false){
  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 function cashFlow(){
- const m=nativeMonthData();return section(t('perMonth'),'', (!Number.isFinite(m.income)||!Number.isFinite(m.expense)?'<p class="fin-note">'+conversionNote()+'</p>':'')+'<div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive fin-cashflow-income">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>');
+ const m=nativeMonthData();return section(t('perMonth'),'', (!Number.isFinite(m.income)||!Number.isFinite(m.expense)?'<p class="fin-note">'+conversionNote()+'</p>':'')+'<div class="fin-cashflow-summary-row"><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive fin-cashflow-income">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div><button type="button" class="fin-small fin-cashflow-budget" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>','fin-cashflow-card');
 }
 function cashFlowMonths(){
  const rows=[];const [year,month]=japanFinanceDate().slice(0,7).split('-').map(Number);
