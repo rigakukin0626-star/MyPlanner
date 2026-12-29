@@ -546,3 +546,13 @@ dialog.fin-dialog footer button:not([type="submit"]){
   fill:none!important;
   opacity:0!important;
 }
+
+
+/* Release 15 — keep the holdings detail section pure black */
+#financeRoot .fin-invest-holdings,
+#financeRoot .fin-invest-holdings.fin-card,
+#financeRoot .fin-invest-holdings .fin-holding-card{
+  background:#000!important;
+  background-color:#000!important;
+  box-shadow:none!important;
+}
