@@ -1757,7 +1757,8 @@ document.addEventListener('click',e=>{
 window.MyPlannerFinance={render,setLanguage(l){language=translations[l]?l:'zh';render()},setPane(next){if(!['overview','manage','invest','history'].includes(next))return;pane=next;document.querySelectorAll('.bottom-tabs .tab[data-fin-pane]').forEach(el=>el.classList.toggle('active',el.dataset.finPane===pane));render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; pane navigation remains available.',error)}}};
 document.addEventListener('DOMContentLoaded',()=>{
  const v=document.getElementById('languageSelect')?.value||'auto';
- language=v!=='auto'?v:(navigator.language||'en').startsWith('ja')?'ja':(navigator.language||'en').startsWith('zh')?'zh':'en';
+ const appLanguage=(document.documentElement.lang||navigator.language||'en').toLowerCase().split('-')[0];
+ language=v!=='auto'?v:(translations[appLanguage]?appLanguage:'en');
  bind();read();lastFinanceDate=japanFinanceDate();captureFinanceDay(true);render();void login();
  if(typeof supabaseClient!=='undefined')supabaseClient.auth.onAuthStateChange(()=>setTimeout(()=>void login(),0));
  document.addEventListener('visibilitychange',()=>{
