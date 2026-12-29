@@ -174,7 +174,10 @@
   const auth=document.getElementById("authPanel");
   if(auth&&settings&&auth.parentElement!==settings)settings.append(auth);
   if(grid&&!grid.querySelector(".tasks-panel,.calendar-panel"))grid.remove();
-  show("finance");\n   const financeRoot=document.getElementById("financeRoot"),financePage=document.getElementById("pageFinance");\n   if(financeRoot&&financePage&&financeRoot.parentElement!==financePage)financePage.append(financeRoot);\n   window.MyPlannerFinance?.render();
+  show("finance");
+   const financeRoot=document.getElementById("financeRoot"),financePage=document.getElementById("pageFinance");
+   if(financeRoot&&financePage&&financeRoot.parentElement!==financePage)financePage.append(financeRoot);
+   window.MyPlannerFinance?.render();
  }
  function show(page){
   if(!["tasks","finance","settings"].includes(page))return;
