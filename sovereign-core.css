@@ -308,3 +308,124 @@ body.minimal-ui>.app-shell>.topbar{display:none!important}
 .sv-budget-empty{padding:26px 16px;border:1px dashed rgba(255,255,255,.15);border-radius:18px;color:#9399a4;text-align:center;font-size:13px}
 .sv-budget-empty button{display:block;margin:14px auto 0}
 @media(max-width:760px){.sv-budget-total{padding:19px;border-radius:23px}.sv-budget-row{padding:16px;border-radius:18px!important}.sv-budget-section-head h2{font-size:19px}}
+
+
+/* Release 11 — unified rounded iOS surfaces and deep-ocean blue palette */
+:root{
+  --gold:#8ebcff;
+  --accent:#8ebcff;
+  --line:rgba(174,198,230,.13);
+  --muted:#8996a8;
+  --sub:#b7c3d4;
+  --ink:#f3f7fc;
+  --panel:#111a27;
+  --surface:#0d1521;
+  --r:18px;
+  accent-color:#8ebcff;
+}
+html,body{background:#070d16;color:#f3f7fc}
+a{color:#a9ccff}
+#financeRoot,
+#pageSettings,
+#pageTasks,
+#pageCalendar{color:#f3f7fc}
+#financeRoot button,
+#pageSettings button,
+#pageTasks button,
+#pageCalendar button,
+button.button,
+.auth-buttons button,
+.account-username-row button{
+  border-radius:16px!important;
+}
+#financeRoot .fin-small,
+#financeRoot .sv-subpage-tools button,
+#financeRoot .sv-command-row button,
+#financeRoot .sv-home-actions>button,
+#financeRoot .sv-budget-toolbar button,
+#financeRoot .sv-budget-section-head>button,
+#financeRoot .sv-budget-empty button{
+  border-radius:14px!important;
+}
+#financeRoot button.button-primary,
+#financeRoot .button-primary,
+#financeRoot [data-fin-action="save"],
+#financeRoot button[type="submit"]{
+  border-radius:17px!important;
+  background:#a9ccff!important;
+  border-color:#a9ccff!important;
+  color:#081321!important;
+}
+#financeRoot button:not(.button-primary):not([data-fin-action="delete"]):not(.tab),
+#pageSettings button:not(.danger):not(.button-primary){
+  border-color:rgba(174,198,230,.14);
+}
+#financeRoot input,#financeRoot select,#financeRoot textarea,
+#pageSettings input,#pageSettings select,#pageSettings textarea{
+  border-radius:15px!important;
+  background:#111b29!important;
+  border-color:rgba(174,198,230,.16)!important;
+  color:#f3f7fc!important;
+}
+#financeRoot .fin-card,
+#financeRoot .sv-overview-card,
+#financeRoot .sv-budget-total,
+#financeRoot .sv-budget-row,
+#financeRoot .fin-wallet-card,
+#pageSettings .settings-card,
+#pageTasks .tasks-panel,
+#pageCalendar .calendar-panel{
+  border-radius:22px!important;
+  border-color:rgba(174,198,230,.12)!important;
+  background-color:#101a28;
+}
+#financeRoot .sv-budget-total{
+  background:linear-gradient(145deg,#17263a,#101a28 72%)!important;
+}
+#financeRoot .sv-budget-row{background:#111d2c!important}
+#financeRoot .sv-budget-track{background:#26364b}
+#financeRoot .sv-budget-track i{background:#8ebcff}
+#financeRoot .sv-budget-month,
+#financeRoot .sv-budget-section-head>button,
+#financeRoot .sv-budget-empty button{
+  background:#1c2b40!important;color:#c9ddfa!important;
+}
+#financeRoot .sv-account-symbol,
+#financeRoot .fin-entry-icon{
+  border-radius:13px!important;
+  background:#142238;
+  color:#a9ccff;
+}
+#financeRoot .sv-home-actions .sv-command-row button{
+  background:#17263a!important;
+  border-color:rgba(142,188,255,.22)!important;
+  color:#d8e9ff!important;
+}
+.bottom-tabs{
+  background:rgba(7,13,22,.96)!important;
+  border-top:1px solid rgba(174,198,230,.12)!important;
+}
+.bottom-tabs .tab{border-radius:15px!important}
+.bottom-tabs .tab.active{color:#b9d6ff!important}
+.bottom-tabs .tab.active:before{background:#8ebcff!important}
+#financeRoot button:focus-visible,#pageSettings button:focus-visible{
+  outline:2px solid #8ebcff!important;outline-offset:3px
+}
+dialog.fin-dialog{
+  background:#0e1826!important;
+  border-color:rgba(174,198,230,.16)!important;
+  border-radius:28px 28px 0 0!important;
+}
+dialog.fin-dialog footer{background:#0e1826!important}
+dialog.fin-dialog footer button[type="submit"]{
+  background:#a9ccff!important;border-color:#a9ccff!important;color:#081321!important
+}
+dialog.fin-dialog footer button:not([type="submit"]){
+  background:#1c2a3d!important;color:#e8f1ff!important
+}
+@media(max-width:760px){
+  #financeRoot button,#pageSettings button,#pageTasks button,#pageCalendar button,
+  .app-shell button{border-radius:16px!important}
+  #financeRoot .sv-budget-row{border-radius:20px!important}
+  dialog.fin-dialog{border-radius:28px 28px 0 0!important}
+}
