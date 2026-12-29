@@ -1707,3 +1707,55 @@ input,textarea,select{touch-action:pan-x pan-y}
 #welcomeAuth .welcome-subtitle{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 27px}
 #welcomeAuth .welcome-subtitle-primary{color:#d8c6a5;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
 #welcomeAuth .welcome-subtitle-secondary{color:#89847b;font-size:10px;font-weight:400;letter-spacing:.055em;line-height:1.6}
+
+
+/* Release 457 — lock the asset overview viewport and compact the transaction sheet. */
+body[data-active-page="finance"]:has(#financeRoot .sv-home-layout){
+ height:100dvh!important;min-height:0!important;overflow:hidden!important;
+ overscroll-behavior:none!important;touch-action:pan-x!important;
+}
+body[data-active-page="finance"]:has(#financeRoot .sv-home-layout)>.app-shell{
+ height:100dvh!important;min-height:0!important;overflow:hidden!important;
+}
+body[data-active-page="finance"]:has(#financeRoot .sv-home-layout) #appMain,
+body[data-active-page="finance"]:has(#financeRoot .sv-home-layout) #pageFinance{
+ min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;
+ touch-action:pan-x!important;
+}
+@media(max-width:760px){
+ dialog.fin-dialog.fin-transaction-dialog{
+  position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(390px,calc(100vw - 44px))!important;max-width:calc(100vw - 44px)!important;
+  max-height:88dvh!important;height:auto!important;min-height:0!important;
+  margin:0!important;border:1px solid rgba(255,255,255,.14)!important;
+  border-radius:3px!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog form{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:88dvh!important;
+  padding:16px 17px calc(12px + env(safe-area-inset-bottom))!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog header{padding:4px 0 12px!important}
+ dialog.fin-dialog.fin-transaction-dialog header h2{font-size:18px!important}
+ dialog.fin-dialog.fin-transaction-dialog .fin-dialog-fields{
+  flex:0 1 auto!important;max-height:calc(88dvh - 150px)!important;
+  min-height:0!important;overflow-y:auto!important;padding:8px 0 12px!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog .fin-dialog-fields label,
+ dialog.fin-dialog.fin-transaction-dialog .fin-field{
+  gap:6px!important;margin:10px 0!important;font-size:12px!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog .fin-dialog-fields input,
+ dialog.fin-dialog.fin-transaction-dialog .fin-dialog-fields select{
+  min-height:43px!important;font-size:16px!important;padding:9px 11px!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog footer{
+  position:static!important;min-height:0!important;padding:10px 0 0!important;
+  gap:9px!important;background:#000!important;
+ }
+ dialog.fin-dialog.fin-transaction-dialog footer button{
+  flex:1 1 50%!important;min-height:43px!important;font-size:13px!important;
+  border-radius:2px!important;
+ }
+}
