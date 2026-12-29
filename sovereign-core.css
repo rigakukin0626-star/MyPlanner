@@ -34,3 +34,61 @@ button,input,select,textarea{transition:border-color .16s ease,background-color 
 .sv-settings-open:hover,.sv-command-row button:hover,.fin-small:hover,.sv-subpage-tools button:hover{background:rgba(142,175,255,.06)}
 .bottom-tabs .tab.active{color:#f4f6fa}
 .bottom-tabs .tab.active:before{background:#8eafff}
+
+/* Release 5 — redesigned wealth dashboard and account list */
+.sv-home-layout{display:grid;gap:25px;min-width:0}
+.sv-home-layout>.sv-networth-hero{padding:25px 0 20px;border-bottom:1px solid var(--line)}
+.sv-home-layout .sv-networth-hero>strong{font-size:clamp(43px,9vw,66px);margin:23px 0 24px;letter-spacing:-.075em}
+.sv-home-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:0 0 4px}
+.sv-home-actions .sv-command-row{display:flex;gap:8px;margin:0}
+.sv-home-actions .sv-command-row button{min-width:112px;min-height:38px;padding:9px 13px;background:#eef3ff;border:1px solid #eef3ff;color:#111827;font-size:11px;font-weight:620}
+.sv-home-actions>button{min-height:38px;padding:8px 12px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:10px}
+.sv-home-chart{min-width:0;padding:20px 0 19px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sv-home-chart .sv-section-heading{margin-bottom:13px}
+.sv-home-chart .sv-section-heading h2{font-size:17px}
+.sv-home-lower{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.sv-home-lower>.sv-home-allocation,.sv-home-lower>.sv-home-cashflow{min-width:0}
+.sv-home-lower .sv-overview-card{padding:0}
+.sv-home-lower .sv-card-heading{margin-bottom:13px}
+.sv-home-recent{min-width:0;padding-top:20px;border-top:1px solid var(--line)}
+.sv-home-recent>.sv-card-heading{margin-bottom:8px}
+.sv-home-recent>.fin-card{margin:0;border:0}
+.sv-home-recent .fin-section-title{display:none}
+.sv-home-recent .fin-entry{padding:13px 0}
+.sv-account-totals{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:2px 0 20px}
+.sv-account-totals>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sv-account-totals small{color:var(--muted);font-size:9px;letter-spacing:.08em}
+.sv-account-totals strong{font-size:clamp(17px,3vw,23px);font-weight:520;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.sv-account-list{display:grid;border-top:1px solid var(--line)}
+.sv-account-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto 15px;align-items:center;gap:12px;padding:15px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;text-align:left}
+.sv-account-row:hover{background:rgba(255,255,255,.025)}
+.sv-account-leading{display:flex;align-items:center;gap:11px;min-width:0}
+.sv-account-symbol{display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;color:#b9caff;font-size:17px}
+.sv-account-copy,.sv-account-trailing{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sv-account-copy strong{overflow:hidden;color:var(--ink);font-size:12px;font-weight:560;text-overflow:ellipsis;white-space:nowrap}
+.sv-account-copy small,.sv-account-trailing small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.sv-account-trailing{text-align:right}
+.sv-account-trailing strong{color:var(--ink);font-size:13px;font-weight:560;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sv-account-chevron{color:var(--muted);font-size:19px;font-weight:300}
+.sv-wallet-layout{grid-template-columns:minmax(0,1fr)!important}
+.sv-wallet-layout>aside{max-width:100%}
+.sv-wallet-layout .fin-card{border:0}
+.sv-wallet-layout .fin-section-title{padding-bottom:13px}
+.sv-wallet-layout .fin-section-title h2{font-size:20px;font-weight:560;letter-spacing:-.04em}
+.sv-wallet-layout .fin-section-title .fin-small{min-height:34px}
+.sv-wallet-layout .fin-wallet-hint{margin-top:13px}
+@media(max-width:760px){
+ .sv-home-layout{gap:20px}
+ .sv-home-layout>.sv-networth-hero{padding:20px 0 17px}
+ .sv-home-layout .sv-networth-hero>strong{font-size:clamp(40px,10vw,55px);margin:20px 0 22px}
+ .sv-home-actions{gap:7px}
+ .sv-home-actions .sv-command-row{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .sv-home-actions .sv-command-row button{width:100%;min-width:0}
+ .sv-home-actions>button{flex:1}
+ .sv-home-lower{grid-template-columns:1fr;gap:22px}
+ .sv-home-allocation,.sv-home-cashflow{padding-bottom:19px;border-bottom:1px solid var(--line)}
+ .sv-account-row{grid-template-columns:minmax(0,1fr) auto 12px;gap:8px;padding:14px 0}
+ .sv-account-symbol{width:31px;height:31px}
+ .sv-account-trailing strong{font-size:12px}
+}
+@media(max-width:360px){.sv-account-copy small{max-width:145px}.sv-account-trailing strong{font-size:11px}}
