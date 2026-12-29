@@ -1,4 +1,4 @@
-const CACHE_NAME = "sovereign-v347-black-charts";
+const CACHE_NAME = "sovereign-v348-black-holdings";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 const FILES = ["./","./index.html","./sovereign-core.css?v=14","./script.js?v=275","./finance-v196.js?v=354","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
 async function cacheResource(cache,url){
