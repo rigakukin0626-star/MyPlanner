@@ -525,3 +525,24 @@ dialog.fin-dialog footer button[type="submit"]{
 dialog.fin-dialog footer button:not([type="submit"]){
   background:#242424!important;color:#f1f1f1!important;
 }
+
+
+/* Release 14 — remove the silver filled area behind net-worth charts */
+#financeRoot .sv-home-chart,
+#financeRoot .sv-chart-section,
+#financeRoot .fin-chart-card,
+#financeRoot .fin-chart-wrap,
+#financeRoot .fin-chart-container,
+#financeRoot .fin-chart-plot,
+#financeRoot .fin-daily-chart-wrap{
+  background:#000!important;
+  box-shadow:none!important;
+}
+#financeRoot svg.fin-daily-svg,
+#financeRoot svg.fin-native-chart{
+  background:#000!important;
+}
+#financeRoot .fin-daily-area{
+  fill:none!important;
+  opacity:0!important;
+}
