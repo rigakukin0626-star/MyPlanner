@@ -1586,7 +1586,7 @@ function bind(){
   value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
   // Keep the selected value directly above its point, moving with the curve.
   const labelX=Math.max(L+48,Math.min(R-48,selected.x));
-  const labelY=Math.max(20,selected.y-14);
+  const labelY=18;
   value.setAttribute('x',String(labelX));
   value.setAttribute('y',String(labelY));
   value.setAttribute('text-anchor','middle');
