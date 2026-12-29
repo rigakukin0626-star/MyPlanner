@@ -1726,18 +1726,18 @@ body[data-active-page="finance"]:has(#financeRoot .sv-home-layout) #pageFinance{
 /* Release 458 — transaction entry uses the same native dialog layout as edit holding. */
 
 
-/* Release 464 — account page uses native vertical scrolling; overview viewport lock stays scoped to overview only. */
+/* Release 465 — account page is a fixed, non-scrollable viewport, matching overview behavior. */
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout){
- height:auto!important;min-height:100svh!important;overflow-x:hidden!important;overflow-y:auto!important;
- overscroll-behavior-y:contain!important;touch-action:pan-y!important;
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important;
 }
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout)>.app-shell{
- height:auto!important;min-height:100svh!important;overflow:visible!important;
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
 }
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #appMain,
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #pageFinance,
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #financeRoot,
 body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) .sv-wallet-layout{
- height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
- overscroll-behavior-y:contain!important;touch-action:pan-y!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ overscroll-behavior:none!important;touch-action:pan-x!important;
 }
