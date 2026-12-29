@@ -1474,3 +1474,23 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-cashflow-layout>.fin-cashflow-line-chart{margin-top:0!important}
 @media(max-width:420px){#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend{margin-left:52px}}
 
+
+
+/* Release 81 — suppress native text-selection and copy callouts throughout the app. */
+html,body,body *{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+input,textarea,select{
+ -webkit-user-select:none!important;
+ user-select:none!important;
+ -webkit-touch-callout:none!important;
+}
+/* The daily income/expense chart has no trailing divider. */
+#financeRoot .fin-cashflow-line-chart,
+#financeRoot .fin-cashflow-line-chart.fin-card{
+ border:0!important;
+ border-bottom:0!important;
+ box-shadow:none!important;
+}
