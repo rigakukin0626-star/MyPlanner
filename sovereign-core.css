@@ -924,3 +924,24 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .fin-entry{padding:9px 0!important}
 }
 
+
+
+/* Release 51 — remove investment summary metadata and restore the full holdings heading. */
+#financeRoot .sv-invest-layout .fin-invest-summary-meta{display:none!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-section-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;min-width:0!important;overflow:visible!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-section-title h2{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ width:auto!important;max-width:none!important;overflow:visible!important;
+ clip:auto!important;clip-path:none!important;white-space:nowrap!important;
+ text-overflow:clip!important;color:#f5f5f5!important;
+ font-size:17px!important;font-weight:550!important;line-height:1.35!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-section-title .fin-small{
+ flex:0 0 auto!important;white-space:nowrap!important;
+}
+@media(max-width:380px){
+ #financeRoot .sv-invest-layout .sv-invest-secondary .fin-section-title h2{font-size:16px!important}
+}
