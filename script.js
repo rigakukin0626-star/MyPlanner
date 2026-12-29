@@ -90,6 +90,11 @@ function applyLanguage(){
   const el=$(id);if(el)el.textContent=values[idx];
  }
  updateWelcomeLanguage();
+ // Keep both navigation bars in sync with the selected interface language.
+ const navLabels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","収支"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
+ ["tabOverviewLabel","tabAccountsLabel","tabInvestLabel","tabCashflowLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=navLabels[i]});
+ const settingsLabel=$("settingsTitle");if(settingsLabel)settingsLabel.textContent=({zh:"设置",ja:"設定",en:"Settings"}[uiLanguage]);
+ window.MyPlannerFinance?.setLanguage(uiLanguage);
  // applyLanguage also runs during startup before the chat module initializes.
  if(window.myPlannerChatReady)updateChatLanguage();
  window.chatRefreshLocalizedViews?.();
@@ -576,7 +581,7 @@ function openEdit(id){const task=tasks.find(t=>String(t.id)===String(id));if(!ta
 $("editForm").addEventListener("submit",e=>{e.preventDefault();const task=tasks.find(t=>t.id===editingId);if(!task)return;if($("editRepeat").value!=="none"&&!$("editReminder").value){alert(tr("繰り返し通知には日時が必要です。","重复提醒必须设置提醒时间","Choose a reminder time for recurring tasks."));return;}if(!$("editText").value.trim()||(!$("editDate").value&&!$("editReminder").value)){alert(tr("内容と予定日を確認してください。","请填写内容和长期预定日期。","Enter a title and a date for long-term plans."));return;}task.text=$("editText").value.trim();task.date=$("editDate").value||null;task.priority=$("editPriority").value;task.reminderAt=$("editReminder").value?(task.date===null?longTermMidnight($("editReminder").value):new Date($("editReminder").value).toISOString()):null;task.repeat=$("editRepeat").value;if(!saveTasks(taskEditBase))return;taskEditBase=null;editDialog.close();showLongTerm=task.date===null;if(task.date)selectedDate=task.date;render();updateLongTermFormMode()});
 function closeEdit(){editDialog.close();editingId=null;taskEditBase=null}$("closeDialog").addEventListener("click",closeEdit);$("cancelEdit").addEventListener("click",closeEdit);
 $("prevMonth").addEventListener("click",()=>{viewMonth.setMonth(viewMonth.getMonth()-1);renderCalendar()});$("nextMonth").addEventListener("click",()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCalendar()});$("taskTabs").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;filter=btn.dataset.filter;updateTabs();renderTasks()});function updateTabs(){document.querySelectorAll("#taskTabs [data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===filter))}
-if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=454",{updateViaCache:"none"}).catch(console.error));
+if("serviceWorker"in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=461",{updateViaCache:"none"}).catch(console.error));
 
 $("languageSelect").addEventListener("change",e=>{
  languagePreference=e.target.value;
