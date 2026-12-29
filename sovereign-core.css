@@ -584,3 +584,6 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 
 /* Release 19 — keep the period selector compact like a single button */
 #financeRoot .fin-range-picker select{width:auto!important;min-width:54px!important;flex:0 0 auto!important}
+
+/* Release 20 — align chart period picker to the left */
+#financeRoot .fin-daily-toolbar{justify-content:flex-start!important}
