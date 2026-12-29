@@ -811,3 +811,12 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-period-return{display:flex!important;align-items:baseline!important;gap:10px!important;margin:0!important}
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-period-return strong{font-size:11px!important;line-height:1.35!important;font-weight:550!important}
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{margin-top:0!important;transform:scaleY(1.18)!important;transform-origin:top center!important;margin-bottom:34px!important}
+
+
+/* Release 45 — move investment P/L directly under portfolio market value and remove duplicate figures beneath the trend. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-invest-summary-stats{margin-top:8px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-invest-summary-meta{margin-top:9px!important;color:var(--muted)!important;font-size:10px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-value,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-chart-metric-row{display:none!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{margin-top:0!important;margin-bottom:0!important;transform:scaleY(1.18);transform-origin:top center}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title h2{font-size:14px!important;font-weight:560!important;letter-spacing:normal!important}
