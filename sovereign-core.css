@@ -1741,3 +1741,35 @@ body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) .sv-wallet-
  height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;
  overscroll-behavior:none!important;touch-action:pan-x!important;
 }
+
+
+/* Release 466 — keep the account viewport fixed and remove visible scrollbars from transaction sheets. */
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout){
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-x!important;
+}
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout)>.app-shell{
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+}
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #appMain,
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #pageFinance,
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) #financeRoot,
+body[data-active-page="finance"]:has(#financeRoot .sv-wallet-layout) .sv-wallet-layout{
+ height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;
+ overscroll-behavior:none!important;touch-action:pan-x!important;
+}
+dialog.fin-dialog,dialog.fin-dialog form{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow-x:hidden!important;
+}
+dialog.fin-dialog .fin-dialog-fields{
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+ overflow-x:hidden!important;scrollbar-width:none!important;
+}
+dialog.fin-dialog .fin-dialog-fields::-webkit-scrollbar,
+dialog.fin-dialog::-webkit-scrollbar,
+dialog.fin-dialog form::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+dialog.fin-dialog .fin-dialog-fields>*{min-width:0!important;max-width:100%!important}
+dialog.fin-dialog input,dialog.fin-dialog select,dialog.fin-dialog textarea{
+ box-sizing:border-box!important;max-width:100%!important;min-width:0!important;
+}
