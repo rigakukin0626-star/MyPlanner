@@ -592,7 +592,7 @@ function switchPlannerPage(page){
  if(document.body.dataset.activePage===page)return;
  if(!["tasks","finance","settings"].includes(page))page="tasks";
  document.querySelectorAll(".app-page").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
- document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.target===page));
+ document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.finPane ? page==="finance" && el.dataset.finPane==="overview" : el.dataset.target===page));
  document.body.dataset.activePage=page;
  document.body.classList.toggle("chat-open",page==="chat"&&!!(chatPeer||chatActiveGroup));
  if(page==="longterm"||page==="tasks"){
@@ -614,9 +614,9 @@ function switchPlannerPage(page){
  window.scrollTo({top:0,behavior:"instant"});
 }
 function updatePlannerTabLanguage(){
-  const labels={zh:["计划","财富","设置"],ja:["タスク","資産管理","設定"],en:["Tasks","Wealth","Settings"]}[uiLanguage];
-  ["tabTasksLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
- const title=$("settingsTitle");if(title)title.textContent=labels[4];
+  const labels={zh:["总览","账户","投资","现金流"],ja:["概要","口座","投資","収支"],en:["Overview","Accounts","Invest","Cash flow"]}[uiLanguage];
+  ["tabOverviewLabel","tabAccountsLabel","tabInvestLabel","tabCashflowLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
+ const title=$("settingsTitle");if(title)title.textContent=({zh:"设置",ja:"設定",en:"Settings"}[uiLanguage]);
  window.MyPlannerFinance?.setLanguage(uiLanguage);
  updateChatLanguage();
 }
