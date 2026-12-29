@@ -581,3 +581,6 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-range-picker select option{background:#000;color:#fff}
 #financeRoot .fin-range-picker b{position:absolute;right:10px;pointer-events:none;color:#aaa;font-size:12px}
 #financeRoot .fin-daily-crosshair[hidden],#financeRoot .fin-daily-crosshair[style*="display: none"]{display:none!important}
+
+/* Release 19 — keep the period selector compact like a single button */
+#financeRoot .fin-range-picker select{width:auto!important;min-width:54px!important;flex:0 0 auto!important}
