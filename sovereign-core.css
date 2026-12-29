@@ -120,3 +120,8 @@ button,.button,.auth-buttons button,.account-username-row button,
 #financeRoot .sv-subpage-tools button{
  border-radius:2px!important;
 }
+
+
+/* Release 7 — remove the redundant opening identity and local-storage notice */
+body.minimal-ui>.app-shell>.topbar{display:none!important}
+.storage-note{display:none!important}
