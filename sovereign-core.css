@@ -1474,25 +1474,3 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-cashflow-layout>.fin-cashflow-line-chart{margin-top:0!important}
 @media(max-width:420px){#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend{margin-left:52px}}
 
-
-/* Release 84 — remove the cash-flow chart divider and show scrub details below the plot. */
-#financeRoot .fin-cashflow-line-chart,
-#financeRoot .fin-cashflow-line-chart.fin-card{border:0!important;border-bottom:0!important;box-shadow:none!important;background:#000!important}
-#financeRoot .fin-cashflow-line-chart:after,
-#financeRoot .fin-cashflow-line-chart:before{display:none!important;border:0!important;box-shadow:none!important}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;min-height:30px;margin:0;padding:4px 0 0 68px;border:0!important;background:#000;color:#f5f5f7;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip[hidden]{display:none!important}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-date{flex-basis:100%;color:#a3a3a6;font-size:11px}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-income{color:#ef626c;font-weight:600}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-expense{color:#35b779;font-weight:600}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-date,
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-income-value,
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-expense-value{display:none!important}
-@media(max-width:420px){#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip{padding-left:52px}}
-
-
-/* Release 85 — force cash-flow scrub information into the reserved row below the chart. */
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:3!important;min-height:34px!important}
-#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip[hidden]{display:none!important}
-#financeRoot .fin-cashflow-line-chart{border-bottom:0!important}
-#financeRoot .fin-cashflow-line-chart>.fin-daily-plot{border-bottom:0!important;box-shadow:none!important}
