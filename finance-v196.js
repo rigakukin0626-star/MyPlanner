@@ -1052,7 +1052,24 @@ function render(){
  const allocationInvest=allocationTotal>0&&accountKnown?holdingsValue/allocationTotal*100:0;
  const month=nativeMonthData(),monthNet=month.income-month.expense;
  const recentTransactions=entries(4,null,true);
- const overviewAllocation='<section class="sv-overview-card sv-allocation-card"><div class="sv-card-heading"><div><small>ASSET ALLOCATION</small><h2>'+chartString('资产配置','資産配分','Asset allocation')+'</h2></div><button type="button" data-fin-pane="manage">'+chartString('账户详情 ↗','口座詳細 ↗','Accounts ↗')+'</button></div><div class="sv-allocation-total"><strong>'+currencyMoney(x.assets)+'</strong><small>'+chartString('总资产','総資産','TOTAL ASSETS')+'</small></div><div class="sv-allocation-track"><i style="width:'+allocationCash.toFixed(2)+'%"></i><b style="width:'+allocationInvest.toFixed(2)+'%"></b></div><div class="sv-allocation-legend"><span><i></i>'+chartString('账户资产','口座資産','Accounts')+' <b>'+(accountKnown?currencyMoney(accountValue):'—')+'</b></span><span><i></i>'+chartString('证券投资','証券投資','Investments')+' <b>'+currencyMoney(holdingsValue)+'</b></span></div></section>';
+ const homeRingRadius=48,homeRingCircumference=2*Math.PI*homeRingRadius;
+ const homeAllocationSegments=accountKnown&&allocationTotal>0?[
+  {label:chartString('账户资产','口座資産','Accounts'),value:accountValue,share:allocationCash,color:'#f2f2f2'},
+  {label:chartString('证券投资','証券投資','Investments'),value:holdingsValue,share:allocationInvest,color:'#777777'}
+ ].filter(item=>item.value>0):[];
+ let homeRingOffset=0;
+ const homeRingSvg=homeAllocationSegments.map(item=>{
+  const length=item.share/100*homeRingCircumference,offset=homeRingOffset;homeRingOffset+=length;
+  return '<circle cx="62" cy="62" r="'+homeRingRadius+'" fill="none" stroke="'+item.color+'" stroke-width="12" stroke-dasharray="'+length.toFixed(3)+' '+(homeRingCircumference-length).toFixed(3)+'" stroke-dashoffset="'+(-offset).toFixed(3)+'" transform="rotate(-90 62 62)"/>';
+ }).join("");
+ const homeAllocationLegend=homeAllocationSegments.map(item=>
+  '<div class="sv-allocation-donut-row"><i style="background:'+item.color+'"></i><span>'+item.label+'</span><b>'+item.share.toFixed(1)+'%</b><small>'+currencyMoney(item.value)+'</small></div>'
+ ).join("");
+ const overviewAllocation='<section class="sv-overview-card sv-allocation-card"><div class="sv-card-heading"><div><small>ASSET ALLOCATION</small><h2>'+chartString('资产配置','資産配分','Asset allocation')+'</h2></div><button type="button" data-fin-pane="manage">'+chartString('账户详情 ↗','口座詳細 ↗','Accounts ↗')+'</button></div>'+
+  '<div class="sv-allocation-donut-content">'+
+  (homeAllocationSegments.length?'<div class="sv-allocation-donut-wrap"><svg class="sv-allocation-donut" viewBox="0 0 124 124" role="img" aria-label="'+chartString('账户资产与证券投资占比，合计100%','口座資産と証券投資の構成比、合計100%','Accounts and investments allocation, total 100%')+'"><circle cx="62" cy="62" r="'+homeRingRadius+'" fill="none" stroke="#292929" stroke-width="12"/>'+homeRingSvg+'</svg><div class="sv-allocation-donut-center"><small>100%</small><strong>'+currencyMoney(allocationTotal)+'</strong></div></div>'+
+  '<div class="sv-allocation-donut-legend">'+homeAllocationLegend+'</div>':'<div class="sv-allocation-donut-empty">'+chartString('暂无可计算的资产配置','資産配分を計算できるデータがありません','No allocation data available')+'</div>')+
+  '</div></section>';
  const overviewMetrics='<section class="sv-overview-card sv-performance-card"><div class="sv-card-heading"><div><small>MONTHLY POSITION</small><h2>'+chartString('本月现金流','今月のキャッシュフロー','Monthly cash flow')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('查看全部 ↗','すべて表示 ↗','View all ↗')+'</button></div><div class="sv-cashflow-pair"><div><small>'+t('income')+'</small><strong class="fin-positive">+'+currencyMoney(month.income)+'</strong></div><div><small>'+t('expense')+'</small><strong>−'+currencyMoney(month.expense)+'</strong></div></div><div class="sv-month-net"><span>'+chartString('本月结余','今月の収支','NET THIS MONTH')+'</span><b class="'+(monthNet>=0?'fin-positive':'is-loss')+'">'+(monthNet>0?'+':'')+currencyMoney(monthNet)+'</b></div></section>';
  const overviewLinks='<section class="sv-overview-card sv-shortcuts-card"><div class="sv-card-heading"><div><small>QUICK ACCESS</small><h2>'+chartString('快捷操作','クイックアクセス','Quick access')+'</h2></div></div>'+quickActions+'<div class="sv-module-list">'+navItems.slice(1).map(v=>'<button type="button" data-fin-pane="'+v[0]+'"><span class="sv-module-no">'+v[2]+'</span><span class="sv-module-name">'+v[1]+'</span><span class="sv-module-arrow">↗</span></button>').join('')+'</div></section>';
  const homeContent='<div class="sv-home-layout">'+
