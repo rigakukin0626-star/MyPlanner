@@ -276,7 +276,7 @@ async function refreshAuthUI(){
   currentUser=session?.user||null;
   activateTaskOwner(currentUser?.id||null);
   if(previousUserId!==currentUser?.id){
-   delivery.closePhotos();const preview=$("chatPhotoPreview");if(preview){preview.hidden=true;preview.querySelector("img")?.removeAttribute("src")};delivery.bindDraft(false,null);delivery.bindDraft(true,null);chatConfirmedCache=[];chatPending.clear();chatLastSignature="";void delivery.activate(currentUser?.id||null).catch(console.warn);
+   delivery.closePhotos();const preview=$("chatPhotoPreview");if(preview){preview.hidden=true;preview.querySelector("img")?.removeAttribute("src")};delivery.bindDraft(false,null);delivery.bindDraft(true,null);chatConfirmedCache=[];chatPending.clear();chatLastSignature="";
    chatRevokeImageBlobUrls();chatImageUrlCache.clear();chatImageUrlRequests.clear();chatClearMediaWarmup();
    groupListSignature="";groupListLastLoaded=0;groupLastSignature="";
    if(chatActiveGroup)groupClose();
@@ -292,7 +292,7 @@ async function refreshAuthUI(){
   $("resetNotificationsBtn").hidden = !currentUser;
   showWelcomeAuth();
   updateCloudSyncSummary();
-  if(currentUser){if(document.body.dataset.activePage==="chat"){if(chatMode==="group"){groupShowCachedList();groupLoadList(true).catch(console.error)}else{chatShowCachedFriends();loadChatFriends().catch(console.error)}}try{await loadCloudTasks();}catch(e){console.error(e);setAuthStatus(tr("読み込み失敗：","云端读取失败：","Cloud load failed: ")+e.message);}const warmUser=currentUser?.id;if(warmUser)setTimeout(()=>{if(currentUser?.id===warmUser)groupWarmListCache().catch(console.warn)},500)}
+  if(currentUser){if(document.body.dataset.activePage==="chat"){if(chatMode==="group"){groupShowCachedList();groupLoadList(true).catch(console.error)}else{chatShowCachedFriends();loadChatFriends().catch(console.error)}}try{await loadCloudTasks();}catch(e){console.error(e);setAuthStatus(tr("読み込み失敗：","云端读取失败：","Cloud load failed: ")+e.message);}}
   else{cloudReady=false;setAuthStatus(tr("未ログインです。タスクはこの端末に保存されます。","尚未登录。当前任务保存在本设备；登录后可同步。","Not signed in. Tasks are saved on this device; sign in to sync."))}
 }
 const welcomeTranslations={
@@ -457,7 +457,7 @@ navigator.serviceWorker?.addEventListener("message",event=>{
 });
 window.addEventListener("pageshow",()=>{
  if(location.hash==="#chat"){
-  switchPlannerPage("chat");
+  switchPlannerPage("tasks");
   if(currentUser)chatRefreshAfterReconnect();
  }
  updatePushSupportHint();
@@ -590,7 +590,7 @@ applyLanguage();refreshAuthUI();
 function switchPlannerPage(page){
  if(refreshPlannerDay())render();
  if(document.body.dataset.activePage===page)return;
- if(!["tasks","chat","finance","settings"].includes(page))page="tasks";
+ if(!["tasks","finance","settings"].includes(page))page="tasks";
  document.querySelectorAll(".app-page").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.target===page));
  document.body.dataset.activePage=page;
@@ -609,13 +609,13 @@ function switchPlannerPage(page){
   if(financeRoot&&destination&&financeRoot.parentElement!==destination)destination.append(financeRoot);
   window.MyPlannerFinance?.render();
  }
- if(page==="settings"&&currentUser)chatLoadMyUsername();
+
  if(page==="chat"){if(!chatPeer&&!chatActiveGroup){if(chatMode==="group")groupShowCachedList();else chatShowCachedFriends()}if(chatActiveGroup){if(Date.now()-groupMessageLastFetched>2500)groupLoadMessages()}else if(chatPeer){loadChatMessages();chatMarkRead()}else if(chatMode==="group")groupLoadList();else if(Date.now()-chatFriendsLastLoaded>9500)loadChatFriends();}
  window.scrollTo({top:0,behavior:"instant"});
 }
 function updatePlannerTabLanguage(){
- const labels={zh:["任务","聊天","财富","设置"],ja:["タスク","チャット","資産管理","設定"],en:["Tasks","Chat","Wealth","Settings"]}[uiLanguage];
- ["tabTasksLabel","tabChatLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
+  const labels={zh:["计划","财富","设置"],ja:["タスク","資産管理","設定"],en:["Tasks","Wealth","Settings"]}[uiLanguage];
+  ["tabTasksLabel","tabFinanceLabel","tabSettingsLabel"].forEach((id,i)=>{const el=$(id);if(el)el.textContent=labels[i]});
  const title=$("settingsTitle");if(title)title.textContent=labels[4];
  window.MyPlannerFinance?.setLanguage(uiLanguage);
  updateChatLanguage();
@@ -631,7 +631,7 @@ function initPlannerPages(){
  document.querySelectorAll(".bottom-tabs .tab").forEach(btn=>btn.addEventListener("click",()=>switchPlannerPage(btn.dataset.target)));
  const picker=$("languageSelect");if(picker)picker.addEventListener("change",()=>queueMicrotask(updatePlannerTabLanguage));
  updatePlannerTabLanguage();
- switchPlannerPage("chat");
+ switchPlannerPage("tasks");
 }
 // Initialize the page shell after chat state and event handlers have been declared.
 
