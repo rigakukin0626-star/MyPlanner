@@ -679,3 +679,12 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Release 27 — true black capsule trade button. */
 #financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action{display:block!important;width:100%!important;min-height:44px!important;margin-top:12px!important;padding:11px 22px!important;border:0!important;border-radius:9999px!important;background:#000!important;background-color:#000!important;color:#fff!important;font-size:13px!important;font-weight:600!important;letter-spacing:.02em!important;box-shadow:none!important;}
 #financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:hover,#financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:active{border:0!important;border-radius:9999px!important;background:#000!important;background-color:#000!important;color:#fff!important;}
+
+/* Release 28 — place chart period selector beside the return metric */
+#financeRoot .fin-chart-metric-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;margin:2px 0 8px}
+#financeRoot .fin-chart-metric{display:flex;align-items:center;min-width:0;flex:1}
+#financeRoot .fin-chart-metric .fin-period-return{display:flex;align-items:baseline;gap:10px;margin:0}
+#financeRoot .fin-chart-metric .fin-daily-delta{display:block;margin:0}
+#financeRoot .fin-chart-metric-row .fin-range-picker{flex:none;margin-left:auto}
+#financeRoot .fin-daily-plot{margin-top:0}
+@media(max-width:420px){#financeRoot .fin-chart-metric-row{gap:7px}#financeRoot .fin-chart-metric .fin-period-return{gap:7px}#financeRoot .fin-chart-metric-row .fin-range-picker{padding:0 8px}}
