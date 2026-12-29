@@ -1426,3 +1426,34 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout>.sv-home-recent{
  padding-top:10px!important;
 }
+
+/* Release 78 — cash flow dashboard: monthly net, trend, categories and ledger. */
+#financeRoot .sv-cashflow-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;min-width:0}
+#financeRoot .sv-cashflow-hero{min-width:0;padding:0 0 18px;border-bottom:1px solid var(--line)}
+#financeRoot .sv-cashflow-hero-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#financeRoot .sv-cashflow-hero-head>div{display:flex;flex-direction:column;gap:3px}
+#financeRoot .sv-cashflow-hero-head small{font-size:9px;letter-spacing:.14em;color:var(--muted)}
+#financeRoot .sv-cashflow-hero-head span{font-size:10px;color:var(--muted)}
+#financeRoot .sv-cashflow-hero-head button{padding:5px 0;border:0;background:transparent;color:var(--muted);font-size:10px}
+#financeRoot .sv-cashflow-net{display:block;margin:8px 0 15px;font-size:clamp(30px,7vw,42px);line-height:1.1;font-weight:520;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#financeRoot .sv-cashflow-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#financeRoot .sv-cashflow-metrics>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+#financeRoot .sv-cashflow-metrics small{font-size:10px;color:var(--muted)}
+#financeRoot .sv-cashflow-metrics b{font-size:16px;font-weight:540;white-space:nowrap;font-variant-numeric:tabular-nums}
+#financeRoot .sv-cashflow-actions{display:flex;gap:9px;margin-top:15px}
+#financeRoot .sv-cashflow-actions .fin-action{min-height:34px}
+#financeRoot .sv-cashflow-trend{min-width:0}
+#financeRoot .sv-cashflow-trend>.fin-card{margin:0;padding:0;border:0}
+#financeRoot .sv-cashflow-trend .fin-section-title{margin-bottom:8px}
+#financeRoot .sv-cashflow-trend .fin-bars{min-height:116px;padding:8px 0}
+#financeRoot .sv-cashflow-trend .fin-month-column{gap:7px}
+#financeRoot .sv-cashflow-bottom{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
+#financeRoot .sv-cashflow-bottom>section{min-width:0}
+#financeRoot .sv-cashflow-bottom>.fin-card{margin-bottom:0}
+#financeRoot .sv-cashflow-bottom .fin-section-title{margin-bottom:8px}
+@media(max-width:680px){
+ #financeRoot .sv-cashflow-layout{gap:19px}
+ #financeRoot .sv-cashflow-bottom{grid-template-columns:minmax(0,1fr);gap:22px}
+ #financeRoot .sv-cashflow-net{font-size:34px}
+ #financeRoot .sv-cashflow-bottom>.fin-card{margin-bottom:0}
+}
