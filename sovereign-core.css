@@ -705,3 +705,12 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-month-legend span{display:inline-flex;align-items:center;gap:5px}
 #financeRoot .fin-month-legend span:first-child i{background:#f04444}
 #financeRoot .fin-month-legend span:last-child i{background:#35b56a}
+
+
+/* Release 31 — consistent cash-flow colors and shared category-budget cards. */
+#financeRoot .fin-cashflow-income{color:#f04444!important}
+#financeRoot .fin-cashflow-expense{color:#35b56a!important}
+#financeRoot .fin-month-detail .fin-stats>div:first-child b{color:#f04444!important}
+#financeRoot .fin-month-detail .fin-stats>div:last-child b{color:#35b56a!important}
+#financeRoot .fin-month-budget-section .sv-budget-row{width:100%;margin:0 0 10px;text-align:left}
+#financeRoot .fin-month-budget-section .sv-budget-row .sv-budget-track{display:block}
