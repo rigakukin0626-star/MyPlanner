@@ -542,7 +542,8 @@ function historyCard(kind){
  }
  const points=[...sampled.values()];
  const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"]];
- const periods=rangeOptions.map(([value,label])=>'<button type="button" data-fin-chart-range="'+rangeKey+'" data-range="'+value+'" class="'+(range===value?"active":"")+'">'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</button>').join("");
+ const selectedRange=rangeOptions.find(([value])=>value===range)?.[1]||"1年";
+ const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="'+rangeKey+'" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+rangeOptions.map(([value,label])=>'<option value="'+value+'" '+(range===value?"selected":"")+'>'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
@@ -601,7 +602,7 @@ function historyCard(kind){
    (investing
     ?'<g class="fin-daily-investment-zones"><g fill="url(#finDailyProfitArea-'+chartId+')">'+coloredValueAreas.profit+'</g><g fill="url(#finDailyLossArea-'+chartId+')">'+coloredValueAreas.loss+'</g></g><path d="'+coloredValuePaths.profit+'" fill="none" stroke="#ef626c" stroke-width="2.2" stroke-linejoin="miter"/><path d="'+coloredValuePaths.loss+'" fill="none" stroke="#35b779" stroke-width="2.2" stroke-linejoin="miter"/>'
     :'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+' '+dots+
-   '<g class="fin-daily-crosshair" hidden><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-100" width="300" height="124" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-76">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-49">市值 ¥251,683</text><text class="fin-daily-tooltip-profit" x="-130" y="-22">收益 +¥51,683</text><text class="fin-daily-tooltip-change" x="-130" y="5">当日增长率 +0.50%</text></g></g>'+
+   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-150" y="-100" width="300" height="124" rx="14"/><text class="fin-daily-tooltip-date" x="-130" y="-76">2026/11/14</text><text class="fin-daily-tooltip-value" x="-130" y="-49">市值 ¥251,683</text><text class="fin-daily-tooltip-profit" x="-130" y="-22">收益 +¥51,683</text><text class="fin-daily-tooltip-change" x="-130" y="5">当日增长率 +0.50%</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
@@ -1558,9 +1559,13 @@ function action(what,value){
 }
 function bind(){
  const financeRoot=document.getElementById('financeRoot');
- financeRoot?.addEventListener('change',e=>{if(e.target?.name==='recordCurrency'){ensurePrefs();doc.preferences.record=e.target.value;save()}});
+ financeRoot?.addEventListener('change',e=>{
+  if(e.target?.name==='recordCurrency'){ensurePrefs();doc.preferences.record=e.target.value;save();return}
+  const rangeSelect=e.target.closest?.('select[data-fin-chart-range]');
+  if(rangeSelect){chartRanges[rangeSelect.dataset.finChartRange]=rangeSelect.value;hideChartCrosshair?.();render()}
+ });
  let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false,chartPressLastPoint=null;
- const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;chartPressTarget?.querySelector('.fin-daily-crosshair')?.setAttribute('hidden','');chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
+ const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;const group=chartPressTarget?.querySelector('.fin-daily-crosshair');if(group){group.setAttribute('hidden','');group.style.display='none'}chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
  const updateChartCrosshair=(svg,event)=>{
   const data=svg.dataset.finChartPoints;if(!data)return;
   let points;try{points=JSON.parse(data)}catch{return}if(!points.length)return;
@@ -1571,7 +1576,7 @@ function bind(){
   const x=Math.max(L,Math.min(R,local.x));
   let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
   const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
-  group.removeAttribute('hidden');
+  group.removeAttribute('hidden');group.style.display='inline';
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
@@ -1634,7 +1639,6 @@ function bind(){
   if(e.target.closest?.('.fin-daily-svg'))e.preventDefault();
  },true);
  financeRoot?.addEventListener('click',e=>{
-  const rangeButton=e.target.closest('[data-fin-chart-range]');if(rangeButton){chartRanges[rangeButton.dataset.finChartRange]=rangeButton.dataset.range;hideChartCrosshair();render();return}
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
