@@ -565,3 +565,10 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot button:not(.button-primary):not([type="submit"]):not(.tab),#pageSettings button:not(.button-primary),#financeRoot .button:not(.button-primary),#financeRoot .fin-small,#financeRoot .sv-subpage-tools button,#financeRoot .sv-budget-month,#financeRoot .sv-budget-section-head>button,#financeRoot .sv-budget-empty button,#financeRoot .sv-home-actions .sv-command-row button,dialog.fin-dialog footer button:not([type="submit"]),dialog.fin-dialog header button{background:#000!important;background-color:#000!important}
 #financeRoot .sv-allocation-track,#financeRoot .fin-category>i,#financeRoot .sv-budget-track{background:#000!important}
 #financeRoot .fin-daily-area{fill:none!important;opacity:0!important}
+
+/* Release 17 — chart range selector and finance gain/loss colors */
+#financeRoot .fin-daily-toolbar{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px}
+#financeRoot .fin-daily-toolbar button{flex:1 0 0;min-width:0;min-height:36px;padding:7px 5px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:#000!important;color:#aeb0b5;font-size:12px;white-space:nowrap}
+#financeRoot .fin-daily-toolbar button.active{background:#fff!important;color:#000!important;border-color:#fff!important;font-weight:700}
+#financeRoot .fin-daily-delta.positive,#financeRoot .fin-period-return .positive{color:#ef626c!important}
+#financeRoot .fin-daily-delta.negative,#financeRoot .fin-period-return .negative{color:#35b779!important}
