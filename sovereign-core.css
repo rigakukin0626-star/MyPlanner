@@ -665,3 +665,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-holding-profit{color:#f04444!important}
 #financeRoot .sv-holding-loss{color:#35b56a!important}
 @media(max-width:360px){#financeRoot .sv-holding-card .fin-holding-prices,#financeRoot .sv-holding-card .fin-holding-totals{gap:8px}#financeRoot .sv-holding-card .fin-holding-prices>div+div{padding-left:8px}#financeRoot .sv-holding-card .fin-holding-prices strong{font-size:12px}#financeRoot .sv-holding-card .fin-holding-totals-right strong{font-size:13px}}
+
+/* Holding editor: compact black-and-white trade action */
+#financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action{display:block;width:100%;min-height:42px;margin-top:12px;padding:10px 16px;border:1px solid #fff!important;border-radius:12px!important;background:#000!important;background-color:#000!important;color:#fff!important;font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:none!important}
+#financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action:hover,#financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action:active{background:#171717!important;color:#fff!important;border-color:#fff!important}
