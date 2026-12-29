@@ -287,8 +287,10 @@ function cashFlowLineChart(){
  const xlabels=ticks.map(({p,i})=>'<text x="'+X(i).toFixed(2)+'" y="340" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'" class="fin-daily-label">'+p.date.slice(0,7).replace("-","/")+'</text>').join("");
  const options=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
  const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="cashflow" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(range===v?"selected":"")+'>'+chartString(l,v==="1y"?"1年":v==="all"?"全期間":l,v==="1y"?"1Y":v==="all"?"All":l)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
- const svg='<svg class="fin-daily-svg fin-cashflow-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
-  grid.join("")+'<path d="'+incomePath+'" fill="none" stroke="#ef626c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+expensePath+'" fill="none" stroke="#35b779" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xlabels+'</svg>';
+ const crosshairPoints=JSON.stringify(rows.map((p,i)=>({x:X(i),income:p.income,expense:p.expense,incomeY:axisY(p.income),expenseY:axisY(p.expense)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+ const svg='<svg class="fin-daily-svg fin-cashflow-svg" data-fin-chart-kind="cashflow" data-fin-chart-points="'+crosshairPoints+'" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
+  grid.join("")+'<path d="'+incomePath+'" fill="none" stroke="#ef626c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+expensePath+'" fill="none" stroke="#35b779" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+
+  '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="18" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="38" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
  const legend='<div class="fin-cashflow-line-legend"><span><i class="income"></i>'+t("income")+'</span><span><i class="expense"></i>'+t("expense")+'</span></div>';
  const note=rows.length===0?'<p class="fin-daily-empty">'+t("noData")+'</p>':svg;
  return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div>'+legend+'</section>';
@@ -1625,16 +1627,27 @@ function bind(){
   group.removeAttribute('hidden');group.style.display='inline';
   const line=group.querySelector('.fin-daily-crosshair-line');
   line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
-  const dot=group.querySelector('.fin-daily-crosshair-dot');
-  dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const value=group.querySelector('.fin-daily-tooltip-value');
-  value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
-  // Keep the selected value directly above its point, moving with the curve.
-  const labelX=Math.max(L+48,Math.min(R-48,selected.x));
-  const labelY=18;
-  value.setAttribute('x',String(labelX));
-  value.setAttribute('y',String(labelY));
-  value.setAttribute('text-anchor','middle');
+  const labelX=Math.max(L+52,Math.min(R-52,selected.x));
+  if(svg.dataset.finChartKind==="cashflow"){
+   const incomeDot=group.querySelector('.fin-cashflow-income-dot');
+   const expenseDot=group.querySelector('.fin-cashflow-expense-dot');
+   incomeDot.setAttribute('cx',selected.x);incomeDot.setAttribute('cy',selected.incomeY);
+   expenseDot.setAttribute('cx',selected.x);expenseDot.setAttribute('cy',selected.expenseY);
+   const incomeValue=group.querySelector('.fin-cashflow-income-value');
+   const expenseValue=group.querySelector('.fin-cashflow-expense-value');
+   incomeValue.textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');
+   expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
+   incomeValue.setAttribute('x',String(labelX));expenseValue.setAttribute('x',String(labelX));
+  }else{
+   const dot=group.querySelector('.fin-daily-crosshair-dot');
+   dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
+   const value=group.querySelector('.fin-daily-tooltip-value');
+   value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
+   // Keep the selected value directly above its point, moving with the curve.
+   value.setAttribute('x',String(labelX));
+   value.setAttribute('y','18');
+   value.setAttribute('text-anchor','middle');
+  }
  };
  financeRoot?.addEventListener('pointerdown',e=>{
   const svg=e.target.closest?.('.fin-daily-svg');
