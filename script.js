@@ -307,8 +307,8 @@ function updateWelcomeLanguage(){
  document.querySelector(".welcome-subtitle-primary").textContent=t("subtitlePrimary");
   document.querySelector(".welcome-subtitle-secondary").textContent=t("subtitleSecondary");
  $("welcomeLoginMode").textContent=t("login");$("welcomeRegisterMode").textContent=t("register");
- $("welcomeUsernameWrap").firstChild.textContent=t("username");
- $("welcomeUsername").placeholder=t("usernameHint");
+ 
+ 
  $("welcomeAuthForm").querySelector('label:has(#welcomeEmail)').firstChild.textContent=t("email");
  $("welcomeEmail").placeholder=t("emailHint");
  $("welcomeAuthForm").querySelector('label:has(#welcomePassword)').firstChild.textContent=t("password");
@@ -326,8 +326,10 @@ function showWelcomeAuth(){
 function setWelcomeMode(mode){
  welcomeMode=mode;
  const register=mode==="register";
- $("welcomeUsernameWrap").hidden=!register;
- $("welcomeUsername").required=register;
+ $("welcomeUsernameWrap").hidden=true;
+ $("welcomeUsername").required=false;
+ 
+ 
  $("welcomePassword").autocomplete=register?"new-password":"current-password";
  $("welcomeLoginMode").classList.toggle("active",!register);
  $("welcomeRegisterMode").classList.toggle("active",register);
@@ -339,18 +341,18 @@ $("welcomeRegisterMode").addEventListener("click",()=>setWelcomeMode("register")
 $("welcomeAuthForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const email=$("welcomeEmail").value.trim(),password=$("welcomePassword").value;
- const username=$("welcomeUsername").value.trim().toLowerCase();
- if(welcomeMode==="register"&&!/^[a-z0-9_]{3,20}$/.test(username)){$("welcomeStatus").textContent=welcomeText("invalid");return}
+ 
+ 
  const btn=$("welcomeSubmit");btn.disabled=true;
  $("welcomeStatus").textContent=welcomeMode==="register"?welcomeText("registering"):welcomeText("signingIn");
  try{
   if(welcomeMode==="register"){
-   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{username}}});
+   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{}}});
    if(error)throw error;
    if(data.session){
     currentUser=data.session.user;
-    const {error:nameError}=await supabaseClient.rpc("chat_set_username",{new_username:username});
-    if(nameError)$("welcomeStatus").textContent=welcomeText("nameFailed")+nameError.message;
+    
+    
     await refreshAuthUI();
    }else $("welcomeStatus").textContent=welcomeText("checkEmail");
   }else{
