@@ -1457,3 +1457,4 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-cashflow-net{font-size:34px}
  #financeRoot .sv-cashflow-bottom>.fin-card{margin-bottom:0}
 }
+\n\n/* Release 79 — overview keeps allocation full width after removing monthly cash flow and recent activity. */\n#financeRoot .sv-home-lower-single{grid-template-columns:minmax(0,1fr)!important}\n
