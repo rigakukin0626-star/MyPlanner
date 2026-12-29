@@ -145,21 +145,6 @@ async function refreshQuotes(force=false){
   }
  }
 }
-function marketStatus(){
- const quotes=doc.holdings.map(x=>liveQuote(x)).filter(Boolean);
- const count=quotes.length;
- const newest=count?quotes.reduce((a,b)=>Date.parse(a.asOf)>=Date.parse(b.asOf)?a:b):null;
- const message=liveBusy?chartString("正在同步行情","株価を確認中","Checking quotes"):
-  count?chartString(
-   "参考行情 "+count+" 项 · 截至 "+quoteClock(newest.asOf),
-   "参考株価 "+count+" 件 · "+quoteClock(newest.asOf),
-   count+" reference quotes · "+quoteClock(newest.asOf)):
-   (liveError||chartString("暂无可用行情，使用手动价格","株価未取得・手入力価格を使用","Quotes unavailable · manual prices"));
- const note=chartString("自动更新 · 行情可能延迟","自動更新 · 株価は遅延する場合があります","Auto updates · reference quotes may be delayed");
- return '<div class="fin-market-status" role="status">'+
-  '<span class="fin-market-status-dot'+(count?' has-quotes':'')+'" aria-hidden="true"></span>'+
-  '<span class="fin-market-status-copy"><span>'+h(message)+'</span><small>'+h(note)+'</small></span></div>';
-}
 
 const t=k=>translations[language]?.[k]||translations.en[k]||k;
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -817,7 +802,7 @@ function investmentSummary(){
  '<div class="fin-terminal-topline"><span><i></i>'+label('证券账户 · 投资组合','証券口座 · ポートフォリオ','BROKERAGE ACCOUNT · PORTFOLIO')+'</span><span>JPY / JPN</span></div>'+
  '<div class="fin-invest-summary-main"><small>'+label('投资总市值','投資評価額','PORTFOLIO MARKET VALUE')+'</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong><span>'+active+' '+label('项持仓','銘柄','POSITIONS')+' <b>·</b> '+label('全期间','全期間','ALL TIME')+'</span></div>'+
  '<div class="fin-invest-summary-stats"><div><small>'+label('持仓盈利','評価益','UNREALIZED GAINS')+'</small><strong class="'+(hasPnL&&grossProfitJPY>0?'is-profit':'is-neutral')+'">'+profitDisplay+'</strong></div><div><small>'+label('持仓亏损','評価損','UNREALIZED LOSSES')+'</small><strong class="'+(hasPnL&&grossLossJPY>0?'is-loss':'is-neutral')+'">'+lossDisplay+'</strong></div></div>'+
- '<div class="fin-terminal-foot"><span>'+label('估值按当前记录价格计算','登録価格に基づく評価額','Valuation based on recorded prices')+'</span><span>SOVEREIGN / 01</span></div></section>';
+ '</section>';
 }
 function portfolio(){
  const targetCurrency=selectedRecordCurrency();
@@ -1090,7 +1075,7 @@ function render(){
  '</div>';
  const content=home?homeContent:
   pane==='history'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
-  pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+marketStatus()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
+  pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
  root.innerHTML=header+nav+content;
