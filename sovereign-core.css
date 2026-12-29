@@ -674,3 +674,8 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Release 26 — keep the holding symbol and share count grouped on the left. */
 #financeRoot .sv-holding-card .fin-holding-identity{justify-content:flex-start!important;text-align:left!important;gap:10px!important}
 #financeRoot .sv-holding-card .fin-holding-name{align-items:flex-start!important;text-align:left!important;margin-right:auto}
+
+
+/* Release 27 — true black capsule trade button. */
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action{display:block!important;width:100%!important;min-height:44px!important;margin-top:12px!important;padding:11px 22px!important;border:0!important;border-radius:9999px!important;background:#000!important;background-color:#000!important;color:#fff!important;font-size:13px!important;font-weight:600!important;letter-spacing:.02em!important;box-shadow:none!important;}
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:hover,#financeRoot dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:active{border:0!important;border-radius:9999px!important;background:#000!important;background-color:#000!important;color:#fff!important;}
