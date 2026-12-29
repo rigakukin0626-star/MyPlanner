@@ -885,3 +885,10 @@ body::before,body::after,.app-shell::before,.app-shell::after,
  #pageFinance .sv-command-row{gap:8px!important}
  #pageChat .chat-panel{border-radius:21px!important}
 }
+/* Preserve native hidden-state behavior after normalizing list display. */
+#pageChat #chatFriends[hidden],
+#pageChat #chatGroups[hidden],
+#pageChat #chatInviteSection[hidden],
+#pageChat #chatGroupTools[hidden]{
+ display:none!important;
+}
