@@ -1306,3 +1306,15 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-daily-tooltip-date{font-size:11px!important;font-weight:400!important;fill:#a3a3a3!important;letter-spacing:0!important}
 #financeRoot .fin-daily-tooltip-value{font-size:16px!important;font-weight:550!important;fill:#f5f5f5!important;letter-spacing:0!important}
 #financeRoot .fin-daily-tooltip-profit,#financeRoot .fin-daily-tooltip-change{font-size:12px!important;font-weight:450!important;letter-spacing:0!important}
+
+
+/* Release 67 — Apple Stocks-style chart scrubbing: one value, one crosshair, no tooltip panel. */
+#financeRoot .fin-daily-crosshair-line{stroke:#a1a1a6!important;stroke-width:1.15!important;stroke-dasharray:none!important;opacity:.9!important}
+#financeRoot .fin-daily-crosshair-dot{fill:#fff!important;stroke:#000!important;stroke-width:1.5!important}
+#financeRoot .fin-daily-tooltip-value{fill:#f5f5f7!important;font-size:18px!important;font-weight:600!important;letter-spacing:-.025em!important}
+#financeRoot .fin-daily-crosshair-ring,
+#financeRoot .fin-daily-crosshair-principal,
+#financeRoot .fin-daily-crosshair-profit,
+#financeRoot .fin-daily-tooltip-date,
+#financeRoot .fin-daily-tooltip-profit,
+#financeRoot .fin-daily-tooltip-change{display:none!important}
