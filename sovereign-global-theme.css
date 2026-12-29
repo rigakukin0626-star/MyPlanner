@@ -704,3 +704,184 @@ body .bottom-tabs .tab:not(.active) .tab-icon,
 body .bottom-tabs .tab:not(.active)>span:last-child{
   color:#b1a994!important;
 }
+
+/* BLACK LABEL IX — consolidated layout and surface tokens. */
+:root{
+ --sv-bg:#08090a;
+ --sv-surface:#101112;
+ --sv-surface-raised:#151617;
+ --sv-metal:#cbb88f;
+ --sv-line:rgba(203,184,143,.17);
+ --sv-line-strong:rgba(203,184,143,.25);
+ --sv-text:#f0ede5;
+ --sv-muted:#aaa596;
+ --sv-radius-card:22px;
+ --sv-gap:12px;
+}
+html,html[data-theme="dark"],html[data-theme="light"],body,body.minimal-ui,
+.app-shell,#appMain,.app-page,#pageChat,#pageFinance{
+ background-color:var(--sv-bg)!important;
+ background-image:none!important;
+}
+body::before,body::after,.app-shell::before,.app-shell::after,
+#appMain::before,#appMain::after,#pageChat::before,#pageChat::after,
+#pageFinance::before,#pageFinance::after{
+ content:none!important;display:none!important;background:none!important;
+ background-image:none!important;box-shadow:none!important;filter:none!important;
+}
+.topbar{
+ background:var(--sv-bg)!important;background-image:none!important;
+ border-bottom:1px solid var(--sv-line)!important;
+}
+.bottom-tabs{
+ background:#0b0c0d!important;background-image:none!important;
+ border:1px solid var(--sv-line-strong)!important;
+ box-shadow:0 14px 36px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.025)!important;
+}
+.bottom-tabs .tab:not(.active),
+.bottom-tabs .tab:not(.active) .tab-icon,
+.bottom-tabs .tab:not(.active)>span:last-child{
+ background:transparent!important;background-image:none!important;
+ color:#b8b09e!important;
+}
+
+/* Chat list is clipped by the same rounded frame as its parent. */
+#pageChat,#pageChat .chat-panel{
+ min-width:0!important;width:100%!important;max-width:100%!important;
+ background:var(--sv-bg)!important;background-image:none!important;
+}
+#pageChat .chat-panel{
+ box-sizing:border-box!important;overflow:hidden!important;
+ border:1px solid var(--sv-line-strong)!important;
+ border-radius:24px!important;padding:0!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.32)!important;
+}
+#pageChat .chat-app-header{
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ margin:0!important;border-radius:0!important;
+ background:#101112!important;background-image:none!important;
+ border:0!important;border-bottom:1px solid var(--sv-line)!important;
+}
+#pageChat :is(#chatFriends,#chatGroups,.chat-friends){
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:8px 10px 12px!important;
+ overflow:hidden!important;border:0!important;border-radius:0 0 23px 23px!important;
+ background:#0b0c0d!important;background-image:none!important;
+ box-shadow:none!important;
+}
+#pageChat :is(#chatFriends,#chatGroups,.chat-friends)>.chat-friend{
+ box-sizing:border-box!important;display:flex!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:4px 0!important;flex:0 0 auto!important;
+ border:1px solid rgba(203,184,143,.14)!important;
+ border-radius:16px!important;background:#101112!important;
+ background-image:none!important;box-shadow:none!important;
+}
+#pageChat .chat-friend :is(.chat-friend-info,.chat-friend-meta){min-width:0!important}
+#pageChat .chat-friend :is(strong,small){overflow-wrap:anywhere}
+#pageChat :is(#chatFriends,#chatGroups) .chat-friend:last-child{margin-bottom:0!important}
+#pageChat :is(.chat-group-tools,.chat-group-invite-panel,.chat-group-members,
+#chatInviteSection,#chatGroupTools){
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;margin:0!important;overflow:hidden!important;
+ background:#111211!important;background-image:none!important;
+ color:var(--sv-text)!important;border:1px solid var(--sv-line-strong)!important;
+ border-radius:18px!important;box-shadow:0 18px 42px rgba(0,0,0,.58)!important;
+}
+#pageChat :is(.chat-group-tools,.chat-group-invite-panel,.chat-group-members) *{
+ border-color:var(--sv-line)!important;
+}
+#pageChat :is(.chat-group-tools,.chat-group-invite-panel,.chat-group-members) :is(p,small,label,span){
+ color:#c2bcad!important;
+}
+
+/* Wealth and brokerage: prevent grid children from crossing card boundaries. */
+#pageFinance,#financeRoot,.sv-pane-layout,.sv-invest-layout,
+.sv-invest-primary,.sv-invest-secondary,.sv-overview-grid,
+.sv-overview-primary,.sv-overview-aside{
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+}
+#pageFinance :is(.fin-invest-terminal,.fin-invest-summary-stats,
+.fin-invest-summary-stats>div,.fin-market-status,.fin-daily-chart,
+.fin-daily-plot,.sv-networth-hero,.sv-chart-section,.sv-command-row){
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+}
+#pageFinance .fin-invest-summary-stats{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;width:100%!important;margin-inline:0!important;
+}
+#pageFinance .fin-invest-summary-stats>div{
+ min-width:0!important;width:100%!important;max-width:100%!important;
+ overflow:hidden!important;overflow-wrap:anywhere!important;
+ padding:12px 10px!important;margin:0!important;
+ border:1px solid rgba(203,184,143,.2)!important;
+ border-radius:12px!important;background:#111213!important;
+}
+#pageFinance .fin-invest-summary-stats small{color:#bdb5a5!important}
+#pageFinance .fin-invest-summary-stats strong{
+ display:block!important;min-width:0!important;max-width:100%!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;
+ line-height:1.35!important;
+}
+#pageFinance .fin-market-status{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ padding:12px 14px!important;margin:12px 0!important;
+ border:1px solid var(--sv-line-strong)!important;border-radius:15px!important;
+ background:#111213!important;background-image:none!important;
+ color:#e9e4d8!important;box-shadow:inset 0 1px rgba(255,255,255,.025)!important;
+}
+#pageFinance .fin-market-status-copy{min-width:0!important}
+#pageFinance .fin-market-status-copy>span{color:#eee9df!important}
+#pageFinance .fin-market-status-copy small{display:block!important;color:#b8b09f!important}
+#pageFinance .fin-daily-chart{
+ overflow:hidden!important;border:1px solid var(--sv-line-strong)!important;
+ border-radius:20px!important;background:#101112!important;
+ background-image:none!important;box-shadow:0 12px 30px rgba(0,0,0,.24)!important;
+}
+#pageFinance .fin-daily-chart>.fin-section-title h2,
+#pageFinance .sv-section-heading h2{color:#f0ede5!important}
+#pageFinance .fin-daily-plot{
+ box-sizing:border-box!important;max-width:100%!important;
+ background:#0c0d0e!important;border-radius:14px!important;
+ --fin-line:#cbb88f!important;--fin-area:rgba(203,184,143,.07)!important;
+}
+#pageFinance .fin-daily-plot.net,
+#pageFinance .fin-daily-plot.investment{
+ background:linear-gradient(180deg,rgba(203,184,143,.035),#0c0d0e 70%)!important;
+}
+#pageFinance .sv-chart-section,#pageFinance .sv-networth-hero,
+#pageFinance .sv-overview-aside{
+ background:#101112!important;background-image:none!important;
+ border:1px solid var(--sv-line)!important;border-radius:22px!important;
+}
+#pageFinance .sv-command-row{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;width:100%!important;
+}
+#pageFinance .sv-command-row>*{
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;
+ background:#171714!important;background-image:none!important;
+ border:1px solid rgba(203,184,143,.28)!important;
+ color:#eee5d0!important;border-radius:14px!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+}
+#pageFinance :is(.sv-chart-section,.sv-overview-aside,.sv-networth-hero,
+.fin-daily-chart,.fin-invest-terminal,.fin-market-status) :is(p,small,label,.fin-note){
+ color:#bdb6a7!important;
+}
+#pageFinance .fin-invest-terminal{
+ background:linear-gradient(145deg,#171817,#0d0e0f 72%)!important;
+ border:1px solid rgba(203,184,143,.24)!important;
+}
+#pageFinance .fin-invest-terminal :is(small,span){color:#c0b9aa!important}
+#pageFinance .fin-invest-terminal .fin-invest-summary-main strong{color:#fff!important}
+#pageFinance .fin-invest-terminal .fin-terminal-foot{color:#aaa391!important}
+#pageFinance .fin-invest-terminal:before,
+#pageFinance .fin-invest-terminal:after{background:none!important;box-shadow:none!important}
+@media(max-width:520px){
+ #pageFinance .fin-invest-summary-stats{gap:9px!important}
+ #pageFinance .fin-invest-summary-stats>div{padding:11px 8px!important}
+ #pageFinance .sv-command-row{gap:8px!important}
+ #pageChat .chat-panel{border-radius:21px!important}
+}
