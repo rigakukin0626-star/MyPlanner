@@ -1376,3 +1376,18 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
   margin-top:8px!important;padding-top:8px!important;
  }
 }
+
+
+/* Release 71 — unify asset/investment plot geometry and let the scrub value follow the selected point. */
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-plot,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{
+ display:block!important;width:100%!important;max-width:none!important;
+ margin:0!important;padding:0!important;
+ transform:scaleY(1.18)!important;transform-origin:top center!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-svg,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-svg{
+ display:block!important;width:100%!important;max-width:none!important;
+ height:auto!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;
+}
+#financeRoot .fin-daily-tooltip-value{text-anchor:middle!important}
