@@ -429,3 +429,46 @@ dialog.fin-dialog footer button:not([type="submit"]){
   #financeRoot .sv-budget-row{border-radius:20px!important}
   dialog.fin-dialog{border-radius:28px 28px 0 0!important}
 }
+
+
+/* Release 12 — return to pure black while retaining the cool blue accent */
+:root{
+  --line:rgba(255,255,255,.12);
+  --muted:#858a94;
+  --sub:#b8bdc6;
+  --ink:#f5f6f8;
+  --panel:#101010;
+  --surface:#090909;
+}
+html,body{background:#000!important;color:#f5f6f8}
+#financeRoot .fin-card,
+#financeRoot .sv-overview-card,
+#financeRoot .sv-budget-total,
+#financeRoot .sv-budget-row,
+#financeRoot .fin-wallet-card,
+#pageSettings .settings-card,
+#pageTasks .tasks-panel,
+#pageCalendar .calendar-panel{
+  background-color:#101010!important;
+  border-color:rgba(255,255,255,.10)!important;
+}
+#financeRoot .sv-budget-total{
+  background:linear-gradient(145deg,#171717,#0d0d0d 72%)!important;
+}
+#financeRoot .sv-budget-row{background:#111!important}
+#financeRoot .sv-budget-track{background:#303030!important}
+#financeRoot .sv-budget-month,
+#financeRoot .sv-budget-section-head>button,
+#financeRoot .sv-budget-empty button,
+#financeRoot .sv-home-actions .sv-command-row button{
+  background:#202020!important;
+  border-color:rgba(255,255,255,.12)!important;
+}
+#financeRoot input,#financeRoot select,#financeRoot textarea,
+#pageSettings input,#pageSettings select,#pageSettings textarea{
+  background:#151515!important;
+  border-color:rgba(255,255,255,.13)!important;
+}
+.bottom-tabs{background:rgba(0,0,0,.97)!important;border-top-color:rgba(255,255,255,.11)!important}
+dialog.fin-dialog{background:#101010!important}
+dialog.fin-dialog footer{background:#101010!important}
