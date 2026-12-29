@@ -1362,3 +1362,17 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-home-layout .sv-allocation-donut-wrap{flex-basis:112px!important;width:112px!important;height:112px!important}
  #financeRoot .sv-home-layout .sv-allocation-donut-legend{gap:9px!important}
 }
+
+
+/* Release 70 — keep one divider below monthly balance and pull the following section upward. */
+@media(max-width:760px){
+ #financeRoot .sv-home-layout .sv-home-cashflow{
+  padding-bottom:0!important;border-bottom:0!important;
+ }
+ #financeRoot .sv-home-layout .sv-home-cashflow .sv-month-net{
+  margin-top:7px!important;padding-top:6px!important;
+ }
+ #financeRoot .sv-home-layout>.sv-home-recent{
+  margin-top:8px!important;padding-top:8px!important;
+ }
+}
