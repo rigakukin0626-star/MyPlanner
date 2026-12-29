@@ -669,3 +669,8 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Holding editor: compact black-and-white trade action */
 #financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action{display:block;width:100%;min-height:42px;margin-top:12px;padding:10px 16px;border:1px solid #fff!important;border-radius:12px!important;background:#000!important;background-color:#000!important;color:#fff!important;font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:none!important}
 #financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action:hover,#financeRoot dialog.fin-dialog .fin-dialog-fields .sv-trade-action:active{background:#171717!important;color:#fff!important;border-color:#fff!important}
+
+
+/* Release 26 — keep the holding symbol and share count grouped on the left. */
+#financeRoot .sv-holding-card .fin-holding-identity{justify-content:flex-start!important;text-align:left!important;gap:10px!important}
+#financeRoot .sv-holding-card .fin-holding-name{align-items:flex-start!important;text-align:left!important;margin-right:auto}
