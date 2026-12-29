@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v352-net-tooltip-layout";
+const CACHE_NAME = "sovereign-v353-chart-ranges";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=16","./script.js?v=275","./finance-v196.js?v=357","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=17","./script.js?v=275","./finance-v196.js?v=358","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
