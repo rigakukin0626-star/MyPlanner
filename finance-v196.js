@@ -290,7 +290,7 @@ function cashFlowLineChart(){
  const crosshairPoints=JSON.stringify(rows.map((p,i)=>({date:p.date,x:X(i),income:p.income,expense:p.expense,incomeY:axisY(p.income),expenseY:axisY(p.expense)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
  const svg='<svg class="fin-daily-svg fin-cashflow-svg" data-fin-chart-kind="cashflow" data-fin-chart-points="'+crosshairPoints+'" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
   grid.join("")+'<path d="'+incomePath+'" fill="none" stroke="#ef626c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+expensePath+'" fill="none" stroke="#35b779" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+
-  '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><text class="fin-daily-tooltip-date fin-cashflow-date" x="'+L+'" y="12" text-anchor="middle"></text><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="30" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="49" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
+  '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><text class="fin-daily-tooltip-date fin-cashflow-date" x="'+L+'" y="12" text-anchor="middle"></text><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="37" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="58" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
  const legend='<div class="fin-cashflow-line-legend"><span><i class="income"></i>'+t("income")+'</span><span><i class="expense"></i>'+t("expense")+'</span></div>';
  const note=rows.length===0?'<p class="fin-daily-empty">'+t("noData")+'</p>':svg;
  return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div>'+legend+'</section>';
@@ -1637,7 +1637,7 @@ function bind(){
    const expenseValue=group.querySelector('.fin-cashflow-expense-value');
    const dateLabel=group.querySelector('.fin-cashflow-date');
    dateLabel.textContent=String(selected.date||'').slice(0,7).replace('-','/');
-   dateLabel.setAttribute('x',String(labelX));
+   dateLabel.setAttribute('x',String(labelX));dateLabel.setAttribute('y','15');dateLabel.setAttribute('fill','#ffffff');dateLabel.setAttribute('font-size','13');dateLabel.setAttribute('font-weight','600');
    incomeValue.textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');
    expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
    incomeValue.setAttribute('x',String(labelX));expenseValue.setAttribute('x',String(labelX));
@@ -1648,11 +1648,11 @@ function bind(){
    const dateLabel=group.querySelector('.fin-daily-tooltip-date');
    const rawDate=String(selected.date||'');
    dateLabel.textContent=svg.dataset.finPeriod==='month'?rawDate.slice(0,7).replace('-','/'):rawDate.replace(/-/g,'/');
-   dateLabel.setAttribute('x',String(labelX));
+   dateLabel.setAttribute('x',String(labelX));dateLabel.setAttribute('y','15');dateLabel.setAttribute('fill','#ffffff');dateLabel.setAttribute('font-size','13');dateLabel.setAttribute('font-weight','600');
    value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
    // Date sits directly above the selected amount on all three charts.
    value.setAttribute('x',String(labelX));
-   value.setAttribute('y','31');
+   value.setAttribute('y','38');
    value.setAttribute('text-anchor','middle');
   }
  };
