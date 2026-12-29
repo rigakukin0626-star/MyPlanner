@@ -531,9 +531,9 @@ function historyCard(kind){
  const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="'+rangeKey+'" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+rangeOptions.map(([value,label])=>'<option value="'+value+'" '+(range===value?"selected":"")+'>'+chartString(label,value==="1y"?"1年":value==="all"?"全期間":label,value==="1y"?"1Y":value==="all"?"All":label)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
  let content;
  if(!points.length){
-  content='<div class="fin-daily-empty">'+(investing?
+  content='<div class="fin-chart-metric-row"><div class="fin-chart-metric"><div class="fin-daily-empty">'+(investing?
    chartString("添加持仓后开始记录每日市值","銘柄登録後に毎日の評価額を記録","Add a holding to start daily valuation history"):
-   chartString("有资产记录后将开始每天保存净资产","資産登録後に純資産の記録を開始","Daily snapshots begin when you add assets"))+'</div>';
+   chartString("有资产记录后将开始每天保存净资产","資産登録後に純資産の記録を開始","Daily snapshots begin when you add assets"))+'</div></div>'+periods+'</div>';
  }else{
   const first=points[0],last=points.at(-1);
   const delta=last.value-first.value,pct=first.value===0?null:delta/Math.abs(first.value)*100;
@@ -596,16 +596,16 @@ function historyCard(kind){
   const periodAmountText=periodProfitAmount==null?'—':(periodProfitAmount>0?'+':'')+historyMoney(periodProfitAmount);
   const periodTone=periodProfitPct==null?"neutral":periodProfitPct<0?"negative":"positive";
   const periodReturn=investing?'<div class="fin-period-return"><strong class="'+periodTone+'">'+periodAmountText+'</strong><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
+  const metric=investing?periodReturn:'<div class="fin-daily-delta '+up+'">'+change+'</div>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
-    (investing?periodReturn:'<span class="fin-daily-delta '+up+'">'+change+'</span>')+
+    '<div class="fin-chart-metric-row"><div class="fin-chart-metric">'+metric+'</div>'+periods+'</div>'+
     '<div class="fin-daily-plot '+(investing?"investment":"net")+'">'+svg+'</div>';
  }
  const note=investing?
   chartString("每日估值 · 参考行情可能延迟","日次評価 · 参考株価は遅延する場合があります","Daily valuation · reference prices may be delayed"):
   chartString("每日估值 · 包含账户、投资及负债","日次評価 · 口座・投資・負債を含みます","Daily valuation · accounts, investments and liabilities");
  return '<section class="fin-card fin-daily-chart"><div class="fin-section-title"><h2>'+title+
-  '</h2></div><div class="fin-daily-toolbar" role="group" aria-label="'+title+'">'+periods+'</div>'+
-  content+'</section>';
+  '</h2></div>'+content+'</section>';
 }
 function netChart(){return historyCard("net")}
 function investmentChart(){return historyCard("investment")}
