@@ -1458,3 +1458,18 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-cashflow-bottom>.fin-card{margin-bottom:0}
 }
 \n\n/* Release 79 — overview keeps allocation full width after removing monthly cash flow and recent activity. */\n#financeRoot .sv-home-lower-single{grid-template-columns:minmax(0,1fr)!important}\n
+/* Release 80 — monthly income/expense chart shares the investment chart's exact frame and period control. */
+#financeRoot .fin-cashflow-line-chart{margin:0!important;padding:0!important}
+#financeRoot .fin-cashflow-line-chart>.fin-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 6px!important;padding:0!important}
+#financeRoot .fin-cashflow-line-chart>.fin-section-title h2{margin:0!important;font-size:15px!important;font-weight:550!important;letter-spacing:-.02em!important}
+#financeRoot .fin-cashflow-line-chart>.fin-section-title .fin-range-picker{display:flex!important;align-items:center!important;min-height:30px!important;margin:0!important;padding:0 4px!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#aeb0b5!important}
+#financeRoot .fin-cashflow-line-chart>.fin-section-title .fin-range-picker>span{display:none!important}
+#financeRoot .fin-cashflow-line-chart>.fin-section-title .fin-range-picker select{min-width:62px!important;padding:5px 16px 5px 2px!important;border:0!important;background:transparent!important;font-size:12px!important;font-weight:600!important;text-align:right}
+#financeRoot .fin-cashflow-line-chart>.fin-daily-plot{margin:0!important;padding:0!important;transform:scaleY(1.18)!important;transform-origin:top center!important}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend{display:flex;align-items:center;gap:18px;margin:2px 0 0 68px;color:var(--muted);font-size:10px}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend span{display:flex;align-items:center;gap:6px}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend i{display:block;width:15px;height:2px}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend i.income{background:#ef626c}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend i.expense{background:#35b779}
+#financeRoot .sv-cashflow-layout>.fin-cashflow-line-chart{margin-top:0!important}
+@media(max-width:420px){#financeRoot .fin-cashflow-line-chart .fin-cashflow-line-legend{margin-left:52px}}
