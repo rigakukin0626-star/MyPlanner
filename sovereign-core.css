@@ -1489,3 +1489,10 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-cashflow-line-chart .fin-cashflow-income-value,
 #financeRoot .fin-cashflow-line-chart .fin-cashflow-expense-value{display:none!important}
 @media(max-width:420px){#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip{padding-left:52px}}
+
+
+/* Release 85 — force cash-flow scrub information into the reserved row below the chart. */
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:3!important;min-height:34px!important}
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-detail-strip[hidden]{display:none!important}
+#financeRoot .fin-cashflow-line-chart{border-bottom:0!important}
+#financeRoot .fin-cashflow-line-chart>.fin-daily-plot{border-bottom:0!important;box-shadow:none!important}
