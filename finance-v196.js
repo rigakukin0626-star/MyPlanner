@@ -1069,6 +1069,7 @@ function render(){
   const netChartCard=root.querySelector('.fin-networth-chart');
   const growth=netChartCard?.querySelector('.fin-daily-delta');
   if(hero&&growth){hero.querySelector('.sv-hero-bottom')?.insertAdjacentElement('beforebegin',growth);}
+  netChartCard?.querySelector('.fin-daily-value')?.remove();
   const metricRow=netChartCard?.querySelector('.fin-chart-metric-row');
   const emptyMetric=metricRow?.querySelector('.fin-chart-metric');
   if(emptyMetric&&!emptyMetric.textContent.trim())emptyMetric.remove();
