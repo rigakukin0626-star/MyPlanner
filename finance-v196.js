@@ -1572,11 +1572,17 @@ function bind(){
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
   const investing=svg.dataset.finChartKind==='investment';
+  if(!investing){
+   const rect=tip.querySelector('rect');
+   if(rect){rect.setAttribute('x','-170');rect.setAttribute('y','-90');rect.setAttribute('width','340');rect.setAttribute('height','112')}
+   const dateLine=tip.querySelector('.fin-daily-tooltip-date'),valueLine=tip.querySelector('.fin-daily-tooltip-value'),changeLine=tip.querySelector('.fin-daily-tooltip-change');
+   [[dateLine,-60],[valueLine,-25],[changeLine,10]].forEach(([node,y])=>{if(node){node.setAttribute('x','-150');node.setAttribute('y',String(y));node.setAttribute('font-size','15')}});
+  }
   tip.querySelector('.fin-daily-tooltip-value').textContent=(investing?'市值 ¥':'净资产 ¥')+Math.round(selected.value).toLocaleString('ja-JP');
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
   if(profitLine){profitLine.hidden=!investing;if(investing){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}}
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
-  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.setAttribute('y',investing?'5':'-22');dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
+  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.setAttribute('y',investing?'5':'10');dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
