@@ -1238,3 +1238,24 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  border:0!important;border-top:0!important;box-shadow:none!important;
 }
 #financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{border-top:0!important}
+
+
+/* Release 63 — materially widen chart labels/details and remove the actual investment section divider. */
+#financeRoot .fin-daily-axis-label{font-size:22px!important;letter-spacing:0!important}
+#financeRoot .fin-daily-tooltip-date,
+#financeRoot .fin-daily-tooltip-value,
+#financeRoot .fin-daily-tooltip-profit,
+#financeRoot .fin-daily-tooltip-change{font-size:22px!important;letter-spacing:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary,
+#financeRoot .sv-invest-layout .sv-invest-secondary,
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-daily-chart,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings.fin-card{
+ border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-section-title{border-top:0!important}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout{row-gap:0!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary>.fin-daily-chart{margin-bottom:0!important;padding-bottom:0!important}
+ #financeRoot .sv-invest-layout .sv-invest-secondary{margin-top:0!important;padding-top:0!important}
+}
