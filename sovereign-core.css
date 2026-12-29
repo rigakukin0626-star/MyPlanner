@@ -1401,3 +1401,9 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout .fin-networth-chart .fin-daily-plot{
  margin-top:0!important;padding-top:0!important;margin-bottom:0!important;
 }
+
+
+/* Release 74 — make the asset-allocation heading-to-visual gap match holdings distribution. */
+#financeRoot .sv-home-layout .sv-allocation-donut-content{
+ padding-top:7px!important;
+}
