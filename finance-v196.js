@@ -862,7 +862,7 @@ function portfolio(){
    '<div class="fin-holding-totals-right"><small>'+gainLabel+'</small><strong class="'+pClass+'">'+pnlText+'</strong>'+
    '<span class="'+pClass+'">'+pctText+'</span></div></div></article>';
  }).join("");
- return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),
+ return section(chartString("持仓明细","保有銘柄","Holdings"),"",
   allocationChart+(rows||'<p class="fin-empty">'+t("noHoldings")+'</p>'),"fin-invest-holdings");
 }
 // v270.5: dated recurring budget versions and exact historical overrides.
