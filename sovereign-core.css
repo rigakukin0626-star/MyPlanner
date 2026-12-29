@@ -743,3 +743,8 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 
 /* Release 35 — enlarge only the net-worth chart plot for clearer reading. */
 #financeRoot .sv-home-chart .fin-networth-chart .fin-daily-plot{transform:scaleY(1.18);transform-origin:top center;margin-bottom:34px!important}
+
+/* Release 36 — tighten the title/value/return spacing on the net-worth chart. */
+#financeRoot .sv-home-chart .fin-networth-chart>.fin-section-title{margin-bottom:0!important}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-daily-value{margin-top:0!important;margin-bottom:2px!important}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-chart-metric-row{margin-top:0!important;margin-bottom:4px!important}
