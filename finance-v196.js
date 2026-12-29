@@ -544,7 +544,7 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=132,R=636,T=24,B=292;
+  const L=92,R=636,T=24,B=292;
   // Investment chart uses yen-denominated market value; principal remains a separate reference line.
   const chartValues=points.map(p=>p.value);
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
@@ -1574,7 +1574,7 @@ function bind(){
   const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
   const matrix=svg.getScreenCTM();if(!matrix)return;
   const local=p.matrixTransform(matrix.inverse());
-  const L=132,R=636;
+  const L=92,R=636;
   const x=Math.max(L,Math.min(R,local.x));
   let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
   const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
@@ -1582,15 +1582,15 @@ function bind(){
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const tip=group.querySelector('.fin-daily-tooltip'),tipX=320,tipY=Math.max(150,Math.min(220,selected.y-8));
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=320,tipY=Math.max(165,Math.min(215,selected.y-8));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
   const investing=svg.dataset.finChartKind==='investment';
   {
    const rect=tip.querySelector('rect');
-   if(rect){rect.setAttribute('x','-250');rect.setAttribute('y','-112');rect.setAttribute('width','500');rect.setAttribute('height','184');rect.setAttribute('rx','8')}
+   if(rect){rect.setAttribute('x','-250');rect.setAttribute('y','-92');rect.setAttribute('width','500');rect.setAttribute('height','184');rect.setAttribute('rx','4')}
    const dateLine=tip.querySelector('.fin-daily-tooltip-date'),valueLine=tip.querySelector('.fin-daily-tooltip-value'),profitLine=tip.querySelector('.fin-daily-tooltip-profit'),changeLine=tip.querySelector('.fin-daily-tooltip-change');
-   [[dateLine,-78],[valueLine,-36],[profitLine,6],[changeLine,48]].forEach(([node,y])=>{if(node){node.setAttribute('x','-220');node.setAttribute('y',String(y));node.setAttribute('font-size','22')}});
+   [[dateLine,-54],[valueLine,-14],[profitLine,26],[changeLine,66]].forEach(([node,y])=>{if(node){node.setAttribute('x','-220');node.setAttribute('y',String(y));node.setAttribute('font-size','18')}});
   }
   tip.querySelector('.fin-daily-tooltip-value').textContent=(investing?'市值 ¥':'净资产 ¥')+Math.round(selected.value).toLocaleString('ja-JP');
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
