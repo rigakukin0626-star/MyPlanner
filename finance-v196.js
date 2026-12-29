@@ -1584,7 +1584,12 @@ function bind(){
   dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
   const value=group.querySelector('.fin-daily-tooltip-value');
   value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
-  value.setAttribute('x',String(L));value.setAttribute('y','27');
+  // Keep the selected value directly above its point, moving with the curve.
+  const labelX=Math.max(L+48,Math.min(R-48,selected.x));
+  const labelY=Math.max(20,selected.y-14);
+  value.setAttribute('x',String(labelX));
+  value.setAttribute('y',String(labelY));
+  value.setAttribute('text-anchor','middle');
  };
  financeRoot?.addEventListener('pointerdown',e=>{
   const svg=e.target.closest?.('.fin-daily-svg');
