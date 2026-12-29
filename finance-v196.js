@@ -84,6 +84,7 @@ const converted=jpy=>{
  return fx===null?'—':nativeMoney(jpy/fx,code);
 };
 let language='zh',owner='guest',doc=blank(),pane='overview',revision=null,dirty=false,cloud='local',remote=null,api=null,modal=null,busy=false,pushTimer=null;
+let chartRanges={net:'1y',investment:'1y'};
 let syncCheckBusy=false,syncNotice='';
 const syncWords=(zh,ja,en)=>language==='ja'?ja:language==='en'?en:zh;
 /* v247: PostgreSQL jsonb can reorder object keys; stringification alone
@@ -526,16 +527,21 @@ function historyCard(kind){
  const valid=source.filter(p=>p&&Number.isFinite(Number(p.value))&&
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
- // Investment charts always retain daily resolution for every selected range.
- const sampling=investing?"daily":"monthly";
+ // Range selection changes only the displayed window and sampling density.
+ const range=chartRanges[chartId]||"1y";
+ const rangeDays={"7d":7,"30d":30,"90d":90,"1y":365}[range]||365;
+ const latestDate=rawPoints.at(-1)?.date||japanFinanceDate();
+ const cutoff=dateNumber(latestDate)-(rangeDays-1)*86400000;
+ const rangedPoints=rawPoints.filter(p=>dateNumber(p.date)>=cutoff);
+ const sampling=(!investing&&(range==="90d"||range==="1y"))?"weekly":"daily";
  const sampled=new Map();
- for(const point of rawPoints){
-  const bucket=sampling==="daily"?point.date:
-   sampling==="weekly"?"w"+Math.floor(dateNumber(point.date)/604800000):point.date.slice(0,7);
+ for(const point of rangedPoints){
+  const bucket=sampling==="daily"?point.date:"w"+Math.floor(dateNumber(point.date)/604800000);
   sampled.set(bucket,point);
  }
  const points=[...sampled.values()];
- const periods='<span class="fin-period-all">'+chartString("全期间","全期間","ALL TIME")+'</span>';
+ const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"]];
+ const periods=rangeOptions.map(([value,label])=>'<button type="button" data-fin-chart-range="'+chartId+'" data-range="'+value+'" class="'+(range===value?"active":"")+'">'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</button>').join("");
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
@@ -1627,6 +1633,7 @@ function bind(){
   if(e.target.closest?.('.fin-daily-svg'))e.preventDefault();
  },true);
  financeRoot?.addEventListener('click',e=>{
+  const rangeButton=e.target.closest('[data-fin-chart-range]');if(rangeButton){chartRanges[rangeButton.dataset.finChartRange]=rangeButton.dataset.range;hideChartCrosshair();render();return}
   const p=e.target.closest('[data-fin-pane]');if(p){pane=p.dataset.finPane;render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; navigation remains available.',error)}return}
   const month=e.target.closest('[data-fin-month]');if(month){openCashFlowMonth(month.dataset.finMonth);return}
   const q=e.target.closest('[data-fin-quote]');if(q){const item=holding(q.dataset.finQuote);if(item)openNativeQuote(item);return}
