@@ -590,7 +590,7 @@ function historyCard(kind){
    (investing
     ?'<g class="fin-daily-investment-zones"><g fill="url(#finDailyProfitArea-'+chartId+')">'+coloredValueAreas.profit+'</g><g fill="url(#finDailyLossArea-'+chartId+')">'+coloredValueAreas.loss+'</g></g><path d="'+coloredValuePaths.profit+'" fill="none" stroke="#ef626c" stroke-width="2.2" stroke-linejoin="miter"/><path d="'+coloredValuePaths.loss+'" fill="none" stroke="#35b779" stroke-width="2.2" stroke-linejoin="miter"/>'
     :'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+' '+dots+
-   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="0" y="0" width="1" height="1" rx="2"/><text class="fin-daily-tooltip-date" x="8" y="15">2026/11/14</text><text class="fin-daily-tooltip-value" x="8" y="35">市值 ¥251,683</text>'+(investing?'<text class="fin-daily-tooltip-profit" x="8" y="54">收益 +¥51,683</text>':'')+'<text class="fin-daily-tooltip-change" x="8" y="'+(investing?73:54)+'">当日增长率 +0.50%</text></g></g>'+
+   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-160" y="-62" width="320" height="124" rx="4"/><text class="fin-daily-tooltip-date" x="-136" y="-34">2026/11/14</text><text class="fin-daily-tooltip-value" x="-136" y="-5">市值 ¥251,683</text>'+(investing?'<text class="fin-daily-tooltip-profit" x="-136" y="24">收益 +¥51,683</text>':'')+'<text class="fin-daily-tooltip-change" x="-136" y="53">当日增长率 +0.50%</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
@@ -1582,27 +1582,21 @@ function bind(){
   const line=group.querySelector('.fin-daily-crosshair-line');line.setAttribute('x1',selected.x);line.setAttribute('x2',selected.x);
   const ring=group.querySelector('.fin-daily-crosshair-ring'),dot=group.querySelector('.fin-daily-crosshair-dot');
   ring.setAttribute('cx',selected.x);ring.setAttribute('cy',selected.y);dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
-  const tip=group.querySelector('.fin-daily-tooltip');
-  const investing=svg.dataset.finChartKind==='investment';
-  const dateLine=tip.querySelector('.fin-daily-tooltip-date'),valueLine=tip.querySelector('.fin-daily-tooltip-value'),profitLine=tip.querySelector('.fin-daily-tooltip-profit'),changeLine=tip.querySelector('.fin-daily-tooltip-change');
-  dateLine.textContent=selected.date.replace(/-/g,'/');
-  [[dateLine,15,11],[valueLine,35,16],[profitLine,investing?54:0,12],[changeLine,investing?73:54,12]].forEach(([node,y,size])=>{if(node){node.setAttribute('x','8');node.setAttribute('y',String(y));node.setAttribute('font-size',String(size))}});
-  const rect=tip.querySelector('rect');
-  const visibleLines=investing?[dateLine,valueLine,profitLine,changeLine]:[dateLine,valueLine,changeLine];
-  const textWidths=visibleLines.map(node=>{try{return node.getBBox().width}catch{return 0}});
-  const boxWidth=Math.ceil(Math.max(0,...textWidths))+16,boxHeight=investing?84:65;
-  if(rect){rect.setAttribute('x','0');rect.setAttribute('y','0');rect.setAttribute('width',String(boxWidth));rect.setAttribute('height',String(boxHeight));rect.setAttribute('rx','2');rect.setAttribute('fill','#000');rect.setAttribute('stroke','none')}
-  const viewWidth=680,viewHeight=360;
-  let tipX=selected.x+12;if(tipX+boxWidth>viewWidth-8)tipX=selected.x-boxWidth-12;
-  tipX=Math.max(8,Math.min(viewWidth-boxWidth-8,tipX));
-  let tipY=selected.y-boxHeight-12;if(tipY<8)tipY=selected.y+14;
-  tipY=Math.max(8,Math.min(viewHeight-boxHeight-8,tipY));
+  const tip=group.querySelector('.fin-daily-tooltip'),tipX=320,tipY=Math.max(165,Math.min(215,selected.y-8));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
+  tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
+  const investing=svg.dataset.finChartKind==='investment';
+  {
+   const rect=tip.querySelector('rect');
+   if(rect){rect.setAttribute('x','-160');rect.setAttribute('y','-62');rect.setAttribute('width','320');rect.setAttribute('height','124');rect.setAttribute('rx','4');rect.setAttribute('fill','#000');rect.setAttribute('stroke','#000')}
+   const dateLine=tip.querySelector('.fin-daily-tooltip-date'),valueLine=tip.querySelector('.fin-daily-tooltip-value'),profitLine=tip.querySelector('.fin-daily-tooltip-profit'),changeLine=tip.querySelector('.fin-daily-tooltip-change');
+   [[dateLine,-34],[valueLine,-5],[profitLine,24],[changeLine,53]].forEach(([node,y])=>{if(node){node.setAttribute('x','-136');node.setAttribute('y',String(y));node.setAttribute('font-size','14')}});
+  }
   tip.querySelector('.fin-daily-tooltip-value').textContent=(investing?'市值 ¥':'净资产 ¥')+Math.round(selected.value).toLocaleString('ja-JP');
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
   if(profitLine){profitLine.hidden=!investing;if(investing){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}}
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
-  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.setAttribute('y',investing?'73':'54');dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
+  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.setAttribute('y',investing?'36':'0');dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
