@@ -529,8 +529,8 @@ function historyCard(kind){
  const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
  const selectedRange=rangeOptions.find(([value])=>value===range)?.[1]||"1年";
  const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="'+rangeKey+'" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+rangeOptions.map(([value,label])=>'<option value="'+value+'" '+(range===value?"selected":"")+'>'+chartString(label,value==="1y"?"1年":value==="all"?"全期間":label,value==="1y"?"1Y":value==="all"?"All":label)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
- const titlePeriods=investing?"":periods;
- const metricPeriods=investing?periods:"";
+ const titlePeriods=periods;
+ const metricPeriods="";
  let content;
  if(!points.length){
   content='<div class="fin-chart-metric-row"><div class="fin-chart-metric"><div class="fin-daily-empty">'+(investing?
