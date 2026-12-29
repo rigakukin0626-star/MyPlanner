@@ -820,6 +820,33 @@ function investmentSummary(){
  '<div class="fin-terminal-foot"><span>'+label('估值按当前记录价格计算','登録価格に基づく評価額','Valuation based on recorded prices')+'</span><span>SOVEREIGN / 01</span></div></section>';
 }
 function portfolio(){
+ const targetCurrency=selectedRecordCurrency();
+ const allocationColors=["#f2f2f2","#bdbdbd","#858585","#5b5b5b","#dedede","#999999","#737373","#414141"];
+ const allocation=doc.holdings.map(x=>({item:x,value:priceValue(x)})).filter(x=>Number.isFinite(x.value)&&x.value>0);
+ const allocationTotal=allocation.reduce((sum,x)=>sum+x.value,0);
+ const allocationRows=allocationTotal>0?allocation.map((entry,index)=>{
+  const share=entry.value/allocationTotal,percent=share*100;
+  return {...entry,share,percent,color:allocationColors[index%allocationColors.length]};
+ }):[];
+ const ringRadius=52,ringCircumference=2*Math.PI*ringRadius;
+ let ringOffset=0;
+ const ringSegments=allocationRows.map(entry=>{
+  const length=entry.share*ringCircumference,offset=ringOffset;
+  ringOffset+=length;
+  return '<circle cx="70" cy="70" r="'+ringRadius+'" fill="none" stroke="'+entry.color+'" stroke-width="13" stroke-dasharray="'+length.toFixed(3)+' '+(ringCircumference-length).toFixed(3)+'" stroke-dashoffset="'+(-offset).toFixed(3)+'" transform="rotate(-90 70 70)"/>';
+ }).join("");
+ const allocationLegend=allocationRows.map(entry=>
+  '<div class="fin-holding-allocation-row"><span class="fin-holding-allocation-dot" style="background:'+entry.color+'"></span>'+
+  '<span class="fin-holding-allocation-name"><strong>'+h(entry.item.symbol||entry.item.name)+'</strong><small>'+h(entry.item.name||"")+'</small></span>'+
+  '<span class="fin-holding-allocation-share">'+entry.percent.toFixed(1)+'%</span>'+
+  '<span class="fin-holding-allocation-value">'+historyMoney(entry.value)+'</span></div>'
+ ).join("");
+ const allocationChart=allocationRows.length?
+  '<div class="fin-holding-allocation"><div class="fin-holding-allocation-heading"><strong>'+chartString("持仓分布","保有比率","PORTFOLIO ALLOCATION")+'</strong><span>100%</span></div>'+
+  '<div class="fin-holding-allocation-content"><div class="fin-holding-donut-wrap"><svg class="fin-holding-donut" viewBox="0 0 140 140" role="img" aria-label="'+chartString("各持仓市值占比，合计100%","各保有銘柄の評価額構成、合計100%","Holdings market-value allocation, total 100%")+'">'+
+  '<circle cx="70" cy="70" r="'+ringRadius+'" fill="none" stroke="#292929" stroke-width="13"/>'+ringSegments+
+  '</svg><div class="fin-holding-donut-center"><small>'+chartString("总市值","合計評価額","TOTAL VALUE")+'</small><strong>'+historyMoney(allocationTotal)+'</strong></div></div>'+
+  '<div class="fin-holding-allocation-legend">'+allocationLegend+'</div></div></div>':'';
  const rows=doc.holdings.map(x=>{
   const q=qty(x),p=effectivePrice(x),basis=holdingBasis(x),value=q*p,delta=q*(p-basis),percent=basis?(p-basis)/basis*100:null;
   const quote=liveQuote(x),sign=delta>0?"+":delta<0?"−":"",pClass=delta>0?"is-profit":delta<0?"is-loss":"is-flat";
@@ -846,7 +873,7 @@ function portfolio(){
    '<span class="'+pClass+'">'+pctText+'</span></div></div></div>';
  }).join("");
  return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),
-  (rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
+  allocationChart+(rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
   '<div class="fin-actions">'+button(t("addTrade"),"trade")+'</div>',"fin-invest-holdings");
 }
 // v270.5: dated recurring budget versions and exact historical overrides.
