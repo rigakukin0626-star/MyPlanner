@@ -519,10 +519,10 @@ function historyCard(kind){
  const latestDate=rawPoints.at(-1)?.date||japanFinanceDate();
  const cutoff=dateNumber(latestDate)-(rangeDays-1)*86400000;
  const rangedPoints=rawPoints.filter(p=>dateNumber(p.date)>=cutoff);
- const sampling=(!investing&&(range==="90d"||range==="1y"))?"weekly":"daily";
+ const sampling=investing?"daily":range==="all"?"monthly":(range==="90d"||range==="1y")?"weekly":"daily";
  const sampled=new Map();
  for(const point of rangedPoints){
-  const bucket=sampling==="daily"?point.date:"w"+Math.floor(dateNumber(point.date)/604800000);
+  const bucket=sampling==="daily"?point.date:sampling==="monthly"?point.date.slice(0,7):"w"+Math.floor(dateNumber(point.date)/604800000);
   sampled.set(bucket,point);
  }
  const points=[...sampled.values()];
