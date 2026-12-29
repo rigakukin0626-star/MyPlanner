@@ -1321,3 +1321,44 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 
 /* Release 68 — match the Asset Allocation title to the Holding Distribution title. */
 #financeRoot .sv-allocation-card .sv-card-heading h2{font-size:11px!important;letter-spacing:.06em!important;font-weight:550!important}
+
+
+/* Release 69 — bring the asset overview's spacing rhythm in line with the compact investment terminal. */
+#financeRoot .sv-home-layout{display:grid!important;gap:14px!important}
+#financeRoot .sv-overview-final{gap:18px!important}
+#financeRoot .sv-overview-hero-column,
+#financeRoot .sv-overview-side-column{gap:16px!important}
+#financeRoot .sv-home-layout>.sv-networth-hero{padding:5px 0 7px!important;margin:0!important}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-top{line-height:1.3!important}
+#financeRoot .sv-home-layout>.sv-networth-hero>strong{margin:4px 0 6px!important;line-height:1.04!important}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{padding-top:6px!important;gap:22px!important}
+#financeRoot .sv-home-layout>.sv-chart-section{margin:0!important;padding:0!important}
+#financeRoot .sv-home-layout>.sv-chart-section>.sv-section-heading{margin:0 0 4px!important}
+#financeRoot .sv-home-layout>.sv-chart-section>.sv-section-heading h2{font-size:17px!important;line-height:1.25!important;font-weight:550!important}
+#financeRoot .sv-home-layout .sv-overview-bottom-grid{gap:16px!important;padding-top:14px!important}
+#financeRoot .sv-home-layout .sv-card-heading{margin:0 0 8px!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-content{gap:12px!important;padding:9px 0 2px!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-wrap{flex-basis:126px!important;width:126px!important;height:126px!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-legend{gap:10px!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-row{gap:4px 7px!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-row>span{font-size:10px!important;line-height:1.3!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-row>b{font-size:11px!important;line-height:1.3!important}
+#financeRoot .sv-home-layout .sv-allocation-donut-row>small{font-size:9px!important;line-height:1.3!important}
+#financeRoot .sv-home-layout .sv-performance-card,
+#financeRoot .sv-home-layout .sv-shortcuts-card{margin:0!important;padding:0!important}
+#financeRoot .sv-home-layout .sv-cashflow-pair{gap:10px!important}
+#financeRoot .sv-home-layout .sv-month-net{margin-top:10px!important;padding-top:8px!important}
+#financeRoot .sv-home-layout .sv-module-list button{padding:10px 1px!important}
+#financeRoot .sv-home-layout .sv-recent-card{padding-top:14px!important}
+@media(max-width:760px){
+ #financeRoot .sv-overview-final{gap:13px!important}
+ #financeRoot .sv-overview-hero-column,
+ #financeRoot .sv-overview-side-column{gap:13px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero{padding:4px 0 6px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero>strong{margin:3px 0 5px!important}
+ #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{padding-top:5px!important;gap:18px!important}
+ #financeRoot .sv-home-layout .sv-overview-bottom-grid{gap:14px!important;padding-top:12px!important}
+ #financeRoot .sv-home-layout .sv-allocation-donut-content{gap:10px!important;padding:7px 0 1px!important}
+ #financeRoot .sv-home-layout .sv-allocation-donut-wrap{flex-basis:112px!important;width:112px!important;height:112px!important}
+ #financeRoot .sv-home-layout .sv-allocation-donut-legend{gap:9px!important}
+}
