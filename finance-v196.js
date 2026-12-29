@@ -544,7 +544,7 @@ function historyCard(kind){
   const change=points.length===1?chartString("首日记录","初日記録","First recorded day"):
    (delta>0?"+":delta<0?"−":"")+historyMoney(Math.abs(delta))+
    (pct===null?"":" ("+(pct>0?"+":"")+pct.toFixed(2)+"%)");
-  const L=92,R=636,T=24,B=292;
+  const L=68,R=636,T=24,B=292;
   // Investment chart uses yen-denominated market value; principal remains a separate reference line.
   const chartValues=points.map(p=>p.value);
   const hi=Math.max(...chartValues),lo=Math.min(...chartValues);
@@ -590,7 +590,7 @@ function historyCard(kind){
    (investing
     ?'<g class="fin-daily-investment-zones"><g fill="url(#finDailyProfitArea-'+chartId+')">'+coloredValueAreas.profit+'</g><g fill="url(#finDailyLossArea-'+chartId+')">'+coloredValueAreas.loss+'</g></g><path d="'+coloredValuePaths.profit+'" fill="none" stroke="#ef626c" stroke-width="2.2" stroke-linejoin="miter"/><path d="'+coloredValuePaths.loss+'" fill="none" stroke="#35b779" stroke-width="2.2" stroke-linejoin="miter"/>'
     :'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+' '+dots+
-   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-210" y="-110" width="420" height="164" rx="10"/><text class="fin-daily-tooltip-date" x="-185" y="-78">2026/11/14</text><text class="fin-daily-tooltip-value" x="-185" y="-40">市值 ¥251,683</text>'+(investing?'<text class="fin-daily-tooltip-profit" x="-185" y="-2">收益 +¥51,683</text>':'')+'<text class="fin-daily-tooltip-change" x="-185" y="36">当日增长率 +0.50%</text></g></g>'+
+   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-ring" cx="'+L+'" cy="'+T+'" r="8"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="3.2"/><circle class="fin-daily-crosshair-principal" hidden r="5"/><g class="fin-daily-tooltip" transform="translate('+L+','+(T+4)+')"><rect x="-160" y="-62" width="320" height="124" rx="4"/><text class="fin-daily-tooltip-date" x="-136" y="-34">2026/11/14</text><text class="fin-daily-tooltip-value" x="-136" y="-5">市值 ¥251,683</text>'+(investing?'<text class="fin-daily-tooltip-profit" x="-136" y="24">收益 +¥51,683</text>':'')+'<text class="fin-daily-tooltip-change" x="-136" y="53">当日增长率 +0.50%</text></g></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
@@ -1574,7 +1574,7 @@ function bind(){
   const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;
   const matrix=svg.getScreenCTM();if(!matrix)return;
   const local=p.matrixTransform(matrix.inverse());
-  const L=92,R=636;
+  const L=68,R=636;
   const x=Math.max(L,Math.min(R,local.x));
   let selected=points[0];for(const item of points){if(Math.abs(item.x-x)<Math.abs(selected.x-x))selected=item}
   const group=svg.querySelector('.fin-daily-crosshair');if(!group)return;
@@ -1588,9 +1588,9 @@ function bind(){
   const investing=svg.dataset.finChartKind==='investment';
   {
    const rect=tip.querySelector('rect');
-   if(rect){rect.setAttribute('x','-250');rect.setAttribute('y','-92');rect.setAttribute('width','500');rect.setAttribute('height','184');rect.setAttribute('rx','4')}
+   if(rect){rect.setAttribute('x','-160');rect.setAttribute('y','-62');rect.setAttribute('width','320');rect.setAttribute('height','124');rect.setAttribute('rx','4');rect.setAttribute('fill','#000');rect.setAttribute('stroke','#000')}
    const dateLine=tip.querySelector('.fin-daily-tooltip-date'),valueLine=tip.querySelector('.fin-daily-tooltip-value'),profitLine=tip.querySelector('.fin-daily-tooltip-profit'),changeLine=tip.querySelector('.fin-daily-tooltip-change');
-   [[dateLine,-54],[valueLine,-14],[profitLine,26],[changeLine,66]].forEach(([node,y])=>{if(node){node.setAttribute('x','-220');node.setAttribute('y',String(y));node.setAttribute('font-size','18')}});
+   [[dateLine,-34],[valueLine,-5],[profitLine,24],[changeLine,53]].forEach(([node,y])=>{if(node){node.setAttribute('x','-136');node.setAttribute('y',String(y));node.setAttribute('font-size','14')}});
   }
   tip.querySelector('.fin-daily-tooltip-value').textContent=(investing?'市值 ¥':'净资产 ¥')+Math.round(selected.value).toLocaleString('ja-JP');
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
