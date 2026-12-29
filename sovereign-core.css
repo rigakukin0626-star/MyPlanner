@@ -1192,3 +1192,31 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
   flex-basis:112px!important;width:112px!important;height:112px!important;
  }
 }
+
+
+/* Release 61 — exact hero number parity, clearer chart axis gutter and roomier long-press details. */
+/* Match the effective home total-assets figure at desktop and every mobile breakpoint. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{
+ font-size:clamp(43px,9vw,66px)!important;font-weight:450!important;
+ letter-spacing:-.075em!important;line-height:1.02!important;
+}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{
+  font-size:clamp(40px,10vw,55px)!important;font-weight:450!important;
+  letter-spacing:-.075em!important;line-height:1.08!important;
+ }
+}
+@media(max-width:390px){
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{
+  font-size:clamp(42px,11vw,56px)!important;
+ }
+}
+/* Give the left-side scale labels a wider gutter on both daily valuation charts. */
+#financeRoot .fin-daily-axis-label{font-size:9px!important;letter-spacing:.01em!important}
+/* Keep the long-press card readable without changing the plotted data or selection behavior. */
+#financeRoot .fin-daily-tooltip-date,
+#financeRoot .fin-daily-tooltip-value,
+#financeRoot .fin-daily-tooltip-profit,
+#financeRoot .fin-daily-tooltip-change{
+ font-size:12px!important;letter-spacing:0!important;
+}
