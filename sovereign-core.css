@@ -780,3 +780,18 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Release 42 — lift the net-worth trend section by reducing excess space above it. */
 #financeRoot .sv-home-layout .fin-networth-chart{margin-top:0!important}
 #financeRoot .sv-home-layout .fin-networth-chart>.fin-section-title{margin-top:0!important}
+
+
+/* Release 43 — give investment and net-worth trends the same header, value, return and plot layout. */
+#financeRoot .sv-home-layout .fin-investment-chart>.fin-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 2px!important;padding:0!important;border:0!important}
+#financeRoot .sv-home-layout .fin-investment-chart>.fin-section-title .fin-range-picker{min-height:30px!important;padding:0 4px!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#aeb0b5!important}
+#financeRoot .sv-home-layout .fin-investment-chart>.fin-section-title .fin-range-picker>span{display:none!important}
+#financeRoot .sv-home-layout .fin-investment-chart>.fin-section-title .fin-range-picker select{min-width:62px!important;padding:5px 16px 5px 2px!important;font-size:12px!important;font-weight:600!important;text-align:right}
+#financeRoot .sv-home-layout .fin-investment-chart>.fin-section-title .fin-range-picker b{right:1px!important}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-daily-value{font-size:clamp(32px,8.2vw,42px)!important;line-height:1.08!important;font-weight:650!important;letter-spacing:-.055em!important;margin:0 0 2px!important;font-variant-numeric:tabular-nums}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-chart-metric-row{align-items:flex-start!important;justify-content:flex-start!important;min-height:0!important;margin:0 0 4px!important}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-chart-metric{align-items:flex-start!important;flex-direction:column!important}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-period-return{display:flex!important;align-items:baseline!important;gap:10px!important;margin:0!important}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-period-return strong{font-size:11px!important;line-height:1.35!important;font-weight:550!important}
+#financeRoot .sv-home-layout .fin-investment-chart .fin-daily-plot{transform:scaleY(1.18);transform-origin:top center;margin-bottom:34px!important}
+#financeRoot .sv-home-layout .fin-investment-chart{margin-top:0!important}
