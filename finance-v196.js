@@ -353,6 +353,7 @@ function investmentPerformance(){
  const unrealized=market-basis,holdingPct=basis>0?unrealized/basis*100:null;
  return {market,basis,unrealized,realized,holdingPct,totalPct:(unrealized+realized)/350000*100,known};
 }
+let investmentPeriodReturnMarkup='';
 function historyCard(kind){
  const investing=kind==="investment",key=investing?"investmentSnapshots":"snapshots";
  const performance=investing?investmentPerformance():null;
@@ -598,6 +599,7 @@ function historyCard(kind){
   const periodAmountText=periodProfitAmount==null?'—':(periodProfitAmount>0?'+':'')+historyMoney(periodProfitAmount);
   const periodTone=periodProfitPct==null?"neutral":periodProfitPct<0?"negative":"positive";
   const periodReturn=investing?'<div class="fin-period-return"><strong class="'+periodTone+'">'+periodAmountText+'</strong><strong class="'+periodTone+'">'+periodProfitText+'</strong></div>':'';
+  if(investing)investmentPeriodReturnMarkup=periodReturn;
   const metric=investing?periodReturn:'<div class="fin-daily-delta '+up+'">'+change+'</div>';
   content='<div class="fin-daily-value">'+historyMoney(last.value)+'</div>'+
     '<div class="fin-chart-metric-row"><div class="fin-chart-metric">'+metric+'</div>'+metricPeriods+'</div>'+
@@ -799,10 +801,11 @@ function investmentSummary(){
  const hasMarket=Number.isFinite(marketJPY),hasPnL=hasMarket&&knownBasis;
  const label=(zh,ja,en)=>chartString(zh,ja,en);
  const profitDisplay=hasPnL?(grossProfitJPY>0?'+':'')+historyMoney(grossProfitJPY):'—';
+ const periodReturnMarkup=investmentPeriodReturnMarkup||'<div class="fin-period-return"><strong class="neutral">—</strong><strong class="neutral">—</strong></div>';
  const lossDisplay=hasPnL?(grossLossJPY>0?'−':'')+historyMoney(grossLossJPY):'—';
  return '<section class="fin-invest-terminal" aria-label="'+label('证券账户终端','証券口座ターミナル','Brokerage terminal')+'">'+
  '<div class="fin-terminal-topline"><span><i></i>'+label('证券账户 · 投资组合','証券口座 · ポートフォリオ','BROKERAGE ACCOUNT · PORTFOLIO')+'</span><span>JPY / JPN</span></div>'+
- '<div class="fin-invest-summary-main"><small>'+label('投资总市值','投資評価額','PORTFOLIO MARKET VALUE')+'</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong></div>'+
+ '<div class="fin-invest-summary-main"><small>'+label('投资总市值','投資評価額','PORTFOLIO MARKET VALUE')+'</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong></div>'+periodReturnMarkup+
  '<div class="fin-invest-summary-stats"><div><small>'+label('持仓盈利','評価益','UNREALIZED GAINS')+'</small><strong class="'+(hasPnL&&grossProfitJPY>0?'is-profit':'is-neutral')+'">'+profitDisplay+'</strong></div><div><small>'+label('持仓亏损','評価損','UNREALIZED LOSSES')+'</small><strong class="'+(hasPnL&&grossLossJPY>0?'is-loss':'is-neutral')+'">'+lossDisplay+'</strong></div></div>'+
  '<div class="fin-invest-summary-meta">'+active+' '+label('项持仓','銘柄','POSITIONS')+' <b>·</b> '+label('全期间','全期間','ALL TIME')+'</div>'+
  '</section>';
@@ -1063,7 +1066,7 @@ function render(){
  '</div>';
  const content=home?homeContent:
   pane==='history'?'<div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
-  pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
+  pane==='invest'?(()=>{const chart=investmentChart();const summary=investmentSummary();return '<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+summary+chart+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>'})():
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
  root.innerHTML=header+nav+content;
