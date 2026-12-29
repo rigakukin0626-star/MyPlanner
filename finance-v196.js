@@ -588,7 +588,7 @@ function historyCard(kind){
   const to=last.date.slice(5).replace("-","/");
   const pointPeriod=investing?"day":"month";
   const pointData=JSON.stringify(points.map((p,i)=>{const previous=points[i-1],dailyChange=previous?p.value-previous.value:null,dailyPct=previous&&previous.value!==0?dailyChange/previous.value*100:null;return {date:p.date,value:p.value,principal:p.principal??null,profit:p.profit??null,dailyChange,dailyPct,x:X(p),y:Y(p),principalY:investing?axisY(200000):null,profitY:null}})).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-  const svg='<svg class="fin-daily-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'" data-fin-period="'+pointPeriod+'" data-fin-chart-points="'+pointData+'">'+
+  const svg='<svg class="fin-daily-svg" data-fin-chart-kind="'+chartId+'" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+title+'" data-fin-period="'+pointPeriod+'" data-fin-chart-points="'+pointData+'">'+
    '<defs><linearGradient id="finDailyArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--fin-line,#b8adca)" stop-opacity=".015"/></linearGradient><linearGradient id="finDailyProfitArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef626c" stop-opacity=".24"/><stop offset="100%" stop-color="#ef626c" stop-opacity=".025"/></linearGradient><linearGradient id="finDailyLossArea-'+chartId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35b779" stop-opacity=".025"/><stop offset="100%" stop-color="#35b779" stop-opacity=".24"/></linearGradient><filter id="finDailyGlow-'+chartId+'" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
    grid+(investing?'<line class="fin-daily-principal-line" x1="'+L+'" y1="'+axisY(200000).toFixed(2)+'" x2="'+R+'" y2="'+axisY(200000).toFixed(2)+'"/>':'')+
    (investing
@@ -1552,8 +1552,8 @@ function action(what,value){
 function bind(){
  const financeRoot=document.getElementById('financeRoot');
  financeRoot?.addEventListener('change',e=>{if(e.target?.name==='recordCurrency'){ensurePrefs();doc.preferences.record=e.target.value;save()}});
- let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false;
- const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;chartPressTarget?.querySelector('.fin-daily-crosshair')?.setAttribute('hidden','');chartPressTarget=null;chartPressPointer=null;chartPressStart=null};
+ let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false,chartPressLastPoint=null;
+ const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;chartPressTarget?.querySelector('.fin-daily-crosshair')?.setAttribute('hidden','');chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
  const updateChartCrosshair=(svg,event)=>{
   const data=svg.dataset.finChartPoints;if(!data)return;
   let points;try{points=JSON.parse(data)}catch{return}if(!points.length)return;
@@ -1571,11 +1571,12 @@ function bind(){
   const tip=group.querySelector('.fin-daily-tooltip'),tipX=Math.max(155,Math.min(485,selected.x)),tipY=Math.max(132,Math.min(260,selected.y-10));
   tip.setAttribute('transform','translate('+tipX+','+tipY+')');
   tip.querySelector('.fin-daily-tooltip-date').textContent=selected.date.replace(/-/g,'/');
-  tip.querySelector('.fin-daily-tooltip-value').textContent='市值 ¥'+Math.round(selected.value).toLocaleString('ja-JP');
+  const investing=svg.dataset.finChartKind==='investment';
+  tip.querySelector('.fin-daily-tooltip-value').textContent=(investing?'市值 ¥':'净资产 ¥')+Math.round(selected.value).toLocaleString('ja-JP');
   const profitLine=tip.querySelector('.fin-daily-tooltip-profit'),profit=selected.profit!=null?Number(selected.profit):selected.value-200000;
-  if(profitLine){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}
+  if(profitLine){profitLine.hidden=!investing;if(investing){profitLine.textContent='收益 '+(profit>0?'+':profit<0?'−':'')+'¥'+Math.round(Math.abs(profit)).toLocaleString('ja-JP');profitLine.setAttribute('fill',profit<0?'#35b779':profit>0?'#ef626c':'#9ca3af')}}
   const dailyLine=tip.querySelector('.fin-daily-tooltip-change');
-  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
+  if(dailyLine){const pct=selected.dailyPct,period=svg.dataset.finPeriod||'day',label=period==='week'?'当周增长率':period==='month'?'当月增长率':'当日增长率';dailyLine.setAttribute('y',investing?'5':'-22');dailyLine.textContent=pct==null?label+' —':label+' '+(pct>0?'+':'')+pct.toFixed(2)+'%';dailyLine.setAttribute('fill',pct==null?'#9ca3af':pct<0?'#35b779':pct>0?'#ef626c':'#9ca3af')}
   const principalRing=group.querySelector('.fin-daily-crosshair-principal'),profitRing=group.querySelector('.fin-daily-crosshair-profit');
   if(principalRing&&selected.principalY!=null){principalRing.setAttribute('cx',selected.x);principalRing.setAttribute('cy',selected.principalY);principalRing.removeAttribute('hidden')}
   if(profitRing&&selected.profitY!=null){profitRing.setAttribute('cx',selected.x);profitRing.setAttribute('cy',selected.profitY);profitRing.removeAttribute('hidden')}
@@ -1585,28 +1586,28 @@ function bind(){
   if(!svg||(e.pointerType==='mouse'&&e.button!==0))return;
   hideChartCrosshair();
   const pointerId=e.pointerId,startPoint={x:e.clientX,y:e.clientY};
-  chartPressTarget=svg;chartPressPointer=pointerId;chartPressStart=startPoint;
+  chartPressTarget=svg;chartPressPointer=pointerId;chartPressStart=startPoint;chartPressLastPoint={clientX:e.clientX,clientY:e.clientY};
   try{svg.setPointerCapture(pointerId)}catch{}
-  // Show the selected data immediately on the first press.
-  chartPressActive=true;
-  updateChartCrosshair(svg,e);
+  // A normal tap does nothing. Reveal chart details only after a sustained press.
+  chartPressTimer=setTimeout(()=>{
+   chartPressTimer=null;
+   if(!chartPressTarget||chartPressPointer!==pointerId)return;
+   chartPressActive=true;
+   updateChartCrosshair(chartPressTarget,chartPressLastPoint||startPoint);
+  },450);
  },true);
  financeRoot?.addEventListener('pointermove',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
-  if(!chartPressActive&&chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>14){hideChartCrosshair();return}
+  chartPressLastPoint={clientX:e.clientX,clientY:e.clientY};
+  if(chartPressStart&&Math.hypot(e.clientX-chartPressStart.x,e.clientY-chartPressStart.y)>14&&!chartPressActive){hideChartCrosshair();return}
   if(chartPressActive)updateChartCrosshair(chartPressTarget,e);
  },true);
  financeRoot?.addEventListener('pointerup',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
-  if(chartPressTimer){clearTimeout(chartPressTimer);chartPressTimer=null}
-  if(!chartPressActive)hideChartCrosshair();
-  chartPressPointer=null;chartPressStart=null;
+  hideChartCrosshair();
  },true);
  financeRoot?.addEventListener('pointercancel',e=>{
-  if(chartPressTarget&&e.pointerId===chartPressPointer){
-   if(chartPressActive){if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressPointer=null;chartPressStart=null}
-   else hideChartCrosshair();
-  }
+  if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
  },true);
  financeRoot?.addEventListener('contextmenu',e=>{
   if(e.target.closest?.('.fin-daily-svg'))e.preventDefault();
