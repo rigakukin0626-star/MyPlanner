@@ -731,3 +731,11 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 /* Release 33 — restore the net-worth trend heading on the overview chart. */
 #financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{display:flex}
 #financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{margin-bottom:0}
+
+
+/* Release 34 — emphasize net worth and place its growth directly beneath the value. */
+#financeRoot .sv-home-chart .fin-networth-chart>.fin-section-title{border-bottom:0!important;padding-bottom:0!important;margin-bottom:8px!important}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-daily-value{font-size:clamp(32px,8.2vw,42px)!important;line-height:1.08!important;font-weight:650!important;letter-spacing:-.055em!important;margin:8px 0 4px!important;font-variant-numeric:tabular-nums}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-chart-metric-row{align-items:flex-start!important;min-height:0!important;margin:0 0 9px!important}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-chart-metric{align-items:flex-start!important;flex-direction:column!important}
+#financeRoot .sv-home-chart .fin-networth-chart .fin-daily-delta{font-size:11px!important;line-height:1.35!important;font-weight:500!important;letter-spacing:0!important}
