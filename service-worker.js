@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v453-login-one-screen";
+const CACHE_NAME = "sovereign-v454-global-touch-scroll";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=85","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=276","./icon.svg?v=248","./apple-touch-icon.png?v=451"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=86","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=276","./icon.svg?v=248","./apple-touch-icon.png?v=451"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
