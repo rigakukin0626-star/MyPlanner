@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v363-invest-space";
+const CACHE_NAME = "sovereign-v364-all-period";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=25","./script.js?v=275","./finance-v196.js?v=365","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=25","./script.js?v=275","./finance-v196.js?v=366","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
