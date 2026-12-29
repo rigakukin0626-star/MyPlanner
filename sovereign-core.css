@@ -739,3 +739,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-chart .fin-networth-chart .fin-chart-metric-row{align-items:flex-start!important;min-height:0!important;margin:0 0 9px!important}
 #financeRoot .sv-home-chart .fin-networth-chart .fin-chart-metric{align-items:flex-start!important;flex-direction:column!important}
 #financeRoot .sv-home-chart .fin-networth-chart .fin-daily-delta{font-size:11px!important;line-height:1.35!important;font-weight:500!important;letter-spacing:0!important}
+
+
+/* Release 35 — enlarge only the net-worth chart plot for clearer reading. */
+#financeRoot .sv-home-chart .fin-networth-chart .fin-daily-plot{transform:scaleY(1.18);transform-origin:top center;margin-bottom:34px!important}
