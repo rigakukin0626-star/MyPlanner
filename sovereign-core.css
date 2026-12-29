@@ -1534,3 +1534,43 @@ input,textarea,select{
  color:#fff!important;font-size:14px!important;font-weight:600!important;letter-spacing:.02em!important;
  box-shadow:none!important;outline-offset:3px!important;transform:none!important;
 }
+
+
+/* Release 85 — champagne platinum styling for the net-worth curve only. */
+#financeRoot .sv-home-layout .fin-networth-chart{
+ --fin-line:#D8C6A5!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-line{
+ stroke:#D8C6A5!important;
+ stroke-width:1.9!important;
+ stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-line-glow{
+ display:none!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-area{
+ fill:url(#finDailyArea-net)!important;
+ opacity:1!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-point-muted{
+ fill:#D8C6A5!important;
+ opacity:.34!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-end-halo{
+ fill:#D8C6A5!important;
+ opacity:.14!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-point-current{
+ fill:#E8D9BD!important;
+ stroke:#080808!important;
+ stroke-width:1.5!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-crosshair-dot{
+ fill:#E8D9BD!important;
+ stroke:#080808!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-crosshair-line{
+ stroke:#D8C6A5!important;
+ opacity:.8!important;
+}
