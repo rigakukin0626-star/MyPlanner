@@ -1614,7 +1614,7 @@ function bind(){
   if(rangeSelect){chartRanges[rangeSelect.dataset.finChartRange]=rangeSelect.value;hideChartCrosshair?.();render()}
  });
  let chartPressTimer=null,chartPressTarget=null,chartPressPointer=null,chartPressStart=null,chartPressActive=false,chartPressLastPoint=null;
- const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;const group=chartPressTarget?.querySelector('.fin-daily-crosshair');if(group){group.setAttribute('hidden','');group.style.display='none'}const strip=chartPressTarget?.closest('.fin-cashflow-line-chart')?.querySelector('.fin-cashflow-detail-strip');if(strip)strip.setAttribute('hidden','');chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
+ const hideChartCrosshair=()=>{if(chartPressTimer)clearTimeout(chartPressTimer);chartPressTimer=null;chartPressActive=false;const group=chartPressTarget?.querySelector('.fin-daily-crosshair');if(group){group.setAttribute('hidden','');group.style.display='none'}const strip=chartPressTarget?.closest('.fin-cashflow-line-chart')?.querySelector('.fin-cashflow-detail-strip');if(strip){strip.setAttribute('hidden','');strip.style.display='none'}chartPressTarget=null;chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null};
  const updateChartCrosshair=(svg,event)=>{
   const data=svg.dataset.finChartPoints;if(!data)return;
   let points;try{points=JSON.parse(data)}catch{return}if(!points.length)return;
@@ -1642,7 +1642,7 @@ function bind(){
    expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
    incomeValue.setAttribute('x',String(labelX));expenseValue.setAttribute('x',String(labelX));
    const strip=svg.closest('.fin-cashflow-line-chart')?.querySelector('.fin-cashflow-detail-strip');
-   if(strip){strip.querySelector('.fin-cashflow-detail-date').textContent=String(selected.date||'').slice(0,7).replace('-','/');strip.querySelector('.fin-cashflow-detail-income').textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');strip.querySelector('.fin-cashflow-detail-expense').textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');strip.removeAttribute('hidden');}
+   if(strip){strip.querySelector('.fin-cashflow-detail-date').textContent=String(selected.date||'').slice(0,7).replace('-','/');strip.querySelector('.fin-cashflow-detail-income').textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');strip.querySelector('.fin-cashflow-detail-expense').textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');strip.removeAttribute('hidden');strip.style.setProperty('display','flex','important');}
   }else{
    const dot=group.querySelector('.fin-daily-crosshair-dot');
    dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
