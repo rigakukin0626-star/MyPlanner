@@ -256,8 +256,8 @@ function cashFlowMonthLabel(k){
 function cashFlowLineChart(){
  const range=chartRanges.cashflow||"1y";
  const today=japanFinanceDate(),latest=today.slice(0,7);
- // Reconstructed historical cash flow from confirmed month-end cash balances.
- // Income is reverse-calculated; estimated history is chart-only and never written to transactions.
+ // Historical chart estimate: assume a stable monthly take-home salary of ¥120,000.
+ // Changes in confirmed month-end cash balances are used to estimate spending; this is chart-only.
  const monthEndBalances=[
   ["2025-01",30000],["2025-02",50000],["2025-03",40000],["2025-04",60000],
   ["2025-05",80000],["2025-06",100000],["2025-07",12000],["2025-08",40000],
@@ -268,11 +268,12 @@ function cashFlowLineChart(){
  ];
  const estimatedMonths=new Map();
  let previousMonthEnd=0;
+ const assumedMonthlyIncome=120000;
  for(const [month,balance] of monthEndBalances){
-  const [year,monthNo]=month.split("-").map(Number);
-  const days=new Date(Date.UTC(year,monthNo,0)).getUTCDate();
-  const expense=days*1500+61910;
-  const income=balance-previousMonthEnd+expense;
+  const balanceChange=balance-previousMonthEnd;
+  const income=assumedMonthlyIncome;
+  // If savings rose by more than the assumed salary, show zero spending rather than negative spending.
+  const expense=Math.max(0,income-balanceChange);
   estimatedMonths.set(month,{income,expense});
   previousMonthEnd=balance;
  }
