@@ -1499,3 +1499,7 @@ html[data-theme] body :is(
 html[data-theme] body #pageChat .chat-bubble :is(img,.chat-photo){
   border-radius:10px!important;
 }
+
+
+/* CHAT FEATURE DISABLED — legacy DOM is retained inert to protect existing data and code dependencies. */
+html body #pageChat{display:none!important;visibility:hidden!important;pointer-events:none!important}
