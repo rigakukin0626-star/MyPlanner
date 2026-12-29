@@ -1391,3 +1391,13 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  height:auto!important;aspect-ratio:16/9!important;margin:0!important;padding:0!important;
 }
 #financeRoot .fin-daily-tooltip-value{text-anchor:middle!important}
+
+
+/* Release 73 — match the asset trend's density to the investment chart. */
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-value,
+#financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric-row{
+ display:none!important;
+}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-plot{
+ margin-top:0!important;padding-top:0!important;margin-bottom:0!important;
+}
