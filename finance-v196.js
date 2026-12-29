@@ -84,7 +84,7 @@ const converted=jpy=>{
  return fx===null?'—':nativeMoney(jpy/fx,code);
 };
 let language='zh',owner='guest',doc=blank(),pane='overview',revision=null,dirty=false,cloud='local',remote=null,api=null,modal=null,busy=false,pushTimer=null;
-let chartRanges={net:'1y',investment:'1y'};
+let chartRanges={net:'1y',investment:'1y',cashflow:'1y'};
 let syncCheckBusy=false,syncNotice='';
 const syncWords=(zh,ja,en)=>language==='ja'?ja:language==='en'?en:zh;
 /* v247: PostgreSQL jsonb can reorder object keys; stringification alone
@@ -252,6 +252,47 @@ function cashFlowMonths(){
 function cashFlowMonthLabel(k){
  const [y,m]=k.split('-');return syncWords(y+'年'+Number(m)+'月',y+'年'+Number(m)+'月',new Intl.DateTimeFormat('en',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(Number(y),Number(m)-1,1))));
 }
+
+function cashFlowLineChart(){
+ const range=chartRanges.cashflow||"1y";
+ const today=japanFinanceDate(),latest=today.slice(0,7);
+ const allMonths=doc.transactions.filter(x=>(x.kind==="income"||x.kind==="expense")&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date))
+  .map(x=>x.date.slice(0,7)).sort();
+ const first=allMonths[0]||latest;
+ const [fy,fm]=first.split("-").map(Number),[ly,lm]=latest.split("-").map(Number);
+ const monthIndex=(y,m)=>y*12+m-1;
+ const end=monthIndex(ly,lm),startAll=monthIndex(fy,fm);
+ const count=range==="all"?Math.max(2,end-startAll+1):range==="1y"?12:range==="90d"?3:2;
+ const start=Math.max(startAll,end-count+1);
+ const rows=[];
+ for(let idx=start;idx<=end;idx++){
+  const y=Math.floor(idx/12),m=idx%12+1,key=y+"-"+String(m).padStart(2,"0");
+  const totals=nativeMonthData(key);
+  rows.push({date:key+"-01",income:totals.income,expense:totals.expense});
+ }
+ const L=68,R=636,T=24,B=292,W=640,H=360;
+ const vals=rows.flatMap(p=>[p.income,p.expense]).filter(Number.isFinite);
+ const max=Math.max(1,...vals),rawStep=max/4,power=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
+ const normalized=rawStep/power,step=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
+ const axisMax=Math.max(step,Math.ceil(max/step)*step),axisY=v=>T+(axisMax-v)/axisMax*(B-T);
+ const X=i=>rows.length<=1?(L+R)/2:L+i/(rows.length-1)*(R-L);
+ const label=v=>"¥"+(Math.abs(v)>=10000?(v/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(v).toLocaleString("ja-JP"));
+ const grid=[];
+ for(let v=0;v<=axisMax+step*.001;v+=step)grid.push('<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(v).toFixed(2)+'" x2="'+R+'" y2="'+axisY(v).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(v)+4).toFixed(2)+'" text-anchor="end">'+label(v)+'</text>');
+ const path=key=>rows.map((p,i)=>(i?"L":"M")+X(i).toFixed(2)+","+axisY(p[key]).toFixed(2)).join(" ");
+ const incomePath=path("income"),expensePath=path("expense");
+ const dots=rows.map((p,i)=>'<circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.income).toFixed(2)+'" r="3" fill="#ef626c"/><circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.expense).toFixed(2)+'" r="3" fill="#35b779"/>').join("");
+ const ticks=rows.length<=6?rows.map((p,i)=>({p,i})): [0,Math.floor((rows.length-1)/2),rows.length-1].map(i=>({p:rows[i],i}));
+ const xlabels=ticks.map(({p,i})=>'<text x="'+X(i).toFixed(2)+'" y="340" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'" class="fin-daily-label">'+Number(p.date.slice(5,7))+'月</text>').join("");
+ const options=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
+ const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="cashflow" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(range===v?"selected":"")+'>'+chartString(l,v==="1y"?"1年":v==="all"?"全期間":l,v==="1y"?"1Y":v==="all"?"All":l)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
+ const svg='<svg class="fin-daily-svg fin-cashflow-svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
+  grid.join("")+'<path d="'+incomePath+'" fill="none" stroke="#ef626c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+expensePath+'" fill="none" stroke="#35b779" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+xlabels+'</svg>';
+ const legend='<div class="fin-cashflow-line-legend"><span><i class="income"></i>'+t("income")+'</span><span><i class="expense"></i>'+t("expense")+'</span></div>';
+ const note=rows.length===0?'<p class="fin-daily-empty">'+t("noData")+'</p>':svg;
+ return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div>'+legend+'</section>';
+}
+
 function bars(){
  const rows=cashFlowMonths(),max=Math.max(1,...rows.flatMap(x=>[x.values.income,x.values.expense]).filter(Number.isFinite));
  const height=v=>Number.isFinite(v)&&v>0?Math.max(2,v/max*100):0;
@@ -1068,7 +1109,7 @@ function render(){
   '</div>'+
  '</div>';
  const content=home?homeContent:
-  pane==='history'?'<div class="sv-cashflow-layout">'+cashFlow()+'<section class="sv-cashflow-trend">'+bars()+'</section><div class="sv-cashflow-bottom"><section>'+categoryBreakdown()+'</section><section>'+entries()+'</section></div></div>':
+  pane==='history'?'<div class="sv-cashflow-layout">'+cashFlow()+cashFlowLineChart()+'<div class="sv-cashflow-bottom"><section>'+categoryBreakdown()+'</section><section>'+entries()+'</section></div></div>':
   pane==='invest'?(()=>{const chart=investmentChart();const summary=investmentSummary();return '<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+summary+chart+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>'})():
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
