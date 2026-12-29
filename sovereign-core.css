@@ -270,3 +270,41 @@ body.minimal-ui>.app-shell>.topbar{display:none!important}
 @media(min-width:761px){
   dialog.fin-dialog footer{display:flex!important}
 }
+
+
+/* Release 10 — clean iOS budget dashboard */
+.sv-budget-page{display:grid;gap:22px;min-width:0}
+.sv-budget-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.12em}
+.sv-budget-toolbar button{border:0;background:transparent;color:#aebfdf;font-size:12px;padding:8px 0}
+.sv-budget-total{padding:21px;border:1px solid rgba(255,255,255,.09);border-radius:23px;background:linear-gradient(155deg,#191c22,#101114 70%);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.sv-budget-total-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sv-budget-total-head>div{display:grid;gap:8px}
+.sv-budget-total-head small,.sv-budget-section-head>div>small{color:#8b909a;font-size:9px;letter-spacing:.18em}
+.sv-budget-total-head strong{font-size:clamp(29px,7vw,39px);font-weight:570;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.sv-budget-month{padding:7px 10px;border-radius:10px;background:#252932;color:#c2c9d6;font-size:11px}
+.sv-budget-total-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:23px;padding-top:17px;border-top:1px solid rgba(255,255,255,.09)}
+.sv-budget-total-stats>div{display:grid;gap:6px;min-width:0}
+.sv-budget-total-stats small{color:#8b909a;font-size:11px}
+.sv-budget-total-stats b{font-size:16px;font-weight:570;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sv-budget-track{display:block;height:7px;margin-top:19px;overflow:hidden;border-radius:99px;background:#30343c}
+.sv-budget-track i{display:block;height:100%;border-radius:99px;background:#9db8f4}
+.sv-budget-track i.over{background:#ef7777}
+.sv-budget-total-foot{display:flex;justify-content:space-between;margin-top:9px;color:#9096a2;font-size:11px}
+.sv-budget-total-foot b{color:#d9e2f5;font-variant-numeric:tabular-nums}
+.sv-budget-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sv-budget-section-head h2{margin:5px 0 0;font-size:20px;font-weight:620;letter-spacing:-.035em}
+.sv-budget-section-head>button,.sv-budget-empty button{padding:9px 13px;border:0;border-radius:12px;background:#252a33;color:#dce7ff;font-size:12px}
+.sv-budget-categories{min-width:0}
+.sv-budget-row{display:block;width:100%;padding:16px 15px;margin:0 0 10px;border:1px solid rgba(255,255,255,.075)!important;border-radius:18px!important;background:#141619!important;color:#f2f3f5!important;text-align:left}
+.sv-budget-row-top,.sv-budget-row-values,.sv-budget-row-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sv-budget-row-top strong{font-size:15px;font-weight:620}
+.sv-budget-row-percent{font-size:12px;color:#b9c9ed;font-variant-numeric:tabular-nums}
+.sv-budget-row-values{justify-content:flex-start;margin-top:9px}
+.sv-budget-row-values b{font-size:18px;font-weight:620;font-variant-numeric:tabular-nums}
+.sv-budget-row-values span{color:#858b96;font-size:12px}
+.sv-budget-row .sv-budget-track{height:5px;margin-top:13px}
+.sv-budget-row-bottom{margin-top:9px;color:#8c929d;font-size:11px}
+.sv-budget-row-bottom small:last-child{color:#aebfdf}
+.sv-budget-empty{padding:26px 16px;border:1px dashed rgba(255,255,255,.15);border-radius:18px;color:#9399a4;text-align:center;font-size:13px}
+.sv-budget-empty button{display:block;margin:14px auto 0}
+@media(max-width:760px){.sv-budget-total{padding:19px;border-radius:23px}.sv-budget-row{padding:16px;border-radius:18px!important}.sv-budget-section-head h2{font-size:19px}}
