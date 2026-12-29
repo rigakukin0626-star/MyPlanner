@@ -1685,3 +1685,20 @@ body:has(#welcomeAuth:not([hidden])){position:fixed;inset:0;width:100%;touch-act
  #welcomeAuth #welcomeAuthForm{gap:7px}
  #welcomeAuth .welcome-footnote{margin-top:6px;padding-top:6px}
 }
+
+
+/* SOVEREIGN global touch and scroll behavior — Release 454 */
+html,body{
+ overscroll-behavior-y:none;
+ -webkit-text-size-adjust:100%;
+}
+body:not(:has(#welcomeAuth:not([hidden]))){
+ position:static!important;inset:auto!important;width:100%;
+ min-height:100svh;overflow-x:hidden;overflow-y:auto;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-x pan-y;
+}
+.app-shell{min-height:100svh}
+.app-page.active{overscroll-behavior-y:contain}
+button,a,[role="button"]{touch-action:manipulation}
+input,textarea,select{touch-action:pan-x pan-y}
