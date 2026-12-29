@@ -485,3 +485,152 @@ html[data-theme="light"] #pageFinance .fin-daily-plot.investment,
  #financeRoot .fin-wallet-card{min-height:164px!important;padding:15px!important}
  #pageChat .chat-app-header{border-radius:20px!important}
 }
+
+
+/* BLACK LABEL VII — hard replacement of legacy violet surfaces. */
+:root,html,html[data-theme="dark"],html[data-theme="light"],body,.app-shell,#appMain,
+.app-page,#pageChat,#pageFinance,#pageSettings{
+  background-color:#09090b!important;color:#f1eee6!important;
+}
+body{
+  background-image:none!important;
+  background:linear-gradient(180deg,#09090b 0%,#0b0c0e 100%)!important;
+}
+.app-shell,#appMain,.app-page,#pageChat .chat-panel{
+  background-image:none!important;background-color:#09090b!important;
+}
+.topbar{background:#09090b!important;border-color:rgba(212,175,55,.14)!important}
+html[data-theme="dark"] body .bottom-tabs,
+body .bottom-tabs{
+  box-sizing:border-box!important;min-height:64px!important;height:68px!important;
+  padding:6px 8px max(6px,env(safe-area-inset-bottom))!important;
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:center!important;gap:5px!important;
+  background:linear-gradient(180deg,#111114 0%,#09090b 100%)!important;
+  background-image:none!important;
+  border:1px solid rgba(212,175,55,.22)!important;border-radius:22px!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.025)!important;
+}
+html[data-theme="dark"] body .bottom-tabs .tab,
+body .bottom-tabs .tab{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:52px!important;min-height:52px!important;max-height:52px!important;
+  padding:5px 3px!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:3px!important;overflow:hidden!important;
+  border:1px solid transparent!important;border-radius:16px!important;
+  background:transparent!important;background-image:none!important;
+  color:#858078!important;line-height:1!important;letter-spacing:0!important;
+  font-size:10px!important;
+}
+html[data-theme="dark"] body .bottom-tabs .tab.active,
+body .bottom-tabs .tab.active{
+  background:linear-gradient(145deg,#242117,#171610)!important;
+  background-image:linear-gradient(145deg,#242117,#171610)!important;
+  border:1px solid rgba(212,175,55,.28)!important;
+  color:#e2d2a6!important;box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+}
+body .bottom-tabs .tab .tab-icon{
+  box-sizing:border-box!important;display:grid!important;place-items:center!important;
+  width:23px!important;height:23px!important;min-height:23px!important;
+  flex:0 0 23px!important;margin:0!important;padding:0!important;
+  line-height:1!important;background:transparent!important;border:0!important;
+}
+body .bottom-tabs .tab .tab-icon svg{display:block!important;width:21px!important;height:21px!important;margin:0!important}
+body .bottom-tabs .tab>span:last-child{
+  display:block!important;position:static!important;transform:none!important;
+  width:auto!important;height:auto!important;min-height:0!important;max-height:14px!important;
+  margin:0!important;padding:0!important;line-height:1.15!important;
+  white-space:nowrap!important;font-size:10px!important;overflow:visible!important;
+}
+html[data-theme="dark"] body #pageChat .chat-panel,
+body #pageChat .chat-panel{
+  background:#09090b!important;background-image:none!important;
+  border:1px solid rgba(212,175,55,.15)!important;
+}
+html[data-theme="dark"] body #pageChat :is(#chatFriends,#chatGroups,.chat-friends),
+body #pageChat :is(#chatFriends,#chatGroups,.chat-friends){
+  background:#0d0e10!important;background-image:none!important;
+  border:1px solid rgba(212,175,55,.18)!important;border-radius:22px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.018)!important;
+}
+html[data-theme="dark"] body #pageChat .chat-friend,
+body #pageChat .chat-friend{
+  background:#101113!important;background-image:none!important;
+  border:1px solid rgba(212,175,55,.12)!important;border-radius:17px!important;
+  color:#eeeae0!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body #pageChat .chat-friend:active,
+body #pageChat .chat-friend:active{background:#191812!important}
+html[data-theme="dark"] body #pageChat .chat-mode-switch,
+body #pageChat .chat-mode-switch{
+  background:#0c0d0f!important;background-image:none!important;
+  border:1px solid rgba(212,175,55,.18)!important;border-radius:19px!important;
+  padding:5px!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body #pageChat .chat-mode-switch button,
+body #pageChat .chat-mode-switch button{
+  background:transparent!important;background-image:none!important;
+  border:1px solid transparent!important;border-radius:14px!important;
+  color:#a49d8d!important;box-shadow:none!important;
+}
+html[data-theme="dark"] body #pageChat .chat-mode-switch button.active,
+body #pageChat .chat-mode-switch button.active,
+body #pageChat .chat-mode-switch button[aria-pressed="true"]{
+  background:linear-gradient(145deg,#262318,#191811)!important;
+  background-image:linear-gradient(145deg,#262318,#191811)!important;
+  border:1px solid rgba(212,175,55,.28)!important;color:#e7d6aa!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 0 12px rgba(212,175,55,.045)!important;
+}
+html[data-theme="dark"] body #pageChat :is(.chat-list-section-header,.chat-list-search),
+body #pageChat :is(.chat-list-section-header,.chat-list-search){
+  background:#0d0e10!important;background-image:none!important;
+  border-color:rgba(212,175,55,.14)!important;border-radius:17px!important;
+}
+#pageChat .chat-friend :is(.chat-friend-info strong,.chat-friend-meta){color:#e8e3d7!important}
+#pageChat .chat-friend :is(.chat-friend-info small,.chat-friend-meta small){color:#999386!important}
+/* Wealth legacy purple selectors and inline style surfaces are overridden at paint time. */
+#pageFinance :is(.fin-hero,.fin-hero-minimal,.fin-invest-summary,.fin-invest-terminal,
+.fin-wallet-overview,.fin-wallet-card,.fin-stats>div,.fin-month-detail,.fin-dialog,
+.fin-section,.fin-card,.fin-sync-panel,.fin-market-status){
+  background-color:#0e0f11!important;
+  background-image:linear-gradient(145deg,#151618 0%,#0b0c0e 78%)!important;
+  border-color:rgba(212,175,55,.18)!important;color:#f1eee6!important;
+}
+#pageFinance .fin-hero-minimal,#pageFinance .sv-networth-hero{
+  background:linear-gradient(145deg,#191a19 0%,#0e0f10 62%,#09090b 100%)!important;
+  border-color:rgba(212,175,55,.24)!important;
+}
+#pageFinance .fin-invest-terminal:before,#pageFinance .fin-invest-terminal:after,
+#pageFinance .fin-hero-minimal:before,#pageFinance .fin-hero-minimal:after{
+  border-color:rgba(212,175,55,.10)!important;
+}
+#pageFinance .fin-month-column .fin-bar i,
+#pageFinance .fin-category>i>b,#pageFinance .fin-track>span,
+#pageFinance .fin-month-budget-track>i{
+  background:linear-gradient(90deg,#8b7134,#c9a84b)!important;
+}
+#pageFinance .fin-month-column .fin-bar b{
+  background:linear-gradient(90deg,#594a29,#80672f)!important;
+}
+#pageFinance .fin-budget,#pageFinance .fin-small,#pageFinance .fin-quick-actions .fin-small,
+#pageFinance .fin-module-list button,#pageFinance .fin-holding-card .fin-emblem{
+  background:#111214!important;background-image:none!important;
+  border-color:rgba(212,175,55,.16)!important;color:#e9e2d2!important;
+}
+#pageFinance .fin-track,#pageFinance .fin-month-budget-track,
+#pageFinance .fin-category>i{background:#252527!important}
+#pageFinance .fin-terminal-topline,#pageFinance .fin-hero-kicker>small,
+#pageFinance .fin-live-mark{color:#b9a66d!important}
+#pageFinance .fin-wallet-card,
+#pageFinance .fin-wallet-bank,#pageFinance .fin-wallet-cash,
+#pageFinance .fin-wallet-broker,#pageFinance .fin-wallet-credit,
+#pageFinance .fin-wallet-other{
+  background:linear-gradient(145deg,#191a19,#0c0d0e 78%)!important;
+  border-color:rgba(212,175,55,.22)!important;
+}
+@media(max-width:719px){
+ body .bottom-tabs{height:66px!important;min-height:66px!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+ body .bottom-tabs .tab{height:50px!important;min-height:50px!important}
+}
