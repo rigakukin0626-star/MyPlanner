@@ -238,8 +238,8 @@ function cashFlow(){
  const signed=Number.isFinite(net)?(net>0?'+':'')+currencyMoney(net):'—';
  return '<section class="sv-cashflow-hero">'+
   '<div class="sv-cashflow-hero-head"><div><small>'+chartString('本月净现金流','今月の純キャッシュフロー','NET CASH FLOW')+'</small><span>'+h(cashFlowMonthLabel(month))+'</span></div><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div>'+
-  '<strong class="sv-cashflow-net '+(net>=0?'fin-positive':'fin-cashflow-expense')+'">'+signed+'</strong>'+
-  '<div class="sv-cashflow-metrics"><div><small>'+t('income')+'</small><b class="fin-positive">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div>'+
+  '<strong class="sv-cashflow-net '+(net>=0?'fin-cashflow-income':'fin-cashflow-expense')+'">'+signed+'</strong>'+
+  '<div class="sv-cashflow-metrics"><div><small>'+t('income')+'</small><b class="fin-cashflow-income">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div>'+
   ((!Number.isFinite(m.income)||!Number.isFinite(m.expense))?'<p class="fin-note">'+conversionNote()+'</p>':'')+
   '<div class="sv-cashflow-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>'+
  '</section>';
