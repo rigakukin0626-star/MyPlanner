@@ -472,3 +472,56 @@ html,body{background:#000!important;color:#f5f6f8}
 .bottom-tabs{background:rgba(0,0,0,.97)!important;border-top-color:rgba(255,255,255,.11)!important}
 dialog.fin-dialog{background:#101010!important}
 dialog.fin-dialog footer{background:#101010!important}
+
+
+/* Release 13 — pure black with minimal silver-white accent */
+:root{
+  --gold:#f2f3f5;
+  --accent:#f2f3f5;
+  --line:rgba(255,255,255,.12);
+  --muted:#858585;
+  --sub:#bdbdbd;
+  --ink:#f7f7f7;
+  --panel:#101010;
+  --surface:#080808;
+  accent-color:#f2f3f5;
+}
+a{color:#f2f2f2}
+#financeRoot button:focus-visible,
+#pageSettings button:focus-visible,
+#pageTasks button:focus-visible,
+#pageCalendar button:focus-visible{
+  outline:2px solid rgba(255,255,255,.88)!important;
+  outline-offset:3px;
+}
+.bottom-tabs .tab.active{color:#fff!important}
+.bottom-tabs .tab.active:before{background:#fff!important}
+#financeRoot .sv-budget-track i{background:#e9e9e9!important}
+#financeRoot .sv-budget-row-percent,
+#financeRoot .sv-budget-row-bottom small:last-child,
+#financeRoot .sv-budget-total-foot b{color:#e8e8e8!important}
+#financeRoot .sv-budget-month,
+#financeRoot .sv-budget-section-head>button,
+#financeRoot .sv-budget-empty button,
+#financeRoot .sv-home-actions .sv-command-row button{
+  color:#f0f0f0!important;
+  background:#222!important;
+  border-color:rgba(255,255,255,.15)!important;
+}
+#financeRoot button.button-primary,
+#financeRoot .button-primary,
+#financeRoot [data-fin-action="save"],
+#financeRoot button[type="submit"],
+dialog.fin-dialog footer button[type="submit"]{
+  background:#f2f2f2!important;
+  border-color:#f2f2f2!important;
+  color:#080808!important;
+}
+#financeRoot .sv-account-symbol,
+#financeRoot .fin-entry-icon{
+  color:#eee!important;
+  background:#1c1c1c!important;
+}
+dialog.fin-dialog footer button:not([type="submit"]){
+  background:#242424!important;color:#f1f1f1!important;
+}
