@@ -795,3 +795,19 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout .fin-investment-chart .fin-period-return strong{font-size:11px!important;line-height:1.35!important;font-weight:550!important}
 #financeRoot .sv-home-layout .fin-investment-chart .fin-daily-plot{transform:scaleY(1.18);transform-origin:top center;margin-bottom:34px!important}
 #financeRoot .sv-home-layout .fin-investment-chart{margin-top:0!important}
+
+
+/* Release 44 — apply the shared chart layout on the actual investment pane (not only the home layout). */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart{margin-top:0!important;padding-top:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 2px!important;padding:0!important;border:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title h2{margin:0!important;font-size:14px!important;font-weight:600!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title .fin-range-picker{display:flex!important;align-items:center!important;min-height:30px!important;margin:0!important;padding:0 4px!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#aeb0b5!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title .fin-range-picker>span{display:none!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title .fin-range-picker select{min-width:62px!important;padding:5px 16px 5px 2px!important;border:0!important;background:transparent!important;font-size:12px!important;font-weight:600!important;text-align:right}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title .fin-range-picker b{right:1px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-value{display:block!important;margin:0 0 2px!important;font-size:clamp(32px,8.2vw,42px)!important;line-height:1.08!important;font-weight:650!important;letter-spacing:-.055em!important;font-variant-numeric:tabular-nums}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-chart-metric-row{display:flex!important;align-items:flex-start!important;justify-content:flex-start!important;min-height:0!important;margin:0 0 4px!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-chart-metric{display:flex!important;align-items:flex-start!important;flex-direction:column!important;min-width:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-period-return{display:flex!important;align-items:baseline!important;gap:10px!important;margin:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-period-return strong{font-size:11px!important;line-height:1.35!important;font-weight:550!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{margin-top:0!important;transform:scaleY(1.18)!important;transform-origin:top center!important;margin-bottom:34px!important}
