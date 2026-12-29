@@ -92,3 +92,31 @@ button,input,select,textarea{transition:border-color .16s ease,background-color 
  .sv-account-trailing strong{font-size:12px}
 }
 @media(max-width:360px){.sv-account-copy small{max-width:145px}.sv-account-trailing strong{font-size:11px}}
+
+
+/* Release 6 — sharper, quieter controls */
+:root{--r:2px}
+button,.button,.auth-buttons button,.account-username-row button,
+#financeRoot button,#pageSettings button{
+ border-radius:2px!important;
+}
+.sv-account-symbol{border-radius:2px!important}
+.sv-home-actions .sv-command-row button{
+ background:#11151b!important;
+ border:1px solid rgba(220,230,245,.15)!important;
+ color:#dce7ff!important;
+ font-weight:560!important;
+}
+.sv-home-actions>button{
+ border-radius:2px!important;
+}
+.sv-account-row{border-radius:0!important}
+.sv-account-row:focus-visible,
+.sv-home-actions button:focus-visible{
+ outline:1px solid #8eafff;outline-offset:3px
+}
+#financeRoot .fin-dialog button,
+#financeRoot .fin-small,
+#financeRoot .sv-subpage-tools button{
+ border-radius:2px!important;
+}
