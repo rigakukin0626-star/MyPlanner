@@ -256,22 +256,40 @@ function cashFlowMonthLabel(k){
 function cashFlowLineChart(){
  const range=chartRanges.cashflow||"1y";
  const today=japanFinanceDate(),latest=today.slice(0,7);
- // Estimated historical cash flow: monthly take-home pay varies within a plausible ¥110,000–¥140,000 band.
- // Spending is estimated from the change in month-end cash balance; chart-only, never written to transactions.
+ // Historical estimate only: month-end total assets = stock market value + cash.
+ // The April 2026 ¥200,000 amount is the starting investment base; May closes at ¥350,000
+ // (about ¥320,000 in stocks + ¥30,000 cash), and June closes at ¥414,000.
+ // Monthly investment P/L is separated from salary so market gains/losses are not mistaken for income/spending.
+ // Estimated take-home pay varies month to month; these estimates never write to real transactions.
  const monthEndBalances=[
   ["2025-01",30000,125000],["2025-02",50000,130000],["2025-03",40000,115000],["2025-04",60000,125000],
   ["2025-05",80000,130000],["2025-06",100000,125000],["2025-07",12000,110000],["2025-08",40000,130000],
   ["2025-09",135000,140000],["2025-10",5000,115000],["2025-11",30000,125000],["2025-12",60000,130000],
   ["2026-01",120000,135000],["2026-02",150000,125000],["2026-03",170000,120000],["2026-04",200000,130000],
-  ["2026-05",350000,140000],["2026-06",420000,135000],["2026-07",294000,115000],["2026-08",235200,120000],
+  ["2026-05",350000,140000],["2026-06",414000,135000],["2026-07",294000,115000],["2026-08",235200,120000],
   ["2026-09",240000,125000],["2026-10",286000,130000],["2026-11",300000,125000]
  ];
+ // Returns are aligned to the month-end intervals confirmed in the conversation:
+ // May +60%, June +20%, July -30%, August -20%, September -10%, October +2%, November +2%.
+ // April's ¥200,000 is the base value, not a profit month.
+ const investmentReturns={
+  "2026-05":0.60,"2026-06":0.20,"2026-07":-0.30,"2026-08":-0.20,
+  "2026-09":-0.10,"2026-10":0.02,"2026-11":0.02
+ };
  const estimatedMonths=new Map();
- let previousMonthEnd=0;
+ let previousMonthEnd=0,investmentValue=200000;
  for(const [month,balance,income] of monthEndBalances){
+  let investmentGain=0;
+  if(month>"2026-04"){
+   const rate=investmentReturns[month]??0;
+   investmentGain=investmentValue*rate;
+   investmentValue+=investmentGain;
+  }
   const balanceChange=balance-previousMonthEnd;
-  const expense=Math.max(0,income-balanceChange);
-  estimatedMonths.set(month,{income,expense});
+  // Δ(total assets) = salary - spending + investment P/L.
+  // Do not clamp: a negative estimate exposes an assumption/data mismatch instead of hiding it.
+  const expense=income+investmentGain-balanceChange;
+  estimatedMonths.set(month,{income,expense,investmentGain});
   previousMonthEnd=balance;
  }
  const [ly,lm]=latest.split("-").map(Number);
