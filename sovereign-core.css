@@ -637,3 +637,7 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-allocation-donut-row>small{grid-column:2/4;font-size:9px;color:#888;font-variant-numeric:tabular-nums}
 #financeRoot .sv-allocation-donut-empty{width:100%;padding:24px 8px;text-align:center;color:#888;font-size:11px}
 @media(max-width:380px){#financeRoot .sv-allocation-donut-content{gap:10px}#financeRoot .sv-allocation-donut-wrap{flex-basis:112px;width:112px;height:112px}}
+
+/* Release 24: cash-flow direction colors — increase red, decrease green. */
+#financeRoot .sv-cashflow-increase{color:#f04444!important}
+#financeRoot .sv-cashflow-decrease{color:#35b56a!important}
