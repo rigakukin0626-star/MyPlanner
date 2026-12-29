@@ -1063,7 +1063,7 @@ function render(){
   '</section>'+
  '</div>';
  const content=home?homeContent:
-  pane==='history'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
+  pane==='history'?'<div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
   pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
