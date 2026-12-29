@@ -604,7 +604,7 @@ function historyCard(kind){
  const note=investing?
   chartString("每日估值 · 参考行情可能延迟","日次評価 · 参考株価は遅延する場合があります","Daily valuation · reference prices may be delayed"):
   chartString("每日估值 · 包含账户、投资及负债","日次評価 · 口座・投資・負債を含みます","Daily valuation · accounts, investments and liabilities");
- return '<section class="fin-card fin-daily-chart"><div class="fin-section-title"><h2>'+title+
+ return '<section class="fin-card fin-daily-chart '+(investing?'fin-investment-chart':'fin-networth-chart')+'"><div class="fin-section-title"><h2>'+title+
   '</h2></div>'+content+'</section>';
 }
 function netChart(){return historyCard("net")}
