@@ -1407,3 +1407,12 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout .sv-allocation-donut-content{
  padding-top:7px!important;
 }
+
+
+/* Release 75 — match the title-to-donut gap to the holdings distribution exactly. */
+#financeRoot .sv-home-layout .sv-home-allocation .sv-card-heading{
+ margin-bottom:0!important;
+}
+#financeRoot .sv-home-layout .sv-home-allocation .sv-allocation-donut-content{
+ padding-top:7px!important;
+}
