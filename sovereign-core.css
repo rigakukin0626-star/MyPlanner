@@ -1799,3 +1799,28 @@ html,body,body *{
 html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{
  display:none!important;width:0!important;height:0!important;background:transparent!important;
 }
+
+
+/* Release 469 — holding editor "Record trade" action: solid black rounded capsule in every state. */
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:link,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:visited,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:hover,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:active,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:focus,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action:focus-visible{
+ -webkit-appearance:none!important;appearance:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:48px!important;height:auto!important;
+ margin:12px 0 0!important;padding:12px 20px!important;box-sizing:border-box!important;
+ border:0!important;border-width:0!important;border-style:none!important;
+ border-radius:9999px!important;
+ background:#000!important;background-color:#000!important;background-image:none!important;
+ color:#fff!important;font-size:14px!important;font-weight:600!important;
+ box-shadow:none!important;text-shadow:none!important;outline:none!important;
+ transform:none!important;filter:none!important;opacity:1!important;
+}
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action::before,
+#financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action::after{
+ content:none!important;display:none!important;
+}
