@@ -1507,3 +1507,17 @@ input,textarea,select{
 #financeRoot .sv-invest-layout .sv-invest-primary .sv-holding-profit{
  color:#f04444!important;
 }
+
+
+/* Release 83 — use the same clear income red for all positive returns and chart strokes. */
+#financeRoot .sv-networth-hero .fin-daily-delta.positive,
+#financeRoot .fin-daily-delta.positive,
+#financeRoot .fin-period-return .positive,
+#financeRoot .fin-invest-summary-stats .is-profit,
+#financeRoot .sv-holding-profit,
+#financeRoot .fin-cashflow-income,
+#financeRoot .fin-cashflow-line-chart .fin-cashflow-income-value{color:#f04444!important;fill:#f04444!important}
+#financeRoot .fin-cashflow-line-chart path[stroke="#f04444"],
+#financeRoot .fin-daily-investment-zones path[stroke="#f04444"]{stroke:#f04444!important}
+#financeRoot .fin-daily-line,
+#financeRoot .fin-daily-line-glow{stroke:#f04444!important}
