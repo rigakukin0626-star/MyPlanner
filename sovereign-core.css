@@ -693,3 +693,15 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-chart>.fin-daily-chart{margin-top:0}
 #financeRoot .sv-home-chart .fin-daily-chart>.fin-section-title{display:none}
 #financeRoot .sv-home-chart{margin-top:0;padding-top:0}
+
+
+/* Release 30 — render monthly income and expense bars with a fixed plot height. */
+#financeRoot .fin-month-column{min-height:112px}
+#financeRoot .fin-month-column .fin-bar{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%;height:84px;min-height:84px;background:transparent;flex:none}
+#financeRoot .fin-month-column .fin-bar i,#financeRoot .fin-month-column .fin-bar b{display:block;flex:0 1 8px;width:8px;min-width:5px;min-height:0;border-radius:0}
+#financeRoot .fin-month-column .fin-bar i{background:#f04444}
+#financeRoot .fin-month-column .fin-bar b{background:#35b56a}
+#financeRoot .fin-month-legend{display:flex;gap:16px;align-items:center}
+#financeRoot .fin-month-legend span{display:inline-flex;align-items:center;gap:5px}
+#financeRoot .fin-month-legend span:first-child i{background:#f04444}
+#financeRoot .fin-month-legend span:last-child i{background:#35b56a}
