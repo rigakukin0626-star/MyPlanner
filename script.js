@@ -590,7 +590,7 @@ applyLanguage();refreshAuthUI();
 function switchPlannerPage(page){
  if(refreshPlannerDay())render();
  if(document.body.dataset.activePage===page)return;
- if(!["tasks","finance","settings"].includes(page))page="tasks";
+ if(!["tasks","finance","settings"].includes(page))page="finance";
  document.querySelectorAll(".app-page").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  document.querySelectorAll(".bottom-tabs .tab").forEach(el=>el.classList.toggle("active",el.dataset.finPane ? page==="finance" && el.dataset.finPane==="overview" : el.dataset.target===page));
  document.body.dataset.activePage=page;
