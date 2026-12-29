@@ -69,7 +69,7 @@
   <link rel="stylesheet" href="sovereign-welcome-v254.css?v=254">
   <link rel="stylesheet" href="journal-v256.css?v=260">
   <link rel="stylesheet" href="sovereign-v2.css?v=5">
-  <link rel="stylesheet" href="sovereign-global-theme.css?v=16">
+  <link rel="stylesheet" href="sovereign-global-theme.css?v=17">
 </head>
 <body class="minimal-ui"><section id="welcomeAuth" class="welcome-auth" hidden aria-label="SOVEREIGN 登录注册"><div class="welcome-auth-card"><div class="welcome-logo" aria-hidden="true"><img src="sovereign-icon-v253.png?v=273" width="64" height="64" alt="" decoding="async"></div><h2>SOVEREIGN</h2><p class="welcome-subtitle">财富、时间与生活，尽在掌控。</p><div class="welcome-modes"><button id="welcomeLoginMode" type="button" class="active">登录</button><button id="welcomeRegisterMode" type="button">注册</button></div><form id="welcomeAuthForm"><label id="welcomeUsernameWrap" hidden>用户名<input id="welcomeUsername" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="20" placeholder="3–20位英文字母、数字或下划线"></label><label>邮箱<input id="welcomeEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label><label>密码<input id="welcomePassword" type="password" autocomplete="current-password" minlength="6" placeholder="至少6位密码" required></label><button id="welcomeSubmit" class="button button-primary" type="submit">登录</button></form><p id="welcomeStatus" role="status" aria-live="polite"></p><p class="welcome-footnote">注册后可能需要先通过邮箱验证账号</p></div></section>
   <div class="app-shell">
@@ -172,10 +172,11 @@
       </section>
       <p class="storage-note">数据保存在当前浏览器中。清除浏览器数据或更换设备前，请先导出备份。</p>
     </main>
-    <nav class="bottom-tabs" aria-label="Main navigation">
-      <button class="tab active" data-target="tasks" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M21 12a9 9 0 1 1-5.4-8.25"/></svg></span><span id="tabTasksLabel">计划</span></button>
-      <button class="tab" data-target="finance" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18 9 12l4 3 8-9"/><path d="M15 6h6v6"/></svg></span><span id="tabFinanceLabel">财富</span></button>
-      <button class="tab" data-target="settings" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#fff"/><circle cx="15" cy="17" r="2.5" fill="#fff"/></svg></span><span id="tabSettingsLabel">设置</span></button>
+    <nav class="bottom-tabs" aria-label="Wealth navigation">
+      <button class="tab active" data-target="finance" data-fin-pane="overview" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span><span id="tabOverviewLabel">总览</span></button>
+      <button class="tab" data-target="finance" data-fin-pane="manage" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M16 14h2"/></svg></span><span id="tabAccountsLabel">账户</span></button>
+      <button class="tab" data-target="finance" data-fin-pane="invest" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 9 12l4 3 8-9"/><path d="M15 6h6v6"/></svg></span><span id="tabInvestLabel">投资</span></button>
+      <button class="tab" data-target="finance" data-fin-pane="history" type="button"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3v18"/><path d="m7 7 5-4 5 4M7 17l5 4 5-4"/></svg></span><span id="tabCashflowLabel">现金流</span></button>
     </nav>
     <footer>SOVEREIGN <span>·</span> WEALTH · LIFE · PLANS</footer>
   </div>
@@ -252,6 +253,7 @@
    // Do a full recovery pass only if the main app failed to initialize.
    if(typeof switchPlannerPage==="function")switchPlannerPage(btn.dataset.target);
    else{recover();show(btn.dataset.target)}
+   if(btn.dataset.finPane)window.MyPlannerFinance?.setPane(btn.dataset.finPane);
   }catch(error){
    console.error("Navigation recovery:",error);
    recover();show(btn.dataset.target);
@@ -266,7 +268,7 @@
 })();
 </script>
   <script src="chat-delivery-v269.js?v=271.2"></script>
-  <script src="script.js?v=273"></script>
+  <script src="script.js?v=274"></script>
 <script src="finance-v196.js?v=353"></script>
   <script src="journal-v256.js?v=271"></script>
 </body>
