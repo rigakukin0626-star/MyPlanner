@@ -983,13 +983,12 @@ function render(){
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
  const x=nativeTotals();
  const home=pane==='overview';
- const paneTitles={history:chartString('收支与交易','収支と取引','Cash flow'),invest:chartString('投资组合','ポートフォリオ','Portfolio'),budgets:t('budgets'),manage:chartString('账户与管理','口座と管理','Accounts & management')};
+ const paneTitles={history:chartString('现金流','キャッシュフロー','Cash flow'),invest:chartString('投资','投資','Investments'),budgets:t('budgets'),manage:chartString('账户','口座','Accounts')};
  const navItems=[
   ['overview',chartString('总览','概要','Overview'),'01'],
-  ['invest',chartString('投资','投資','Invest'),'02'],
-  ['history',chartString('收支','収支','Activity'),'03'],
-  ['budgets',t('budgets'),'04'],
-  ['manage',chartString('账户','口座','Wallet'),'05']
+  ['manage',chartString('账户','口座','Accounts'),'02'],
+  ['invest',chartString('投资','投資','Investments'),'03'],
+  ['history',chartString('现金流','キャッシュフロー','Cash flow'),'04']
  ];
  const nav='<nav class="sv-wealth-nav" aria-label="'+h(chartString('财富导航','資産ナビゲーション','Wealth navigation'))+'">'+navItems.map(v=>'<button type="button" data-fin-pane="'+v[0]+'" class="'+(pane===v[0]?'active':'')+'"><small>'+v[2]+'</small><span>'+v[1]+'</span></button>').join('')+'</nav>';
  const header='<header class="sv-page-head"><div><p>SOVEREIGN <span> / PRIVATE OFFICE</span></p><h1>'+(home?chartString('财富','ウェルス','Wealth'):paneTitles[pane]||chartString('财富管理','資産管理','Wealth'))+'</h1></div><div class="sv-page-index">PERSONAL CAPITAL <i>·</i> '+(navItems.find(v=>v[0]===pane)?.[2]||'01')+'</div></header>';
@@ -997,9 +996,9 @@ function render(){
  const quickActions='<div class="sv-command-row">'+button(chartString('＋ 记一笔','＋ 取引を記録','＋ Record'),'tx')+button(chartString('＋ 添加持仓','＋ 銘柄を追加','＋ Add holding'),'holding')+'</div>';
  const homeContent='<div class="sv-overview-grid"><div class="sv-overview-primary">'+summary+'<section class="sv-chart-section"><div class="sv-section-heading"><div><small>PERFORMANCE</small><h2>'+chartString('净资产走势','純資産の推移','Net worth history')+'</h2></div><span>'+chartString('全期间 · 每月','全期間 · 月次','ALL TIME · MONTHLY')+'</span></div>'+netChart()+'</section></div><aside class="sv-overview-aside"><div class="sv-aside-heading"><small>CONTROL CENTER</small><h2>'+chartString('财富管理','資産管理','Capital')+'</h2></div>'+quickActions+'<div class="sv-module-list">'+navItems.slice(1).map(v=>'<button type="button" data-fin-pane="'+v[0]+'"><span class="sv-module-no">'+v[2]+'</span><span class="sv-module-name">'+v[1]+'</span><span class="sv-module-arrow">↗</span></button>').join('')+'</div><div class="sv-aside-foot">SOVEREIGN <span>PRIVATE WEALTH SYSTEM</span></div></aside></div>';
  const content=home?homeContent:
-  pane==='history'?'<div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
+  pane==='history'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
   pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+marketStatus()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
-  pane==='budgets'?'<div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
+  pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
  root.innerHTML=header+nav+content;
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
