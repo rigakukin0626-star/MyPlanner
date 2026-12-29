@@ -289,13 +289,13 @@ function cashFlowLineChart(){
  }
  const L=68,R=636,T=24,B=292,W=640,H=360;
  const vals=rows.flatMap(p=>[p.income,p.expense]).filter(Number.isFinite);
- const max=Math.max(1,...vals),rawStep=max/4,power=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
+ const max=Math.max(1,...vals),min=Math.min(0,...vals),rawStep=Math.max(max-min,1)/4,power=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
  const normalized=rawStep/power,step=(normalized<=1?1:normalized<=2?2:normalized<=5?5:10)*power;
- const axisMax=Math.max(step,Math.ceil(max/step)*step),axisY=v=>T+(axisMax-v)/axisMax*(B-T);
+ const axisMax=Math.max(step,Math.ceil(max/step)*step),axisMin=Math.min(0,Math.floor(min/step)*step),axisY=v=>T+(axisMax-v)/(axisMax-axisMin)*(B-T);
  const X=i=>rows.length<=1?(L+R)/2:L+i/(rows.length-1)*(R-L);
  const label=v=>"¥"+(Math.abs(v)>=10000?(v/10000).toLocaleString("ja-JP",{maximumFractionDigits:1})+"万":Math.round(v).toLocaleString("ja-JP"));
  const grid=[];
- for(let v=0;v<=axisMax+step*.001;v+=step)grid.push('<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(v).toFixed(2)+'" x2="'+R+'" y2="'+axisY(v).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(v)+4).toFixed(2)+'" text-anchor="end">'+label(v)+'</text>');
+ for(let v=axisMin;v<=axisMax+step*.001;v+=step)grid.push('<line class="fin-daily-grid" x1="'+L+'" y1="'+axisY(v).toFixed(2)+'" x2="'+R+'" y2="'+axisY(v).toFixed(2)+'"/><text class="fin-daily-axis-label" x="'+(L-9)+'" y="'+(axisY(v)+4).toFixed(2)+'" text-anchor="end">'+label(v)+'</text>');
  const path=key=>rows.map((p,i)=>(i?"L":"M")+X(i).toFixed(2)+","+axisY(p[key]).toFixed(2)).join(" ");
  const incomePath=path("income"),expensePath=path("expense");
  const dots=rows.map((p,i)=>'<circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.income).toFixed(2)+'" r="3" fill="#ef626c"/><circle cx="'+X(i).toFixed(2)+'" cy="'+axisY(p.expense).toFixed(2)+'" r="3" fill="#35b779"/>').join("");
