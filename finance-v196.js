@@ -226,17 +226,17 @@ function accounts(){
  const b=balances();let liquid=0,liabilities=0,known=true;
  for(const a of doc.accounts){const value=toJPY(b.get(a.id),a.currency);if(!Number.isFinite(value)){known=false;continue}if(credit(a))liabilities+=value;else liquid+=value}
  const total=known?historyMoney(liquid):'—',liability=known?historyMoney(liabilities):'—';
- const cards=doc.accounts.map(a=>{
+ const rows=doc.accounts.map(a=>{
   const type=credit(a)?'credit':a.type==='broker'?'broker':a.type==='cash'?'cash':a.type==='bank'?'bank':'other';
-  const label=credit(a)?syncWords('待还金额','未払残高','OUTSTANDING'):syncWords('账户余额','口座残高','AVAILABLE BALANCE');
-  const mark=type==='broker'?'↗':type==='cash'?'¥':type==='credit'?'▰':currencySymbol(a.currency||'JPY');
-  return '<button class="fin-wallet-card fin-wallet-'+type+'" data-fin-account="'+h(a.id)+'" aria-label="'+h(a.name+' '+nativeMoney(b.get(a.id),a.currency))+'">'+
-  '<span class="fin-wallet-card-top"><span class="fin-wallet-brand"><i>'+mark+'</i><b>'+h(a.name)+'</b></span><span class="fin-wallet-type">'+h(t(a.type))+'</span></span>'+
-  '<span class="fin-wallet-chip" aria-hidden="true"><i></i><i></i><i></i></span><span class="fin-wallet-balance-label">'+label+'</span><strong class="fin-wallet-balance">'+nativeMoney(b.get(a.id),a.currency)+'</strong>'+
-  '<span class="fin-wallet-card-bottom"><span>'+h(a.currency||'JPY')+(a.dueDay?' · '+h(a.dueDay)+' '+syncWords('日还款','日引落','DUE'):'')+'</span><span class="fin-wallet-mark">SOVEREIGN</span></span></button>';
+  const label=credit(a)?syncWords('待还','未払','DUE'):syncWords('可用余额','利用可能額','AVAILABLE');
+  const meta=[t(a.type),a.currency||'JPY',a.dueDay?syncWords('每月 '+a.dueDay+' 日还款','毎月 '+a.dueDay+' 日引落','DUE DAY '+a.dueDay):''].filter(Boolean).join(' · ');
+  return '<button class="sv-account-row sv-account-'+type+'" type="button" data-fin-account="'+h(a.id)+'" aria-label="'+h(a.name+' '+nativeMoney(b.get(a.id),a.currency))+'">'+
+   '<span class="sv-account-leading"><span class="sv-account-symbol" aria-hidden="true">'+(type==='broker'?'↗':type==='cash'?'¥':type==='credit'?'▤':'⌁')+'</span><span class="sv-account-copy"><strong>'+h(a.name)+'</strong><small>'+h(meta)+'</small></span></span>'+
+   '<span class="sv-account-trailing"><small>'+label+'</small><strong>'+nativeMoney(b.get(a.id),a.currency)+'</strong></span><span class="sv-account-chevron" aria-hidden="true">›</span></button>';
  }).join('');
- const overview='<div class="fin-wallet-overview"><div><small>'+syncWords('账户资产','口座資産','ACCOUNT ASSETS')+'</small><strong>'+total+'</strong></div><div><small>'+syncWords('信用卡待还','カード未払','CARD OUTSTANDING')+'</small><strong>'+liability+'</strong></div></div>';
- return section(t('accounts'),button('＋ '+t('addAccount'),'account'),overview+'<div class="fin-wallet-grid">'+(cards||'<p class="fin-empty">'+t('noAccounts')+'</p>')+'</div><p class="fin-wallet-hint">'+syncWords('点击卡片查看详情、修改或对账。','カードをタップして詳細・編集・残高照合。','Tap a card for details, editing or reconciliation.')+'</p>');
+ const overview='<div class="sv-account-totals"><div><small>'+syncWords('账户资产','口座資産','ACCOUNT ASSETS')+'</small><strong>'+total+'</strong></div><div><small>'+syncWords('信用卡待还','カード未払','CARD OUTSTANDING')+'</small><strong>'+liability+'</strong></div></div>';
+ const list='<div class="sv-account-list">'+(rows||'<p class="fin-empty">'+t('noAccounts')+'</p>')+'</div>';
+ return section(t('accounts'),button('＋ '+t('addAccount'),'account'),overview+list+'<p class="fin-wallet-hint">'+syncWords('点击账户行查看详情、修改或对账。','口座をタップして詳細・編集・残高照合。','Select an account to view details, edit or reconcile.')+'</p>');
 }
 function entries(limit=80,ym=null,readOnly=false){
  return section(t('transactions'),readOnly?'':button('＋ '+t('addTx'),'tx'),doc.transactions.filter(x=>!ym||x.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
@@ -1006,7 +1006,22 @@ function render(){
  const overviewAllocation='<section class="sv-overview-card sv-allocation-card"><div class="sv-card-heading"><div><small>ASSET ALLOCATION</small><h2>'+chartString('资产配置','資産配分','Asset allocation')+'</h2></div><button type="button" data-fin-pane="manage">'+chartString('账户详情 ↗','口座詳細 ↗','Accounts ↗')+'</button></div><div class="sv-allocation-total"><strong>'+currencyMoney(x.assets)+'</strong><small>'+chartString('总资产','総資産','TOTAL ASSETS')+'</small></div><div class="sv-allocation-track"><i style="width:'+allocationCash.toFixed(2)+'%"></i><b style="width:'+allocationInvest.toFixed(2)+'%"></b></div><div class="sv-allocation-legend"><span><i></i>'+chartString('账户资产','口座資産','Accounts')+' <b>'+(accountKnown?currencyMoney(accountValue):'—')+'</b></span><span><i></i>'+chartString('证券投资','証券投資','Investments')+' <b>'+currencyMoney(holdingsValue)+'</b></span></div></section>';
  const overviewMetrics='<section class="sv-overview-card sv-performance-card"><div class="sv-card-heading"><div><small>MONTHLY POSITION</small><h2>'+chartString('本月现金流','今月のキャッシュフロー','Monthly cash flow')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('查看全部 ↗','すべて表示 ↗','View all ↗')+'</button></div><div class="sv-cashflow-pair"><div><small>'+t('income')+'</small><strong class="fin-positive">+'+currencyMoney(month.income)+'</strong></div><div><small>'+t('expense')+'</small><strong>−'+currencyMoney(month.expense)+'</strong></div></div><div class="sv-month-net"><span>'+chartString('本月结余','今月の収支','NET THIS MONTH')+'</span><b class="'+(monthNet>=0?'fin-positive':'is-loss')+'">'+(monthNet>0?'+':'')+currencyMoney(monthNet)+'</b></div></section>';
  const overviewLinks='<section class="sv-overview-card sv-shortcuts-card"><div class="sv-card-heading"><div><small>QUICK ACCESS</small><h2>'+chartString('快捷操作','クイックアクセス','Quick access')+'</h2></div></div>'+quickActions+'<div class="sv-module-list">'+navItems.slice(1).map(v=>'<button type="button" data-fin-pane="'+v[0]+'"><span class="sv-module-no">'+v[2]+'</span><span class="sv-module-name">'+v[1]+'</span><span class="sv-module-arrow">↗</span></button>').join('')+'</div></section>';
- const homeContent='<div class="sv-overview-final"><div class="sv-overview-hero-column">'+summary+'<section class="sv-chart-section"><div class="sv-section-heading"><div><small>LONG-TERM PERFORMANCE</small><h2>'+chartString('净资产走势','純資産の推移','Net worth history')+'</h2></div><span>'+chartString('全期间 · 每月','全期間 · 月次','ALL TIME · MONTHLY')+'</span></div>'+netChart()+'</section><div class="sv-overview-bottom-grid">'+overviewAllocation+overviewMetrics+'</div></div><aside class="sv-overview-side-column">'+overviewLinks+'<section class="sv-overview-card sv-recent-card"><div class="sv-card-heading"><div><small>ACCOUNT ACTIVITY</small><h2>'+chartString('最近交易','最近の取引','Recent activity')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('全部 ↗','すべて ↗','All ↗')+'</button></div>'+recentTransactions+'</section></aside></div>';
+ const homeContent='<div class="sv-home-layout">'+
+  summary+
+  '<div class="sv-home-actions">'+quickActions+
+   '<button type="button" data-fin-pane="manage">'+chartString('账户列表 ↗','口座一覧 ↗','Accounts ↗')+'</button>'+
+   '<button type="button" data-fin-pane="invest">'+chartString('投资组合 ↗','投資一覧 ↗','Portfolio ↗')+'</button>'+
+  '</div>'+
+  '<section class="sv-home-chart"><div class="sv-section-heading"><div><small>NET WORTH · ALL TIME</small><h2>'+chartString('资产走势','純資産の推移','Net worth history')+'</h2></div><span>'+chartString('每月更新','月次','MONTHLY')+'</span></div>'+netChart()+'</section>'+
+  '<div class="sv-home-lower">'+
+   '<section class="sv-home-allocation">'+overviewAllocation+'</section>'+
+   '<section class="sv-home-cashflow">'+overviewMetrics+'</section>'+
+  '</div>'+
+  '<section class="sv-home-recent">'+
+   '<div class="sv-card-heading"><div><small>ACTIVITY</small><h2>'+chartString('最近交易','最近の取引','Recent activity')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('全部记录 ↗','すべて表示 ↗','All activity ↗')+'</button></div>'+
+   recentTransactions+
+  '</section>'+
+ '</div>';
  const content=home?homeContent:
   pane==='history'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
   pane==='invest'?'<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+investmentSummary()+marketStatus()+investmentChart()+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>':
