@@ -892,3 +892,130 @@ body::before,body::after,.app-shell::before,.app-shell::after,
 #pageChat #chatGroupTools[hidden]{
  display:none!important;
 }
+
+
+/* BLACK LABEL X — hard override of the three remaining violet paint sources.
+   Deliberately targets the exact high-specificity iOS/root and live component selectors. */
+html[data-theme],
+html[data-theme] body,
+html[data-theme] body.minimal-ui,
+html[data-theme] body .app-shell,
+html[data-theme] body #appMain,
+html[data-theme] body .app-page,
+html[data-theme] body #pageChat,
+html[data-theme] body #pageFinance,
+html[data-theme] body #pageSettings,
+html[data-theme] body .safe-area,
+html[data-theme] body [class*="safe-area"],
+html[data-theme] body [class*="safeArea"]{
+  background:#070708!important;
+  background-color:#070708!important;
+  background-image:none!important;
+  background-blend-mode:normal!important;
+  box-shadow:none!important;
+}
+html[data-theme]::before,
+html[data-theme]::after,
+html[data-theme] body::before,
+html[data-theme] body::after,
+html[data-theme] body .app-shell::before,
+html[data-theme] body .app-shell::after,
+html[data-theme] body #appMain::before,
+html[data-theme] body #appMain::after,
+html[data-theme] body .bottom-tabs::before,
+html[data-theme] body .bottom-tabs::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+
+/* Conversation rows: solid charcoal only; no translucent purple overlay. */
+html[data-theme] body #pageChat #chatFriends .chat-friend,
+html[data-theme] body #pageChat #chatGroups .chat-friend,
+html[data-theme] body #pageChat .chat-friends>.chat-friend,
+html[data-theme] body #pageChat .chat-friend,
+html[data-theme] body #pageChat button.chat-friend,
+html[data-theme] body #pageChat a.chat-friend{
+  background:#111013!important;
+  background-color:#111013!important;
+  background-image:none!important;
+  background-blend-mode:normal!important;
+  box-shadow:none!important;
+}
+html[data-theme] body #pageChat #chatFriends .chat-friend::before,
+html[data-theme] body #pageChat #chatFriends .chat-friend::after,
+html[data-theme] body #pageChat #chatGroups .chat-friend::before,
+html[data-theme] body #pageChat #chatGroups .chat-friend::after,
+html[data-theme] body #pageChat .chat-friend::before,
+html[data-theme] body #pageChat .chat-friend::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] body #pageChat #chatFriends .chat-friend:hover,
+html[data-theme] body #pageChat #chatGroups .chat-friend:hover,
+html[data-theme] body #pageChat .chat-friend:active{
+  background:#171518!important;
+  background-color:#171518!important;
+  background-image:none!important;
+}
+
+/* Bottom navigation and iOS home-indicator safe-area: solid black / restrained gold. */
+html[data-theme] body nav.bottom-tabs,
+html[data-theme] body .bottom-tabs{
+  background:#0b0a0c!important;
+  background-color:#0b0a0c!important;
+  background-image:none!important;
+  background-blend-mode:normal!important;
+  border:1px solid rgba(203,184,143,.22)!important;
+  box-shadow:0 -8px 28px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.025)!important;
+}
+html[data-theme] body nav.bottom-tabs .tab,
+html[data-theme] body .bottom-tabs .tab:not(.active){
+  background:#141210!important;
+  background-color:#141210!important;
+  background-image:none!important;
+  border:1px solid rgba(203,184,143,.12)!important;
+  box-shadow:none!important;
+  color:#b8b09e!important;
+}
+html[data-theme] body nav.bottom-tabs .tab.active,
+html[data-theme] body .bottom-tabs .tab.active{
+  background:#242117!important;
+  background-color:#242117!important;
+  background-image:none!important;
+  border:1px solid rgba(212,175,55,.32)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+  color:#e2d2a6!important;
+}
+html[data-theme] body nav.bottom-tabs .tab::before,
+html[data-theme] body nav.bottom-tabs .tab::after,
+html[data-theme] body nav.bottom-tabs .tab .tab-icon::before,
+html[data-theme] body nav.bottom-tabs .tab .tab-icon::after{
+  background:none!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html[data-theme] body nav.bottom-tabs .tab:not(.active) .tab-icon,
+html[data-theme] body nav.bottom-tabs .tab:not(.active)>span:last-child{
+  color:#b8b09e!important;
+}
+/* The native iOS safe-area samples the root canvas, not the card/nav child. */
+html[data-theme]{
+  background:#070708!important;
+  background-color:#070708!important;
+  background-image:none!important;
+  color-scheme:dark;
+}
+html[data-theme] body{
+  background:#070708!important;
+  background-color:#070708!important;
+  background-image:none!important;
+}
