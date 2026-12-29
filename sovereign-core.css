@@ -1824,3 +1824,25 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,body *::-webkit-scrollbar{
 #financeRoot dialog.fin-dialog .fin-dialog-fields button.fin-small.sv-trade-action::after{
  content:none!important;display:none!important;
 }
+
+
+/* Release 470 — dialog is mounted under body, not #financeRoot; target the real trade button directly. */
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action,
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:hover,
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:active,
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:focus,
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action:focus-visible{
+ -webkit-appearance:none!important;appearance:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;min-height:48px!important;
+ margin:12px 0 0!important;padding:12px 20px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:9999px!important;
+ background:#000!important;background-color:#000!important;background-image:none!important;
+ color:#fff!important;font-size:14px!important;font-weight:600!important;
+ box-shadow:none!important;text-shadow:none!important;outline:none!important;
+ transform:none!important;filter:none!important;opacity:1!important;
+}
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action::before,
+dialog.fin-dialog .fin-dialog-fields button.sv-trade-action::after{
+ content:none!important;display:none!important;
+}
