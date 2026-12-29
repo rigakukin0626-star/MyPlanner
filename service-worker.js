@@ -1,4 +1,4 @@
-const CACHE_NAME = "sovereign-v353-chart-ranges";
+const CACHE_NAME = "sovereign-v354-chart-ranges";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 const FILES = ["./","./index.html","./sovereign-core.css?v=17","./script.js?v=275","./finance-v196.js?v=358","./journal-v256.js?v=271","./manifest.json?v=273","./icon.svg?v=245","./sovereign-icon-v253.png?v=273","./sovereign-icon-v253.svg?v=273"];
 async function cacheResource(cache,url){
@@ -12,7 +12,7 @@ async function cacheResource(cache,url){
 self.addEventListener("install", event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    const essential=["./","./index.html","./sovereign-core.css?v=16","./script.js?v=275","./finance-v196.js?v=357"];
+    const essential=["./","./index.html","./sovereign-core.css?v=17","./script.js?v=275","./finance-v196.js?v=358"];
     for(const url of essential) await cacheResource(cache,url);
     const optional=FILES.filter(url=>!essential.includes(url));
     for(let i=0;i<optional.length;i+=8){
