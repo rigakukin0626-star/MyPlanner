@@ -1274,7 +1274,10 @@ function addHolding(x){
   trade.className='fin-small';
   trade.textContent=chartString('记录买卖','売買を記録','Record trade');
   fields.append(trade);
-  trade.addEventListener('click',()=>addTrade(x.id));
+  trade.addEventListener('click',()=>{
+   box.querySelector('form').requestSubmit();
+   if(!box.open)setTimeout(()=>addTrade(x.id),0);
+  });
   const remove=document.createElement('button');
   remove.type='button';
   remove.className='fin-holding-delete';
