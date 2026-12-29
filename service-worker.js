@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v448-new-brand-icon";
+const CACHE_NAME = "sovereign-v449-pillar-icon";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=84","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=274","./icon.svg?v=246"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=84","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=275","./icon.svg?v=247"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
@@ -81,7 +81,7 @@ self.addEventListener("push", event => {
    return;
   }
   await self.registration.showNotification(title,{
-   body,icon:"./icon.svg?v=246",badge:"./icon.svg?v=246",tag,
+   body,icon:"./icon.svg?v=247",badge:"./icon.svg?v=247",tag,
    data:{url:safeUrl,kind},renotify:false
   });
  })());
