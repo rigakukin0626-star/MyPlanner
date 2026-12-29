@@ -30,7 +30,7 @@ svg{max-width:100%}
 .nova-settings-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .nova-settings-heading>span{font-size:9px;letter-spacing:.2em;color:var(--gold-soft)}
 .settings-title{margin:5px 0 0;font-size:27px;font-weight:550;letter-spacing:.02em}
-.settings-heading-copy{min-width:0}
+.settings-heading-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
 .settings-heading-actions{display:flex;align-items:center;gap:8px}
 #backToWealth{border:1px solid var(--line-strong);background:transparent;color:var(--gold);padding:9px 12px;border-radius:3px;font-size:11px}
 .panel,.appearance-panel,.auth-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
