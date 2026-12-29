@@ -631,7 +631,11 @@ function initPlannerPages(){
  document.querySelectorAll(".bottom-tabs .tab").forEach(btn=>btn.addEventListener("click",()=>switchPlannerPage(btn.dataset.target)));
  const picker=$("languageSelect");if(picker)picker.addEventListener("change",()=>queueMicrotask(updatePlannerTabLanguage));
  updatePlannerTabLanguage();
- switchPlannerPage("tasks");
+ document.addEventListener("click",event=>{
+  if(event.target.closest("[data-open-settings]")){event.preventDefault();switchPlannerPage("settings");}
+  if(event.target.closest("#backToWealth")){event.preventDefault();switchPlannerPage("finance");}
+ });
+ switchPlannerPage("finance");
 }
 // Initialize the page shell after chat state and event handlers have been declared.
 
