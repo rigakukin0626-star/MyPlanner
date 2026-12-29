@@ -846,7 +846,6 @@ function portfolio(){
    '<button type="button" class="fin-holding-identity" data-fin-holding="'+h(x.id)+'" title="'+h(x.name)+'">'+
    '<span class="fin-emblem">↗</span><span class="fin-holding-name"><strong>'+h(x.symbol)+' · '+h(x.name)+'</strong>'+
    '<small>'+q+' '+chartString("股","株","shares")+'</small></span></button>'+
-   quoteLink(x)+
    '<button type="button" class="fin-holding-manage" data-fin-holding="'+h(x.id)+'" aria-label="'+
    h(chartString("编辑或删除持仓","保有銘柄の編集・削除","Edit or remove holding"))+'" title="'+
    h(chartString("管理持仓","保有銘柄の管理","Manage holding"))+'"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.55"/><circle cx="12" cy="12" r="1.55"/><circle cx="19" cy="12" r="1.55"/></svg></button></div>'+
@@ -858,8 +857,7 @@ function portfolio(){
    '<span class="'+pClass+'">'+pctText+'</span></div></div></article>';
  }).join("");
  return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),
-  allocationChart+(rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
-  '<div class="fin-actions">'+button(t("addTrade"),"trade")+'</div>',"fin-invest-holdings");
+  allocationChart+(rows||'<p class="fin-empty">'+t("noHoldings")+'</p>'),"fin-invest-holdings");
 }
 // v270.5: dated recurring budget versions and exact historical overrides.
 const validBudgetMonth=m=>typeof m==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
@@ -1271,6 +1269,12 @@ function addHolding(x){
   if(!x)return;
   const fields=box.querySelector('.fin-dialog-fields');
   if(!fields)return;
+  const trade=document.createElement('button');
+  trade.type='button';
+  trade.className='fin-small';
+  trade.textContent=chartString('记录买卖','売買を記録','Record trade');
+  fields.append(trade);
+  trade.addEventListener('click',()=>addTrade(x.id));
   const remove=document.createElement('button');
   remove.type='button';
   remove.className='fin-holding-delete';
@@ -1320,14 +1324,14 @@ function validTradeTimeline(holding,rows){
  }
  return true;
 }
-function addTrade(){
+function addTrade(preselectedHolding=null){
  if(!doc.holdings.length)return alert(t('noHoldings'));
  const accountList=doc.accounts.filter(a=>!credit(a));
  const unlinkedLabel=language==='zh'?'仅记录股数（不影响资金余额）':language==='ja'?'数量のみ記録（口座残高は変更しない）':'Quantity only (no cash movement)';
  const hint=language==='zh'?'不关联资金账户时，仅更新持仓股数，不记录买卖资金流；账户现金和净资产可能需要另行对账。':language==='ja'?'口座未連携の場合は保有数量のみ更新され、売買代金は口座に反映されません。':'Without a linked cash account, only shares change; proceeds and payments are not tracked.';
  const options=[['__unlinked__',unlinkedLabel],...accountList.map(a=>[a.id,a.name+' ('+a.currency+')'])];
  dialog(t('addTrade'),
-  pick(t('ticker'),'holding',doc.holdings.map(x=>[x.id,x.symbol+' '+x.name]))+
+  pick(t('ticker'),'holding',doc.holdings.map(x=>[x.id,x.symbol+' '+x.name]),preselectedHolding||doc.holdings[0]?.id)+
   pick(t('type'),'side',[['buy',t('buy')],['sell',t('sell')]])+
   field(t('qty'),'qty','number','','min="0.0001" step="0.0001"')+
   field(t('price'),'price','number','','min="0" step="0.0001"')+
