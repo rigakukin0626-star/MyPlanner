@@ -1596,6 +1596,11 @@ function bind(){
    updateChartCrosshair(chartPressTarget,chartPressLastPoint||startPoint);
   },450);
  },true);
+ // Keep the long-press selection visible after the finger is lifted.
+ // Any subsequent press outside the chart dismisses it.
+ document.addEventListener('pointerdown',e=>{
+  if(chartPressActive&&!e.target.closest?.('.fin-daily-svg'))hideChartCrosshair();
+ },true);
  financeRoot?.addEventListener('pointermove',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
   chartPressLastPoint={clientX:e.clientX,clientY:e.clientY};
@@ -1604,7 +1609,10 @@ function bind(){
  },true);
  financeRoot?.addEventListener('pointerup',e=>{
   if(!chartPressTarget||e.pointerId!==chartPressPointer)return;
-  hideChartCrosshair();
+  if(chartPressTimer){clearTimeout(chartPressTimer);chartPressTimer=null}
+  if(chartPressActive){
+   chartPressPointer=null;chartPressStart=null;chartPressLastPoint=null;
+  }else hideChartCrosshair();
  },true);
  financeRoot?.addEventListener('pointercancel',e=>{
   if(chartPressTarget&&e.pointerId===chartPressPointer)hideChartCrosshair();
