@@ -1733,3 +1733,10 @@ body{background:#000!important}
 }
 body[data-active-page="finance"] .topbar{display:none!important}
 body[data-active-page="finance"] footer{display:none!important}
+
+
+/* v17 — four primary private-wealth destinations */
+.bottom-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;justify-content:stretch!important;gap:0!important}
+.bottom-tabs .tab{width:100%!important;min-width:0!important;max-width:none!important;flex:initial!important;padding-inline:2px!important}
+.bottom-tabs .tab .tab-icon{display:grid!important;place-items:center!important}
+.bottom-tabs .tab .tab-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
