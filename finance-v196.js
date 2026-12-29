@@ -1048,10 +1048,6 @@ function render(){
  const overviewLinks='<section class="sv-overview-card sv-shortcuts-card"><div class="sv-card-heading"><div><small>QUICK ACCESS</small><h2>'+chartString('快捷操作','クイックアクセス','Quick access')+'</h2></div></div>'+quickActions+'<div class="sv-module-list">'+navItems.slice(1).map(v=>'<button type="button" data-fin-pane="'+v[0]+'"><span class="sv-module-no">'+v[2]+'</span><span class="sv-module-name">'+v[1]+'</span><span class="sv-module-arrow">↗</span></button>').join('')+'</div></section>';
  const homeContent='<div class="sv-home-layout">'+
   summary+
-  '<div class="sv-home-actions">'+quickActions+
-   '<button type="button" data-fin-pane="manage">'+chartString('账户列表 ↗','口座一覧 ↗','Accounts ↗')+'</button>'+
-   '<button type="button" data-fin-pane="invest">'+chartString('投资组合 ↗','投資一覧 ↗','Portfolio ↗')+'</button>'+
-  '</div>'+
   '<section class="sv-home-chart">'+netChart()+'</section>'+
   '<div class="sv-home-lower">'+
    '<section class="sv-home-allocation">'+overviewAllocation+'</section>'+
@@ -1068,6 +1064,15 @@ function render(){
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
  root.innerHTML=header+nav+content;
+ if(home){
+  const hero=root.querySelector('.sv-networth-hero');
+  const netChartCard=root.querySelector('.fin-networth-chart');
+  const growth=netChartCard?.querySelector('.fin-daily-delta');
+  if(hero&&growth){hero.querySelector('.sv-hero-bottom')?.insertAdjacentElement('beforebegin',growth);}
+  const metricRow=netChartCard?.querySelector('.fin-chart-metric-row');
+  const emptyMetric=metricRow?.querySelector('.fin-chart-metric');
+  if(emptyMetric&&!emptyMetric.textContent.trim())emptyMetric.remove();
+ }
  const label=document.getElementById('tabFinanceLabel');if(label)label.textContent=chartString('财富','資産管理','Wealth');
  if(document.body.dataset.activePage==='finance'&&(pane==='overview'||pane==='invest'))void refreshQuotes();
  }catch(error){
