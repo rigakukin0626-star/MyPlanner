@@ -1067,3 +1067,27 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  letter-spacing:0!important;line-height:1.35!important;
  font-variant-numeric:tabular-nums!important;
 }
+
+
+/* Release 58 — use the exact asset-summary typography for investment value and P/L metrics. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{
+ font-size:clamp(38px,8vw,57px)!important;font-weight:450!important;
+ letter-spacing:-.065em!important;line-height:1.02!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{
+ color:var(--muted)!important;font-size:9px!important;font-weight:400!important;
+ letter-spacing:0!important;line-height:1.35!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{
+ color:#d6d7d1!important;font-size:15px!important;font-weight:550!important;
+ letter-spacing:0!important;line-height:1.35!important;
+ font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{
+  font-size:clamp(42px,11vw,56px)!important;font-weight:450!important;
+  letter-spacing:-.06em!important;line-height:1.08!important;
+ }
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{font-size:12px!important}
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{font-size:16px!important;font-weight:550!important}
+}
