@@ -849,7 +849,7 @@ function portfolio(){
   '<div class="fin-holding-allocation-legend">'+allocationLegend+'</div></div></div>':'';
  const rows=doc.holdings.map(x=>{
   const q=qty(x),p=effectivePrice(x),basis=holdingBasis(x),value=q*p,delta=q*(p-basis),percent=basis?(p-basis)/basis*100:null;
-  const quote=liveQuote(x),sign=delta>0?"+":delta<0?"−":"",pClass=delta>0?"is-profit":delta<0?"is-loss":"is-flat";
+  const quote=liveQuote(x),sign=delta>0?"+":delta<0?"−":"",pClass=delta>0?"sv-holding-profit":delta<0?"sv-holding-loss":"is-flat";
   const priceLabel=quote?chartString("参考行情价","参考株価","Reference price"):chartString("手动价格","手入力価格","Manual price");
   const quoteDate=quote?quoteClock(quote.asOf):chartString("未连接行情","株価未取得","No live quote");
   const costLabel=chartString("平均成本","平均取得単価","Average cost");
@@ -857,7 +857,7 @@ function portfolio(){
   const gainLabel=chartString("浮动盈亏","評価損益","Unrealized P/L");
   const pnlText=basis>0?sign+nativeMoney(Math.abs(delta),x.currency):"—";
   const pctText=percent!==null?"("+ (percent>0?"+":"")+percent.toFixed(2)+"%)":chartString("未填写成本","取得単価未設定","No cost basis");
-  return '<div class="fin-holding-card"><div class="fin-holding-card-head">'+
+  return '<article class="fin-holding-card sv-holding-card"><div class="fin-holding-card-head">'+
    '<button type="button" class="fin-holding-identity" data-fin-holding="'+h(x.id)+'" title="'+h(x.name)+'">'+
    '<span class="fin-emblem">↗</span><span class="fin-holding-name"><strong>'+h(x.symbol)+' · '+h(x.name)+'</strong>'+
    '<small>'+q+' '+chartString("股","株","shares")+'</small></span></button>'+
@@ -870,7 +870,7 @@ function portfolio(){
    '<span>'+chartString("每股","1株あたり","Per share")+'</span></div></div>'+
    '<div class="fin-holding-totals"><div><small>'+marketValueLabel+'</small><strong>'+nativeMoney(value,x.currency)+'</strong></div>'+
    '<div class="fin-holding-totals-right"><small>'+gainLabel+'</small><strong class="'+pClass+'">'+pnlText+'</strong>'+
-   '<span class="'+pClass+'">'+pctText+'</span></div></div></div>';
+   '<span class="'+pClass+'">'+pctText+'</span></div></div></article>';
  }).join("");
  return section(chartString("持仓明细","保有銘柄","Holdings"),button("＋ "+t("addHolding"),"holding"),
   allocationChart+(rows||'<p class="fin-empty">'+t("noHoldings")+'</p>')+
