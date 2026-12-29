@@ -572,3 +572,12 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-daily-toolbar button.active{background:#fff!important;color:#000!important;border-color:#fff!important;font-weight:700}
 #financeRoot .fin-daily-delta.positive,#financeRoot .fin-period-return .positive{color:#ef626c!important}
 #financeRoot .fin-daily-delta.negative,#financeRoot .fin-period-return .negative{color:#35b779!important}
+
+
+/* Release 18 — compact single-control chart range picker; crosshair stays hidden until long press */
+#financeRoot .fin-daily-toolbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;overflow:visible;padding:2px 0 10px}
+#financeRoot .fin-range-picker{position:relative;display:inline-flex;align-items:center;gap:9px;min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#000;color:#aeb0b5;font-size:12px}
+#financeRoot .fin-range-picker select{appearance:none;-webkit-appearance:none;min-width:48px;padding:7px 15px 7px 2px;border:0!important;outline:0;background:transparent!important;color:#fff!important;font-size:13px;font-weight:650;cursor:pointer}
+#financeRoot .fin-range-picker select option{background:#000;color:#fff}
+#financeRoot .fin-range-picker b{position:absolute;right:10px;pointer-events:none;color:#aaa;font-size:12px}
+#financeRoot .fin-daily-crosshair[hidden],#financeRoot .fin-daily-crosshair[style*="display: none"]{display:none!important}
