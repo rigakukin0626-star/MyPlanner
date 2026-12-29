@@ -764,3 +764,6 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom>div{min-width:0}
 #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom b{font-size:15px;font-weight:550}
 #financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom .sv-hero-mark{display:none}
+
+/* Release 40 — make the total-assets label more prominent and remove secondary live status. */
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-top>span:first-child{font-size:13px;letter-spacing:.16em;font-weight:650}
