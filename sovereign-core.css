@@ -756,3 +756,11 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-home-layout .sv-home-chart{padding:12px 0 15px;border-top:0}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric-row{justify-content:flex-end!important}
 #financeRoot .sv-home-layout .fin-networth-chart .fin-chart-metric:empty{display:none!important}
+
+
+/* Release 39 — total assets leads the wealth summary; net worth and liabilities sit beneath. */
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-top>span:first-child{font-size:9px;letter-spacing:.18em}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:18px;padding-top:13px;border-top:1px solid var(--line)}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom>div{min-width:0}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom b{font-size:15px;font-weight:550}
+#financeRoot .sv-home-layout>.sv-networth-hero>.sv-hero-bottom .sv-hero-mark{display:none}
