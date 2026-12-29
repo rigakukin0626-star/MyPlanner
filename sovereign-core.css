@@ -1091,3 +1091,14 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{font-size:12px!important}
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{font-size:16px!important;font-weight:550!important}
 }
+
+
+/* Release 59 — remove the excess space beneath investment P/L figures to match the asset metrics. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{
+ padding:6px 0 0!important;
+}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats{
+  padding:6px 0 0!important;
+ }
+}
