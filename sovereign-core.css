@@ -587,3 +587,14 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 
 /* Release 20 — align chart period picker to the left */
 #financeRoot .fin-daily-toolbar{justify-content:flex-start!important}
+
+
+/* Release 21 — disable iOS text selection and copy callout on chart long press */
+#financeRoot .fin-daily-chart-wrap,
+#financeRoot .fin-daily-chart-wrap svg,
+#financeRoot .fin-daily-chart-wrap svg *{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
