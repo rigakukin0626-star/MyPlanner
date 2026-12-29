@@ -222,7 +222,7 @@ function accounts(){
  }).join('');
  const overview='<div class="sv-account-totals"><div><small>'+syncWords('账户资产','口座資産','ACCOUNT ASSETS')+'</small><strong>'+total+'</strong></div><div><small>'+syncWords('信用卡待还','カード未払','CARD OUTSTANDING')+'</small><strong>'+liability+'</strong></div></div>';
  const list='<div class="sv-account-list">'+(rows||'<p class="fin-empty">'+t('noAccounts')+'</p>')+'</div>';
- return section(t('accounts'),button('＋ '+t('addAccount'),'account'),overview+list+'<p class="fin-wallet-hint">'+syncWords('点击账户行查看详情、修改或对账。','口座をタップして詳細・編集・残高照合。','Select an account to view details, edit or reconcile.')+'</p>');
+ return '<section class="fin-card sv-accounts-card"><div class="fin-section-title">'+button('＋ '+t('addAccount'),'account')+'</div>'+overview+list+'<p class="fin-wallet-hint">'+syncWords('点击账户行查看详情、修改或对账。','口座をタップして詳細・編集・残高照合。','Select an account to view details, edit or reconcile.')+'</p></section>';
 }
 function entries(limit=80,ym=null,readOnly=false){
  return section(t('transactions'),readOnly?'':button('＋ '+t('addTx'),'tx'),doc.transactions.filter(x=>!ym||x.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,limit).map(x=>{
@@ -1150,7 +1150,7 @@ function render(){
   pane==='history'?'<div class="sv-cashflow-layout">'+cashFlow()+cashFlowLineChart()+'<div class="sv-cashflow-bottom"><section>'+categoryBreakdown()+'</section><section>'+entries()+'</section></div></div>':
   pane==='invest'?(()=>{const chart=investmentChart();const summary=investmentSummary();return '<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+summary+chart+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>'})():
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
-  '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
+  '<div class="sv-pane-layout sv-wallet-layout sv-wallet-single-column">'+accounts()+'</div>';
  root.innerHTML=header+nav+content;
  if(home){
   const hero=root.querySelector('.sv-networth-hero');
