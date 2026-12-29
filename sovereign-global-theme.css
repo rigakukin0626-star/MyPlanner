@@ -634,3 +634,73 @@ body #pageChat :is(.chat-list-section-header,.chat-list-search){
  body .bottom-tabs{height:66px!important;min-height:66px!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
  body .bottom-tabs .tab{height:50px!important;min-height:50px!important}
 }
+
+/* BLACK LABEL VIII — remove remaining violet wash from chat surfaces and page canvas. */
+html,html[data-theme="dark"],html[data-theme="light"],body,
+body.minimal-ui,.app-shell,#appMain,.app-page,#pageChat{
+  background:#08090a!important;
+  background-color:#08090a!important;
+  background-image:none!important;
+}
+body::before,body::after,.app-shell::before,.app-shell::after,
+#appMain::before,#appMain::after,#pageChat::before,#pageChat::after{
+  background:none!important;background-image:none!important;
+  box-shadow:none!important;filter:none!important;
+}
+#pageChat,#pageChat.active,#pageChat .chat-panel{
+  background:#08090a!important;background-color:#08090a!important;
+  background-image:none!important;box-shadow:none!important;
+}
+#pageChat .chat-panel{
+  border-color:rgba(203,177,112,.16)!important;
+}
+#pageChat #chatFriends,#pageChat #chatGroups,
+#pageChat .chat-friends:not(.chat-conversation *){
+  background:#0b0c0d!important;background-color:#0b0c0d!important;
+  background-image:none!important;
+  border:1px solid rgba(203,177,112,.17)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.018)!important;
+}
+#pageChat #chatFriends .chat-friend,
+#pageChat #chatGroups .chat-friend,
+#pageChat .chat-friends>.chat-friend,
+#pageChat .chat-friend{
+  background:#101112!important;background-color:#101112!important;
+  background-image:none!important;
+  border:1px solid rgba(203,177,112,.13)!important;
+  box-shadow:none!important;color:#eeeae1!important;
+}
+#pageChat #chatFriends .chat-friend:hover,
+#pageChat #chatGroups .chat-friend:hover,
+#pageChat .chat-friend:hover{
+  background:#151513!important;background-image:none!important;
+  border-color:rgba(203,177,112,.23)!important;
+}
+#pageChat .chat-friend .chat-list-avatar{
+  background:#1a1915!important;background-image:none!important;
+  border-color:rgba(203,177,112,.2)!important;color:#d8c69c!important;
+}
+/* The plus control reveals either the invite drawer or group tools. */
+#pageChat #chatInviteSection,#pageChat #chatGroupTools,
+#pageChat .chat-invite-section,#pageChat .chat-group-tools,
+#pageChat .chat-group-invite-panel,#pageChat .chat-group-members{
+  background:#111211!important;background-color:#111211!important;
+  background-image:none!important;
+  border:1px solid rgba(203,177,112,.24)!important;
+  border-radius:19px!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.68),inset 0 1px rgba(255,255,255,.035)!important;
+  color:#eeeae1!important;
+}
+#pageChat #chatInviteSection input,#pageChat #chatGroupTools input,
+#pageChat .chat-group-tools input{
+  background:#090a0b!important;background-image:none!important;
+  border-color:rgba(203,177,112,.18)!important;
+}
+#pageChat #chatGroupTools button,#pageChat #chatInviteSection button{
+  border-color:rgba(203,177,112,.2)!important;
+}
+body .bottom-tabs .tab:not(.active),
+body .bottom-tabs .tab:not(.active) .tab-icon,
+body .bottom-tabs .tab:not(.active)>span:last-child{
+  color:#b1a994!important;
+}
