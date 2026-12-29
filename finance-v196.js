@@ -1309,6 +1309,7 @@ function addTx(){
    date:v.date,created:Date.now(),category:v.category,note:(v.note||'').trim().slice(0,140)
   });
  },box=>{
+  box.classList.add('fin-transaction-dialog');
   const kind=box.querySelector('[name="kind"]'),cat=box.querySelector('[name="category"]'),
    target=box.querySelector('.fin-destination'),from=box.querySelector('[name="from"]'),
    to=box.querySelector('[name="to"]'),amount=box.querySelector('[name="amount"]'),
