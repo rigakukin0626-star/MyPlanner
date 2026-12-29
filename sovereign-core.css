@@ -1220,3 +1220,21 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-daily-tooltip-change{
  font-size:12px!important;letter-spacing:0!important;
 }
+
+
+/* Release 62 — give chart scales and long-press details real mobile-sized spacing; remove the chart/holdings divider. */
+#financeRoot .fin-daily-axis-label{font-size:14px!important;letter-spacing:0!important}
+#financeRoot .fin-daily-tooltip-date,
+#financeRoot .fin-daily-tooltip-value,
+#financeRoot .fin-daily-tooltip-profit,
+#financeRoot .fin-daily-tooltip-change{font-size:18px!important;letter-spacing:0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart,
+#financeRoot .sv-invest-layout .sv-invest-primary>.fin-investment-chart.fin-card{
+ border:0!important;border-bottom:0!important;box-shadow:none!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings.fin-card{
+ border:0!important;border-top:0!important;box-shadow:none!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{border-top:0!important}
