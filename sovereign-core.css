@@ -1281,3 +1281,21 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-allocation-share{font-size:12px!important}
 #financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-allocation-value{font-size:10px!important}
 #financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-allocation-content{gap:12px!important;padding-top:9px!important}
+
+
+/* Release 65 — use the full chart width, balanced tooltip proportions, and a genuinely borderless holdings heading. */
+#financeRoot .fin-daily-axis-label{font-size:12px!important;letter-spacing:0!important}
+#financeRoot .fin-daily-label{font-size:11px!important;letter-spacing:0!important}
+#financeRoot .fin-daily-tooltip{fill:#000!important;stroke:#000!important}
+#financeRoot .fin-daily-tooltip rect{fill:#000!important;stroke:#000!important;stroke-width:0!important}
+#financeRoot .fin-daily-tooltip-date,
+#financeRoot .fin-daily-tooltip-value,
+#financeRoot .fin-daily-tooltip-profit,
+#financeRoot .fin-daily-tooltip-change{font-size:14px!important;font-weight:450!important;letter-spacing:0!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings.fin-card{border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important;background:#000!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title:before,
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title:after{border:0!important;border-top:0!important;border-bottom:0!important;box-shadow:none!important;background-image:none!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{padding:0!important;margin:0 0 8px!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary .fin-holding-allocation{border:0!important;box-shadow:none!important}
