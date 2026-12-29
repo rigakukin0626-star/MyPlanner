@@ -850,3 +850,13 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-main>strong{font-size:clamp(36px,9vw,49px)!important;letter-spacing:-.065em!important}
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title h2{font-size:15px!important}
 }
+
+
+/* Release 48 — remove excess whitespace above and below both trend charts. */
+#financeRoot .sv-home-layout .sv-home-chart{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+#financeRoot .sv-home-layout .fin-networth-chart,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart{padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important}
+#financeRoot .sv-home-layout .fin-networth-chart>.fin-section-title,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title{margin-top:0!important}
+#financeRoot .sv-home-layout .fin-networth-chart .fin-daily-plot,
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{margin-bottom:0!important;padding-bottom:0!important}
