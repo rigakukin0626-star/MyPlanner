@@ -807,7 +807,7 @@ function investmentSummary(){
  '<div class="fin-terminal-topline"><span><i></i>'+label('证券账户 · 投资组合','証券口座 · ポートフォリオ','BROKERAGE ACCOUNT · PORTFOLIO')+'</span><span>JPY / JPN</span></div>'+
  '<div class="fin-invest-summary-main"><small>'+label('投资总市值','投資評価額','PORTFOLIO MARKET VALUE')+'</small><strong>'+(hasMarket?historyMoney(marketJPY):'—')+'</strong></div>'+periodReturnMarkup+
  '<div class="fin-invest-summary-stats"><div><small>'+label('持仓盈利','評価益','UNREALIZED GAINS')+'</small><strong class="'+(hasPnL&&grossProfitJPY>0?'is-profit':'is-neutral')+'">'+profitDisplay+'</strong></div><div><small>'+label('持仓亏损','評価損','UNREALIZED LOSSES')+'</small><strong class="'+(hasPnL&&grossLossJPY>0?'is-loss':'is-neutral')+'">'+lossDisplay+'</strong></div></div>'+
- '<div class="fin-invest-summary-meta">'+active+' '+label('项持仓','銘柄','POSITIONS')+' <b>·</b> '+label('全期间','全期間','ALL TIME')+'</div>'+
+
  '</section>';
 }
 function portfolio(){
