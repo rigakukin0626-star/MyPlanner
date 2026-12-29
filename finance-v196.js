@@ -256,18 +256,35 @@ function cashFlowMonthLabel(k){
 function cashFlowLineChart(){
  const range=chartRanges.cashflow||"1y";
  const today=japanFinanceDate(),latest=today.slice(0,7);
- const allMonths=doc.transactions.filter(x=>(x.kind==="income"||x.kind==="expense")&&/^\\d{4}-\\d{2}-\\d{2}$/.test(x.date))
-  .map(x=>x.date.slice(0,7)).sort();
- const first=allMonths[0]||latest;
- const [fy,fm]=first.split("-").map(Number),[ly,lm]=latest.split("-").map(Number);
+ // Reconstructed historical cash flow from confirmed month-end cash balances.
+ // Income is reverse-calculated; estimated history is chart-only and never written to transactions.
+ const monthEndBalances=[
+  ["2025-01",30000],["2025-02",50000],["2025-03",40000],["2025-04",60000],
+  ["2025-05",80000],["2025-06",100000],["2025-07",12000],["2025-08",40000],
+  ["2025-09",135000],["2025-10",5000],["2025-11",30000],["2025-12",60000],
+  ["2026-01",120000],["2026-02",150000],["2026-03",170000],["2026-04",200000],
+  ["2026-05",350000],["2026-06",420000],["2026-07",294000],["2026-08",235200],
+  ["2026-09",240000],["2026-10",286000]
+ ];
+ const estimatedMonths=new Map();
+ let previousMonthEnd=0;
+ for(const [month,balance] of monthEndBalances){
+  const [year,monthNo]=month.split("-").map(Number);
+  const days=new Date(Date.UTC(year,monthNo,0)).getUTCDate();
+  const expense=days*1500+61910;
+  const income=balance-previousMonthEnd+expense;
+  estimatedMonths.set(month,{income,expense});
+  previousMonthEnd=balance;
+ }
+ const [ly,lm]=latest.split("-").map(Number);
  const monthIndex=(y,m)=>y*12+m-1;
- const end=monthIndex(ly,lm),startAll=monthIndex(fy,fm);
+ const end=monthIndex(ly,lm),startAll=monthIndex(2025,1);
  const count=range==="all"?Math.max(2,end-startAll+1):range==="1y"?12:range==="90d"?3:2;
  const start=Math.max(startAll,end-count+1);
  const rows=[];
  for(let idx=start;idx<=end;idx++){
   const y=Math.floor(idx/12),m=idx%12+1,key=y+"-"+String(m).padStart(2,"0");
-  const totals=nativeMonthData(key);
+  const totals=estimatedMonths.get(key)||nativeMonthData(key);
   rows.push({date:key+"-01",income:totals.income,expense:totals.expense});
  }
  const L=68,R=636,T=24,B=292,W=640,H=360;
