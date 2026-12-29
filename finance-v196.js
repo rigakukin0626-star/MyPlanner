@@ -1050,13 +1050,19 @@ function render(){
   (homeAllocationSegments.length?'<div class="sv-allocation-donut-wrap"><svg class="sv-allocation-donut" viewBox="0 0 124 124" role="img" aria-label="'+chartString('账户资产与证券投资占比，合计100%','口座資産と証券投資の構成比、合計100%','Accounts and investments allocation, total 100%')+'"><circle cx="62" cy="62" r="'+homeRingRadius+'" fill="none" stroke="#292929" stroke-width="12"/>'+homeRingSvg+'</svg><div class="sv-allocation-donut-center"><small>100%</small><strong>'+currencyMoney(allocationTotal)+'</strong></div></div>'+
   '<div class="sv-allocation-donut-legend">'+homeAllocationLegend+'</div>':'<div class="sv-allocation-donut-empty">'+chartString('暂无可计算的资产配置','資産配分を計算できるデータがありません','No allocation data available')+'</div>')+
   '</div></section>';
+ const overviewMetrics='<section class="sv-overview-card sv-performance-card"><div class="sv-card-heading"><div><h2>'+chartString('本月现金流','今月のキャッシュフロー','Monthly cash flow')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('查看全部 ↗','すべて表示 ↗','View all ↗')+'</button></div><div class="sv-cashflow-pair"><div><small>'+t('income')+'</small><strong class="sv-cashflow-increase">+'+currencyMoney(month.income)+'</strong></div><div><small>'+t('expense')+'</small><strong class="sv-cashflow-decrease">−'+currencyMoney(month.expense)+'</strong></div></div><div class="sv-month-net"><span>'+chartString('本月结余','今月の収支','NET THIS MONTH')+'</span><b class="'+(monthNet>=0?'sv-cashflow-increase':'sv-cashflow-decrease')+'">'+(monthNet>0?'+':'')+currencyMoney(monthNet)+'</b></div></section>';
  const overviewLinks='<section class="sv-overview-card sv-shortcuts-card"><div class="sv-card-heading"><div><small>QUICK ACCESS</small><h2>'+chartString('快捷操作','クイックアクセス','Quick access')+'</h2></div></div>'+quickActions+'<div class="sv-module-list">'+navItems.slice(1).map(v=>'<button type="button" data-fin-pane="'+v[0]+'"><span class="sv-module-no">'+v[2]+'</span><span class="sv-module-name">'+v[1]+'</span><span class="sv-module-arrow">↗</span></button>').join('')+'</div></section>';
  const homeContent='<div class="sv-home-layout">'+
   summary+
   '<section class="sv-home-chart">'+netChart()+'</section>'+
   '<div class="sv-home-lower">'+
    '<section class="sv-home-allocation">'+overviewAllocation+'</section>'+
+   '<section class="sv-home-cashflow">'+overviewMetrics+'</section>'+
   '</div>'+
+  '<section class="sv-home-recent">'+
+   '<div class="sv-card-heading"><div><h2>'+chartString('最近交易','最近の取引','Recent activity')+'</h2></div><button type="button" data-fin-pane="history">'+chartString('全部记录 ↗','すべて表示 ↗','All activity ↗')+'</button></div>'+
+   recentTransactions+
+  '</section>'+
  '</div>';
  const content=home?homeContent:
   pane==='history'?'<div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
