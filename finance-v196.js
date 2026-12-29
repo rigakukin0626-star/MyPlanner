@@ -234,7 +234,15 @@ function entries(limit=80,ym=null,readOnly=false){
  }).join('')||'<p class="fin-empty">'+t('noData')+'</p>');
 }
 function cashFlow(){
- const m=nativeMonthData();return section(t('perMonth'),'', (!Number.isFinite(m.income)||!Number.isFinite(m.expense)?'<p class="fin-note">'+conversionNote()+'</p>':'')+'<div class="fin-cashflow-summary-row"><div class="fin-stats"><div><small>'+t('income')+'</small><b class="fin-positive fin-cashflow-income">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div><button type="button" class="fin-small fin-cashflow-budget" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div><div class="fin-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>','fin-cashflow-card');
+ const m=nativeMonthData(),net=m.income-m.expense,month=japanFinanceDate().slice(0,7);
+ const signed=Number.isFinite(net)?(net>0?'+':'')+currencyMoney(net):'—';
+ return '<section class="sv-cashflow-hero">'+
+  '<div class="sv-cashflow-hero-head"><div><small>'+chartString('本月净现金流','今月の純キャッシュフロー','NET CASH FLOW')+'</small><span>'+h(cashFlowMonthLabel(month))+'</span></div><button type="button" data-fin-pane="budgets">'+chartString('预算管理 ↗','予算管理 ↗','Budgets ↗')+'</button></div>'+
+  '<strong class="sv-cashflow-net '+(net>=0?'fin-positive':'fin-cashflow-expense')+'">'+signed+'</strong>'+
+  '<div class="sv-cashflow-metrics"><div><small>'+t('income')+'</small><b class="fin-positive">+'+currencyMoney(m.income)+'</b></div><div><small>'+t('expense')+'</small><b class="fin-cashflow-expense">−'+currencyMoney(m.expense)+'</b></div></div>'+
+  ((!Number.isFinite(m.income)||!Number.isFinite(m.expense))?'<p class="fin-note">'+conversionNote()+'</p>':'')+
+  '<div class="sv-cashflow-actions">'+button('＋ '+t('addTx'),'tx')+button('＋ '+t('addAccount'),'account')+'</div>'+
+ '</section>';
 }
 function cashFlowMonths(){
  const rows=[];const [year,month]=japanFinanceDate().slice(0,7).split('-').map(Number);
@@ -1065,7 +1073,7 @@ function render(){
   '</section>'+
  '</div>';
  const content=home?homeContent:
-  pane==='history'?'<div class="sv-pane-layout sv-activity-layout"><section>'+cashFlow()+bars()+'</section><section>'+categoryBreakdown()+entries()+'</section></div>':
+  pane==='history'?'<div class="sv-cashflow-layout">'+cashFlow()+'<section class="sv-cashflow-trend">'+bars()+'</section><div class="sv-cashflow-bottom"><section>'+categoryBreakdown()+'</section><section>'+entries()+'</section></div></div>':
   pane==='invest'?(()=>{const chart=investmentChart();const summary=investmentSummary();return '<div class="sv-pane-layout sv-invest-layout"><section class="sv-invest-primary">'+summary+chart+'</section><section class="sv-invest-secondary">'+portfolio()+'</section></div>'})():
   pane==='budgets'?'<div class="sv-subpage-tools"><button type="button" data-fin-pane="history">← '+chartString('返回现金流','キャッシュフローに戻る','Back to cash flow')+'</button></div><div class="sv-pane-layout sv-budget-layout">'+budgetView()+'</div>':
   '<div class="sv-pane-layout sv-wallet-layout"><section>'+accounts()+'</section><aside>'+settings()+'</aside></div>';
