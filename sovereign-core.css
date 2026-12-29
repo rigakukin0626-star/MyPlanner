@@ -714,3 +714,17 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-month-detail .fin-stats>div:last-child b{color:#35b56a!important}
 #financeRoot .fin-month-budget-section .sv-budget-row{width:100%;margin:0 0 10px;text-align:left}
 #financeRoot .fin-month-budget-section .sv-budget-row .sv-budget-track{display:block}
+
+
+/* Release 32 — compact horizontal cash-flow summary and inline budget access. */
+#financeRoot .fin-cashflow-card>.fin-section-title{display:none}
+#financeRoot .fin-cashflow-card{margin-top:0;padding-top:0}
+#financeRoot .fin-cashflow-summary-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 10px}
+#financeRoot .fin-cashflow-summary-row .fin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;margin:0}
+#financeRoot .fin-cashflow-summary-row .fin-stats>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#financeRoot .fin-cashflow-summary-row .fin-stats small{font-size:10px;line-height:1.3}
+#financeRoot .fin-cashflow-summary-row .fin-stats b{font-size:15px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+#financeRoot .fin-cashflow-summary-row .fin-cashflow-budget{min-height:34px;padding:7px 10px;white-space:nowrap;font-size:10px}
+#financeRoot .fin-cashflow-card .fin-actions{margin-top:8px}
+#financeRoot .sv-activity-layout>section:first-child>.fin-card:first-child{margin-top:0}
+#financeRoot .sv-activity-layout>section:first-child>.fin-card:first-child+.fin-card{margin-top:0}
