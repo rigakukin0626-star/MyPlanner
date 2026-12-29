@@ -326,8 +326,6 @@ function showWelcomeAuth(){
 function setWelcomeMode(mode){
  welcomeMode=mode;
  const register=mode==="register";
- $("welcomeUsernameWrap").hidden=true;
- $("welcomeUsername").required=false;
  
  
  $("welcomePassword").autocomplete=register?"new-password":"current-password";
