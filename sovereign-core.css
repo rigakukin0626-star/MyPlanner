@@ -1318,3 +1318,6 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .fin-daily-tooltip-date,
 #financeRoot .fin-daily-tooltip-profit,
 #financeRoot .fin-daily-tooltip-change{display:none!important}
+
+/* Release 68 — match the Asset Allocation title to the Holding Distribution title. */
+#financeRoot .sv-allocation-card .sv-card-heading h2{font-size:11px!important;letter-spacing:.06em!important;font-weight:550!important}
