@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v450-pillar-vector-icon";
+const CACHE_NAME = "sovereign-v451-ios-png-icon";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=84","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=275","./icon.svg?v=248"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=84","./script.js?v=277","./finance-v196.js?v=244","./journal-v256.js?v=271","./manifest.json?v=276","./icon.svg?v=248","./apple-touch-icon.png?v=451"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
@@ -81,7 +81,7 @@ self.addEventListener("push", event => {
    return;
   }
   await self.registration.showNotification(title,{
-   body,icon:"./icon.svg?v=248",badge:"./icon.svg?v=248",tag,
+   body,icon:"./apple-touch-icon.png?v=451",badge:"./apple-touch-icon.png?v=451",tag,
    data:{url:safeUrl,kind},renotify:false
   });
  })());
