@@ -1134,3 +1134,169 @@ html[data-theme] body .fin-native-dialog .fin-chart-modes button:not(.active){
   background-image:none!important;
   box-shadow:none!important;
 }
+
+
+/* BLACK LABEL XIII — flat pure-black chat canvas, no nested app/card framing. */
+html[data-theme] body,
+html[data-theme] body.minimal-ui,
+html[data-theme] body .app-shell,
+html[data-theme] body #appMain,
+html[data-theme] body .app-page,
+html[data-theme] body #pageChat,
+html[data-theme] body #pageChat.active,
+html[data-theme] body #pageChat .chat-panel,
+html[data-theme] body #pageChat :is(#chatFriends,#chatGroups,.chat-friends),
+html[data-theme] body #pageChat :is(.chat-conversation,.chat-messages,.chat-conversation-header,.chat-send),
+html[data-theme] body #pageChat :is(.chat-list-section-header,.chat-list-search,.chat-mode-switch){
+  background:#000000!important;
+  background-color:#000000!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] body .app-shell,
+html[data-theme] body #appMain,
+html[data-theme] body #pageChat{
+  border:0!important;
+  border-radius:0!important;
+}
+html[data-theme] body #pageChat{
+  width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;
+}
+html[data-theme] body #pageChat .chat-panel{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;
+}
+html[data-theme] body #pageChat .chat-app-header{
+  min-height:64px!important;
+  margin:0!important;padding:10px 2px!important;
+  border:0!important;border-radius:0!important;
+  border-bottom:0!important;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] body #pageChat .chat-app-header :is(h1,h2,h3,strong,small),
+html[data-theme] body #pageChat .chat-app-header .nova-chat-heading,
+html[data-theme] body #pageChat .chat-app-header .chat-brand-icon{
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat .chat-header-add{
+  color:#cbb88f!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+html[data-theme] body #pageChat .chat-mode-switch{
+  display:flex!important;gap:0!important;
+  margin:8px 0 10px!important;padding:0!important;
+  border:0!important;border-bottom:1px solid rgba(203,184,143,.20)!important;
+  border-radius:0!important;
+}
+html[data-theme] body #pageChat .chat-mode-switch button,
+html[data-theme] body #pageChat .chat-mode-switch button:not(.active){
+  flex:1 1 0!important;min-height:39px!important;
+  border:0!important;border-bottom:1px solid transparent!important;
+  border-radius:0!important;
+  background:transparent!important;background-color:transparent!important;
+  background-image:none!important;box-shadow:none!important;
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat .chat-mode-switch button.active{
+  border:0!important;border-bottom:1px solid #cbb88f!important;
+  border-radius:0!important;background:transparent!important;
+  background-image:none!important;box-shadow:none!important;
+  color:#e2d2ad!important;
+}
+html[data-theme] body #pageChat .chat-list-search{
+  min-height:40px!important;margin:0 0 14px!important;padding:0 2px!important;
+  border:0!important;border-bottom:1px solid rgba(203,184,143,.22)!important;
+  border-radius:0!important;
+  background:#000!important;background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] body #pageChat .chat-list-search :is(input,button,span){
+  color:#cbb88f!important;
+  background:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+html[data-theme] body #pageChat .chat-list-search input::placeholder{
+  color:rgba(203,184,143,.48)!important;opacity:1!important;
+}
+html[data-theme] body #pageChat .chat-list-section-header{
+  min-height:34px!important;margin:0!important;padding:7px 2px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
+html[data-theme] body #pageChat .chat-list-section-header :is(strong,small){
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat :is(#chatFriends,#chatGroups,.chat-friends){
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;
+}
+html[data-theme] body #pageChat :is(#chatFriends,#chatGroups,.chat-friends)>.chat-friend,
+html[data-theme] body #pageChat .chat-friend,
+html[data-theme] body #pageChat button.chat-friend,
+html[data-theme] body #pageChat a.chat-friend{
+  display:flex!important;align-items:center!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  min-height:68px!important;margin:0!important;padding:10px 2px!important;
+  border:0!important;border-bottom:1px solid rgba(203,184,143,.13)!important;
+  border-radius:0!important;
+  background:#000!important;background-color:#000!important;
+  background-image:none!important;box-shadow:none!important;
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat .chat-friend:hover,
+html[data-theme] body #pageChat .chat-friend:active{
+  background:#050505!important;background-image:none!important;
+  border-color:rgba(203,184,143,.18)!important;
+}
+html[data-theme] body #pageChat .chat-friend :is(strong,small,span,p,b,em),
+html[data-theme] body #pageChat .chat-friend-info,
+html[data-theme] body #pageChat .chat-friend-meta{
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat .chat-friend .chat-list-avatar{
+  background:#000!important;background-image:none!important;
+  border:1px solid rgba(203,184,143,.22)!important;
+  color:#cbb88f!important;box-shadow:none!important;
+}
+html[data-theme] body #pageChat :is(#chatInviteSection,#chatGroupTools,.chat-invite-section,
+.chat-group-tools,.chat-group-invite-panel,.chat-group-members,.line-popup-menu,
+.chat-context-menu,[role="dialog"]){
+  background:#000!important;background-color:#000!important;
+  background-image:none!important;backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border:1px solid rgba(203,184,143,.22)!important;
+  border-radius:8px!important;box-shadow:0 12px 32px rgba(0,0,0,.85)!important;
+  color:#cbb88f!important;
+}
+html[data-theme] body #pageChat :is(input,textarea,select){
+  background:#000!important;background-color:#000!important;
+  background-image:none!important;
+  border-color:rgba(203,184,143,.22)!important;
+  color:#cbb88f!important;box-shadow:none!important;
+}
+html[data-theme] body #pageChat :is(input,textarea)::placeholder{
+  color:rgba(203,184,143,.48)!important;opacity:1!important;
+}
+html[data-theme] body #pageChat :is(p,small,label,strong,h1,h2,h3,span,button){
+  text-shadow:none!important;
+}
+html[data-theme] body #pageChat :is(.chat-hint,.chat-invite-heading,.chat-group-tools-title){
+  color:#cbb88f!important;
+}
+html[data-theme] body .topbar{
+  background:#000!important;background-color:#000!important;
+  background-image:none!important;border:0!important;box-shadow:none!important;
+}
+html[data-theme] body .safe-area,
+html[data-theme] body [class*="safe-area"],
+html[data-theme] body [class*="safeArea"]{
+  background:#000!important;background-color:#000!important;
+  background-image:none!important;box-shadow:none!important;
+}
