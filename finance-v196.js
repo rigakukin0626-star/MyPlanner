@@ -287,10 +287,10 @@ function cashFlowLineChart(){
  const xlabels=ticks.map(({p,i})=>'<text x="'+X(i).toFixed(2)+'" y="340" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'" class="fin-daily-label">'+p.date.slice(0,7).replace("-","/")+'</text>').join("");
  const options=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"],["all","全期间"]];
  const periods='<label class="fin-range-picker"><span>'+chartString("周期","期間","Period")+'</span><select data-fin-chart-range="cashflow" aria-label="'+chartString("选择图表周期","表示期間を選択","Choose chart range")+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(range===v?"selected":"")+'>'+chartString(l,v==="1y"?"1年":v==="all"?"全期間":l,v==="1y"?"1Y":v==="all"?"All":l)+'</option>').join("")+'</select><b aria-hidden="true">⌄</b></label>';
- const crosshairPoints=JSON.stringify(rows.map((p,i)=>({x:X(i),income:p.income,expense:p.expense,incomeY:axisY(p.income),expenseY:axisY(p.expense)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+ const crosshairPoints=JSON.stringify(rows.map((p,i)=>({date:p.date,x:X(i),income:p.income,expense:p.expense,incomeY:axisY(p.income),expenseY:axisY(p.expense)}))).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
  const svg='<svg class="fin-daily-svg fin-cashflow-svg" data-fin-chart-kind="cashflow" data-fin-chart-points="'+crosshairPoints+'" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+chartString("每月收入与支出","月次収入と支出","Monthly income and expenses")+'">'+
   grid.join("")+'<path d="'+incomePath+'" fill="none" stroke="#ef626c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="'+expensePath+'" fill="none" stroke="#35b779" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+
-  '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="18" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="38" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
+  '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><text class="fin-daily-tooltip-date fin-cashflow-date" x="'+L+'" y="12" text-anchor="middle"></text><circle class="fin-daily-crosshair-dot fin-cashflow-income-dot" cx="'+L+'" cy="'+T+'" r="4" fill="#ef626c"/><circle class="fin-daily-crosshair-dot fin-cashflow-expense-dot" cx="'+L+'" cy="'+B+'" r="4" fill="#35b779"/><text class="fin-daily-tooltip-value fin-cashflow-income-value" x="'+L+'" y="30" text-anchor="middle" fill="#ef626c"></text><text class="fin-daily-tooltip-value fin-cashflow-expense-value" x="'+L+'" y="49" text-anchor="middle" fill="#35b779"></text></g>'+xlabels+'</svg>';
  const legend='<div class="fin-cashflow-line-legend"><span><i class="income"></i>'+t("income")+'</span><span><i class="expense"></i>'+t("expense")+'</span></div>';
  const note=rows.length===0?'<p class="fin-daily-empty">'+t("noData")+'</p>':svg;
  return '<section class="fin-card fin-daily-chart fin-investment-chart fin-cashflow-line-chart"><div class="fin-section-title"><h2>'+chartString("每月收支走势","月次収支推移","Monthly cash flow")+'</h2>'+periods+'</div><div class="fin-daily-plot investment">'+note+'</div>'+legend+'</section>';
@@ -642,7 +642,7 @@ function historyCard(kind){
    (investing
     ?'<g class="fin-daily-investment-zones"><g fill="url(#finDailyProfitArea-'+chartId+')">'+coloredValueAreas.profit+'</g><g fill="url(#finDailyLossArea-'+chartId+')">'+coloredValueAreas.loss+'</g></g><path d="'+coloredValuePaths.profit+'" fill="none" stroke="#ef626c" stroke-width="2.2" stroke-linejoin="miter"/><path d="'+coloredValuePaths.loss+'" fill="none" stroke="#35b779" stroke-width="2.2" stroke-linejoin="miter"/>'
     :'<path class="fin-daily-area" d="'+areaPath+'" fill="url(#finDailyArea-'+chartId+')"/><path class="fin-daily-line-glow" filter="url(#finDailyGlow-'+chartId+')" d="'+smoothPath+'"/><path class="fin-daily-line" d="'+smoothPath+'"/>')+' '+dots+
-   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="4"/><text class="fin-daily-tooltip-value" x="'+L+'" y="27" text-anchor="start">¥0</text></g>'+
+   '<g class="fin-daily-crosshair" hidden style="display:none"><line class="fin-daily-crosshair-line" x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'"/><circle class="fin-daily-crosshair-dot" cx="'+L+'" cy="'+T+'" r="4"/><text class="fin-daily-tooltip-date" x="'+L+'" y="13" text-anchor="middle"></text><text class="fin-daily-tooltip-value" x="'+L+'" y="31" text-anchor="middle">¥0</text></g>'+
    '<text x="'+L+'" y="340" text-anchor="start" class="fin-daily-label">'+from+'</text>'+
    '<text x="'+R+'" y="340" text-anchor="end" class="fin-daily-label">'+to+'</text></svg>';
   const periodProfitPct=investing&&points.length>1&&points[0].value!==0?(last.value-points[0].value)/points[0].value*100:null;
@@ -1635,6 +1635,9 @@ function bind(){
    expenseDot.setAttribute('cx',selected.x);expenseDot.setAttribute('cy',selected.expenseY);
    const incomeValue=group.querySelector('.fin-cashflow-income-value');
    const expenseValue=group.querySelector('.fin-cashflow-expense-value');
+   const dateLabel=group.querySelector('.fin-cashflow-date');
+   dateLabel.textContent=String(selected.date||'').slice(0,7).replace('-','/');
+   dateLabel.setAttribute('x',String(labelX));
    incomeValue.textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');
    expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
    incomeValue.setAttribute('x',String(labelX));expenseValue.setAttribute('x',String(labelX));
@@ -1642,10 +1645,14 @@ function bind(){
    const dot=group.querySelector('.fin-daily-crosshair-dot');
    dot.setAttribute('cx',selected.x);dot.setAttribute('cy',selected.y);
    const value=group.querySelector('.fin-daily-tooltip-value');
+   const dateLabel=group.querySelector('.fin-daily-tooltip-date');
+   const rawDate=String(selected.date||'');
+   dateLabel.textContent=svg.dataset.finPeriod==='month'?rawDate.slice(0,7).replace('-','/'):rawDate.replace(/-/g,'/');
+   dateLabel.setAttribute('x',String(labelX));
    value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
-   // Keep the selected value directly above its point, moving with the curve.
+   // Date sits directly above the selected amount on all three charts.
    value.setAttribute('x',String(labelX));
-   value.setAttribute('y','18');
+   value.setAttribute('y','31');
    value.setAttribute('text-anchor','middle');
   }
  };
