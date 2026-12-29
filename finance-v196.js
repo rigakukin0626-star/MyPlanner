@@ -528,7 +528,8 @@ function historyCard(kind){
   Number.isFinite(dateNumber(p.date))&&dateNumber(p.date)<=current);
  const rawPoints=[...new Map(valid.sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[p.date,p])).values()];
  // Range selection changes only the displayed window and sampling density.
- const range=chartRanges[chartId]||"1y";
+ const rangeKey=investing?"investment":"net";
+ const range=chartRanges[rangeKey]||"1y";
  const rangeDays={"7d":7,"30d":30,"90d":90,"1y":365}[range]||365;
  const latestDate=rawPoints.at(-1)?.date||japanFinanceDate();
  const cutoff=dateNumber(latestDate)-(rangeDays-1)*86400000;
@@ -541,7 +542,7 @@ function historyCard(kind){
  }
  const points=[...sampled.values()];
  const rangeOptions=[["7d","7天"],["30d","30天"],["90d","90天"],["1y","1年"]];
- const periods=rangeOptions.map(([value,label])=>'<button type="button" data-fin-chart-range="'+chartId+'" data-range="'+value+'" class="'+(range===value?"active":"")+'">'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</button>').join("");
+ const periods=rangeOptions.map(([value,label])=>'<button type="button" data-fin-chart-range="'+rangeKey+'" data-range="'+value+'" class="'+(range===value?"active":"")+'">'+chartString(label,value==="1y"?"1年":label,value==="1y"?"1Y":label)+'</button>').join("");
  let content;
  if(!points.length){
   content='<div class="fin-daily-empty">'+(investing?
