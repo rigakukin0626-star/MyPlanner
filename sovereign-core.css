@@ -820,3 +820,9 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-chart-metric-row{display:none!important}
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart .fin-daily-plot{margin-top:0!important;margin-bottom:0!important;transform:scaleY(1.18);transform-origin:top center}
 #financeRoot .sv-invest-layout .sv-invest-primary .fin-investment-chart>.fin-section-title h2{font-size:14px!important;font-weight:560!important;letter-spacing:normal!important}
+
+
+/* Release 46 — show selected-period investment return immediately below total market value. */
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-period-return{display:flex!important;align-items:baseline!important;gap:10px!important;margin:7px 0 0!important}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-period-return strong:first-child{font-size:14px!important;font-weight:600!important;line-height:1.3!important;font-variant-numeric:tabular-nums}
+#financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-terminal .fin-period-return strong:last-child{font-size:12px!important;font-weight:550!important;font-variant-numeric:tabular-nums}
