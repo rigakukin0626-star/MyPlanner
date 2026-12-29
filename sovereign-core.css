@@ -1032,3 +1032,20 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats small{font-size:9px!important}
  #financeRoot .sv-invest-layout .sv-invest-primary .fin-invest-summary-stats strong{font-size:14px!important;font-weight:520!important}
 }
+
+
+/* Release 56 — remove the holdings add-action and align its heading spacing with asset sections. */
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:0!important;margin:0 0 10px!important;
+ padding:0 0 8px!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title>h2{
+ flex:1 1 auto!important;width:auto!important;min-width:0!important;
+ font-size:17px!important;font-weight:550!important;line-height:1.35!important;
+}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title>.fin-small{display:none!important}
+#financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings{margin-top:0!important;padding-top:0!important}
+@media(max-width:760px){
+ #financeRoot .sv-invest-layout .sv-invest-secondary>.fin-invest-holdings>.fin-section-title{margin-bottom:8px!important;padding-bottom:7px!important}
+}
