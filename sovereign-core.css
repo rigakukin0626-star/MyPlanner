@@ -1418,11 +1418,11 @@ html,body,.app-shell,#appMain,#financeRoot,#pageFinance,#pageSettings,#pageTasks
 }
 
 
-/* Release 76 — remove monthly position and activity from the home overview; lift allocation directly under the net-worth chart. */
-#financeRoot .sv-home-layout>.sv-home-lower{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- gap:0!important;margin-top:0!important;padding-top:0!important;
+/* Release 77 — remove English eyebrow labels and reclaim their vertical space. */
+#financeRoot .sv-home-layout .sv-performance-card .sv-card-heading h2,
+#financeRoot .sv-home-layout .sv-home-recent>.sv-card-heading h2{
+ margin-top:0!important;
 }
-#financeRoot .sv-home-layout>.sv-home-lower>.sv-home-allocation{
- min-width:0!important;padding:0!important;margin:0!important;border:0!important;
+#financeRoot .sv-home-layout>.sv-home-recent{
+ padding-top:10px!important;
 }
