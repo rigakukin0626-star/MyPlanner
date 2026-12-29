@@ -184,3 +184,175 @@ hr,.divider{border-color:var(--sv-line)!important}
 #financeRoot :is(.sv-chart-section,.fin-daily-chart,.fin-chart,.fin-invest-chart) svg text{
   fill:#92949a!important;
 }
+
+
+/* BLACK LABEL V — carbon / champagne. Override legacy violet and blue surfaces globally. */
+:root{
+ --sv-black:#050607;--sv-bg:#080a0c;--sv-surface:#0e1114;--sv-raised:#14181c;
+ --sv-line:rgba(205,184,139,.16);--sv-line-strong:rgba(205,184,139,.29);
+ --sv-metal:#cbb88f;--sv-metal-soft:#a89570;--sv-accent:#cbb88f;
+ --sv-white:#f1efe8;--sv-muted:#92918b;--sv-dim:#62635f;
+ --bg:#080a0c;--surface:#0e1114;--subtle:#14181c;--field:#14181c;
+ --conversation:#090c0f;--line:rgba(205,184,139,.16);--muted:#92918b;
+ --accent:#cbb88f;--accent-ink:#e5d8ba;--mine:#282821;
+ --ios-dock:rgba(10,12,14,.97);--ios-dock-active:rgba(203,184,143,.12);
+ --glass-fill:rgba(15,18,20,.96);--glass-stroke:rgba(205,184,139,.16);
+ --group-fill:#0e1114;--group-line:rgba(205,184,139,.16);--search-fill:#14181c;
+}
+html,html[data-theme="light"],html[data-theme="dark"]{
+ color-scheme:dark!important;background:#050607!important;
+ --bg:#080a0c;--surface:#0e1114;--subtle:#14181c;--field:#14181c;
+ --conversation:#090c0f;--line:rgba(205,184,139,.16);--muted:#92918b;
+ --accent:#cbb88f;--accent-ink:#e5d8ba;--mine:#282821;
+ --ios-dock:rgba(10,12,14,.97);--ios-dock-active:rgba(203,184,143,.12);
+ --glass-fill:rgba(15,18,20,.96);--glass-stroke:rgba(205,184,139,.16);
+ --group-fill:#0e1114;--group-line:rgba(205,184,139,.16);--search-fill:#14181c;
+}
+html,body,.app-shell,#appMain,.app-page,#pageFinance,#pageChat,#pageTasks,#pageCalendar,#pageLongTerm,#pageSettings{
+ background-color:#080a0c!important;color:var(--sv-white)!important;
+}
+.topbar{background:#080a0c!important;border-bottom-color:rgba(205,184,139,.14)!important}
+/* Replace purple/blue card surfaces and borders across legacy and current components. */
+.panel,.card,.tasks-panel,.calendar-panel,.countdown-panel,
+.chat-panel,.chat-conversation,.chat-invite-section,.chat-group-tools,
+.chat-group-invite-panel,.chat-group-member-panel,.chat-friend,
+.chat-search-result,.appearance-panel,.auth-panel,.welcome-auth-card,
+.fin-section,.fin-card,.fin-daily-chart,.fin-wallet-overview,
+.fin-sync-panel,.fin-invest-terminal,.fin-holding-card,.fin-wallet-card,
+.fin-dialog,.sv-chart-section,.sv-overview-aside,.sv-networth-hero{
+ background-color:#0e1114!important;
+ border-color:rgba(205,184,139,.16)!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.20)!important;
+}
+#financeRoot .sv-networth-hero,#financeRoot .fin-hero-minimal,#financeRoot .fin-invest-terminal{
+ background:radial-gradient(ellipse at 92% 0%,rgba(203,184,143,.10),transparent 43%),linear-gradient(145deg,#171a1b 0%,#101315 62%,#0b0e10 100%)!important;
+ border-color:rgba(205,184,139,.23)!important;
+}
+#financeRoot .sv-chart-section,#financeRoot .fin-daily-chart,
+#financeRoot .fin-invest-chart,#financeRoot .fin-chart-card{
+ background:linear-gradient(155deg,#0f1214 0%,#0b0e10 100%)!important;
+ border:1px solid rgba(205,184,139,.14)!important;
+}
+#financeRoot .fin-holding-card,#financeRoot .fin-wallet-card{
+ background:linear-gradient(145deg,#141719,#0d1012)!important;
+ border:1px solid rgba(205,184,139,.17)!important;
+}
+#financeRoot .fin-emblem,#financeRoot .fin-module-symbol{
+ background:rgba(203,184,143,.075)!important;color:#cbb88f!important;
+ border-color:rgba(205,184,139,.18)!important;
+}
+/* Wealth actions, all general-purpose buttons and active states */
+button,.button,.fin-small,.fin-quick-actions button,.sv-command-row button,
+.chat-header-add,.chat-invite-actions button,.chat-mode-switch button,
+.bottom-tabs .tab{
+ background-color:#15191c!important;color:#e7e3d8!important;
+ border-color:rgba(205,184,139,.17)!important;
+}
+button:hover:not(:disabled),.button:hover:not(:disabled){
+ background-color:#1b1e1e!important;border-color:rgba(205,184,139,.31)!important;
+}
+.button-primary,.button.button-primary,#welcomeSubmit,
+#pageChat .chat-send .button-primary,#pageFinance .fin-actions button:first-child,
+#financeRoot .sv-command-row button:first-child{
+ background:linear-gradient(135deg,#d6c49c,#b49d70)!important;
+ color:#171611!important;border-color:rgba(222,202,160,.52)!important;
+}
+#pageChat .chat-mode-switch{
+ display:flex!important;gap:6px!important;padding:5px!important;
+ border:1px solid rgba(205,184,143,.14)!important;border-radius:16px!important;
+ background:#0b0e10!important;
+}
+#pageChat .chat-mode-switch button{
+ flex:1;min-height:37px;border:1px solid transparent!important;
+ border-radius:11px!important;background:transparent!important;color:#85847d!important;
+}
+#pageChat .chat-mode-switch button.active{
+ background:linear-gradient(135deg,rgba(203,184,143,.16),rgba(203,184,143,.055))!important;
+ border-color:rgba(205,184,143,.22)!important;color:#e2d2ae!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+}
+#pageChat .chat-list-search,#pageChat #chatListSearch{
+ background:#111518!important;border:1px solid rgba(205,184,143,.17)!important;
+ border-radius:14px!important;box-shadow:none!important;
+}
+#pageChat .chat-list-search input,#pageChat #chatListSearchInput{
+ background:transparent!important;border:0!important;box-shadow:none!important;color:#f1efe8!important;
+}
+#pageChat .chat-list-search>span{color:#a89570!important}
+#pageChat .chat-friends .chat-friend,#pageChat .chat-friend{
+ background:transparent!important;border-color:rgba(205,184,143,.12)!important;
+}
+#pageChat .chat-friend:hover{background:rgba(203,184,143,.055)!important}
+#pageChat .chat-conversation,#pageChat .chat-messages{background:#090c0f!important}
+#pageChat .chat-conversation-header,#pageChat .chat-send{
+ background:#0e1114!important;border-color:rgba(205,184,143,.15)!important;
+}
+#pageChat .chat-send textarea{background:#14181c!important;border-color:rgba(205,184,143,.17)!important}
+#pageChat .chat-header-add{background:#14181c!important;color:#cbb88f!important}
+/* Inputs/search boxes: no blue or purple wash. */
+input,select,textarea,.chat-list-search{
+ background-color:#14181c!important;color:#f1efe8!important;
+ border-color:rgba(205,184,143,.17)!important;
+}
+input::placeholder,textarea::placeholder{color:#6f706b!important}
+input:focus,select:focus,textarea:focus{
+ border-color:rgba(203,184,143,.48)!important;
+ box-shadow:0 0 0 3px rgba(203,184,143,.075)!important;
+}
+/* All charts: charcoal canvas, quiet gold axis and line, very restrained area. */
+html[data-theme="dark"] #pageFinance .fin-daily-plot.net,
+html[data-theme="light"] #pageFinance .fin-daily-plot.net,
+#pageFinance .fin-daily-plot.net{
+ --fin-line:#cbb88f!important;--fin-area:rgba(203,184,143,.075)!important;
+ background:linear-gradient(180deg,rgba(203,184,143,.025),transparent 65%)!important;
+}
+html[data-theme="dark"] #pageFinance .fin-daily-plot.investment,
+html[data-theme="light"] #pageFinance .fin-daily-plot.investment,
+#pageFinance .fin-daily-plot.investment{
+ --fin-line:#cbb88f!important;--fin-area:rgba(203,184,143,.065)!important;
+ background:linear-gradient(180deg,rgba(203,184,143,.02),transparent 65%)!important;
+}
+#pageFinance .fin-daily-chart,#pageFinance .fin-daily-plot{
+ background-color:#0d1012!important;border-color:rgba(205,184,143,.14)!important;
+}
+#pageFinance .fin-daily-grid{stroke:rgba(205,184,143,.105)!important;stroke-dasharray:2 7!important}
+#pageFinance .fin-daily-axis-label{fill:rgba(201,190,164,.66)!important}
+#pageFinance .fin-daily-line,#pageFinance .fin-daily-line-glow{
+ stroke:#cbb88f!important;
+}
+#pageFinance .fin-daily-line-glow{opacity:.11!important}
+#pageFinance .fin-daily-point,#pageFinance .fin-daily-end-halo{fill:#cbb88f!important}
+#pageFinance .fin-daily-point{stroke:#0d1012!important}
+#pageFinance .fin-daily-principal-line{stroke:rgba(203,184,143,.38)!important;stroke-dasharray:4 5!important}
+#pageFinance .fin-daily-crosshair-line{stroke:rgba(203,184,143,.65)!important}
+#pageFinance .fin-daily-crosshair-ring,#pageFinance .fin-daily-crosshair-dot{stroke:#cbb88f!important}
+#pageFinance .fin-daily-svg defs stop{stop-color:#cbb88f!important}
+#pageFinance .fin-daily-svg>path[stroke="#ef626c"],
+#pageFinance .fin-daily-svg>path[stroke="#35b779"]{
+ stroke:#cbb88f!important;opacity:.9!important;
+}
+#pageFinance .fin-daily-svg .fin-daily-investment-zones path{opacity:.12!important}
+#pageFinance .fin-chart-grid{stroke:rgba(205,184,143,.12)!important}
+#pageFinance .fin-chart-axis,#pageFinance .fin-daily-axis-label{fill:#a59d8d!important}
+#pageFinance .fin-chart-line,#pageFinance .fin-invest-line{stroke:#cbb88f!important}
+#pageFinance .fin-chart-area{fill:rgba(203,184,143,.07)!important}
+/* Remove purple-tinted gradients left by older visual layers. */
+#pageFinance :is(.fin-section,.fin-card,.fin-daily-chart,.fin-wallet-card,.fin-holding-card,.fin-invest-terminal),
+#pageChat :is(.chat-conversation,.chat-invite-section,.chat-friend,.chat-group-tools),
+#pageTasks :is(.tasks-panel,.task-card,.task-item),
+#pageCalendar :is(.calendar-panel,.calendar-card),
+#pageLongTerm :is(.countdown-panel,.countdown-card),
+#pageSettings :is(.appearance-panel,.auth-panel){
+ background-image:linear-gradient(145deg,rgba(203,184,143,.025),transparent 58%)!important;
+}
+.bottom-tabs{
+ background:linear-gradient(145deg,rgba(25,27,26,.98),rgba(10,12,13,.98))!important;
+ border:1px solid rgba(205,184,143,.24)!important;
+ box-shadow:0 12px 38px rgba(0,0,0,.58),inset 0 1px rgba(235,218,178,.055)!important;
+}
+.bottom-tabs .tab{background:transparent!important;border-color:transparent!important;color:#88877f!important}
+.bottom-tabs .tab.active{
+ background:linear-gradient(145deg,rgba(203,184,143,.17),rgba(203,184,143,.055))!important;
+ color:#e0cfaa!important;box-shadow:inset 0 1px rgba(231,214,177,.07)!important;
+}
+.bottom-tabs .tab.active .tab-icon{color:#d0bd94!important}
