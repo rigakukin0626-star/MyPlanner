@@ -1605,7 +1605,7 @@ document.addEventListener('click',e=>{
  render();
  try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; pane navigation remains available.',error)}
 },true);
-window.MyPlannerFinance={render,setLanguage(l){language=translations[l]?l:'zh';render()}};
+window.MyPlannerFinance={render,setLanguage(l){language=translations[l]?l:'zh';render()},setPane(next){if(!['overview','manage','invest','history'].includes(next))return;pane=next;document.querySelectorAll('.bottom-tabs .tab[data-fin-pane]').forEach(el=>el.classList.toggle('active',el.dataset.finPane===pane));render();try{captureFinanceDay(true)}catch(error){console.warn('Finance snapshot skipped; pane navigation remains available.',error)}}};
 document.addEventListener('DOMContentLoaded',()=>{
  const v=document.getElementById('languageSelect')?.value||'auto';
  language=v!=='auto'?v:(navigator.language||'en').startsWith('ja')?'ja':(navigator.language||'en').startsWith('zh')?'zh':'en';
