@@ -1350,7 +1350,7 @@ function addHolding(x){
   const oldFx=x&&x.currency===v.currency&&x.fx!=null&&Number(x.fx)>0?Number(x.fx):null;
   const fx=rate(v.currency)??oldFx;
   const data={name:v.name.trim().slice(0,70),symbol:v.symbol.trim().slice(0,20),currency:v.currency,price:Number(v.price),fx};
-  if(x)Object.assign(x,data);
+  if(x)Object.assign(x,data,{manualAverageCost:Number(v.manualAverageCost)});
   else doc.holdings.push({id:id(),...data,openingQty:Number(v.openingQty),cost:Number(v.cost)});
  },box=>{
   if(!x)return;
