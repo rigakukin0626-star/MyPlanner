@@ -111,7 +111,8 @@ function liveQuote(x){
 }
 const effectivePrice=x=>(liveQuote(x)?.price??Number(x.price))||0;
 function holdingBasis(x){
- let shares=Number(x.openingQty)||0,book=shares*(Number(x.cost)||0);
+ if(x.manualAverageCost!=null){const sharesNow=qty(x);return sharesNow>0?Number(x.manualAverageCost):0;}
+  let shares=Number(x.openingQty)||0,book=shares*(Number(x.cost)||0);
  for(const trade of doc.trades.filter(t=>t.holding===x.id).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')))){
   const n=Number(trade.qty)||0,p=Number(trade.price)||0;
   if(trade.side==='buy'){shares+=n;book+=n*p}
@@ -1341,7 +1342,8 @@ function addHolding(x){
   (x?'<label class="fin-field"><span>'+ct('account')+'</span><input value="'+h(current)+'" readonly></label><input type="hidden" name="currency" value="'+h(current)+'">':pick(t('type'),'currency',currencyOptions(),current))+
   (x?'':field(t('qty'),'openingQty','number',0,'min="0" step="0.0001"')+
     field(t('cost'),'cost','number',0,'min="0" step="0.0001"'))+
-  field(t('price'),'price','number',x?.price||0,'min="0" step="0.0001"'),
+  (x?field(chartString('取得平均单价','取得平均単価','Average acquisition price'),'manualAverageCost','number',holdingBasis(x),'min="0" step="0.0001"'): '')+
+   field(t('price'),'price','number',x?.price||0,'min="0" step="0.0001"'),
  v=>{
   if(!v.symbol.trim()||!CURRENCIES.includes(v.currency)||(x&&v.currency!==current)||!number(v.price,true)||
      (!x&&(!number(v.openingQty,true)||!number(v.cost,true))))return false;
@@ -1396,7 +1398,12 @@ function addTrade(preselectedHolding=null){
    const sameCurrency=a&&x.currency===a.currency;
    const stockFX=holdingFX(x),accountFX=a?rate(a.currency):null;
    if(a&&!sameCurrency&&(stockFX===null||accountFX===null)){alert(ct('missing'));return false}
-   doc.trades.push({id:id(),holding:x.id,side:v.side,qty:Number(v.qty),price:Number(v.price),
+   if(x.manualAverageCost!=null){
+     const held=qty(x),basis=holdingBasis(x),tradeQty=Number(v.qty),tradePrice=Number(v.price);
+     if(v.side==='buy')x.manualAverageCost=held+tradeQty>0?(held*basis+tradeQty*tradePrice)/(held+tradeQty):tradePrice;
+     else if(held-tradeQty<=1e-8)x.manualAverageCost=0;
+    }
+    doc.trades.push({id:id(),holding:x.id,side:v.side,qty:Number(v.qty),price:Number(v.price),
     fees:Number(v.fees),feeUnit:'account',fx:unlinked?stockFX:sameCurrency?1:stockFX,
     accountFx:unlinked?null:sameCurrency?1:accountFX,account:a?.id||null,date:v.date});
    },box=>{
@@ -1451,7 +1458,7 @@ function validateFinance(d){
     (z.jpy!=null&&!finite(z.jpy,true))||
     (z.toAmount!=null&&!finite(z.toAmount,true))))throw Error('Invalid transaction');
   if(d.holdings.some(z=>!z||typeof z.id!=='string'||!CURRENCIES.includes(z.currency||'JPY')||
-    !finite(z.openingQty,true)||!finite(z.price,true)||(z.fx!=null&&(!finite(z.fx,true)||Number(z.fx)<=0))))throw Error('Invalid holding');
+    !finite(z.openingQty,true)||!finite(z.price,true)||(z.manualAverageCost!=null&&!finite(z.manualAverageCost,true))||(z.fx!=null&&(!finite(z.fx,true)||Number(z.fx)<=0))))throw Error('Invalid holding');
   if(d.trades.some(z=>!z||!['buy','sell'].includes(z.side)||!finite(z.qty,true)||
     !finite(z.price,true)||!finite(z.fx,true)||!finite(z.fees,true)||
     (z.accountFx!=null&&!finite(z.accountFx,true))))throw Error('Invalid trade');
