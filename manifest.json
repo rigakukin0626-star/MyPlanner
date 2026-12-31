@@ -8,7 +8,7 @@
   "theme_color": "#070708",
   "icons": [
     {
-      "src": "nexus-icon.svg?v=5",
+      "src": "nexus-icon.svg?v=6",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
