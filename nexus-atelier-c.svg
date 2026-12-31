@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <radialGradient id="black" cx="50%" cy="42%"><stop stop-color="#24211c"/><stop offset=".5" stop-color="#11100e"/><stop offset="1" stop-color="#020202"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3d1"/><stop offset=".16" stop-color="#a47a43"/><stop offset=".35" stop-color="#f5dba6"/><stop offset=".55" stop-color="#684a27"/><stop offset=".76" stop-color="#d5ae70"/><stop offset="1" stop-color="#fff2d2"/></linearGradient>
+ <linearGradient id="silvergold" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#5d482d"/><stop offset=".48" stop-color="#e4c68f"/><stop offset="1" stop-color="#fff8e5"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="218" fill="url(#black)"/>
+<circle cx="512" cy="512" r="390" fill="none" stroke="#c6a36c" stroke-opacity=".12" stroke-width="2"/>
+<circle cx="512" cy="512" r="350" fill="none" stroke="#c6a36c" stroke-opacity=".18" stroke-width="2" stroke-dasharray="1 12"/>
+<path d="M512 145L840 334V690L512 879L184 690V334Z" fill="none" stroke="#c4a06a" stroke-opacity=".2" stroke-width="3"/>
+<path d="M512 205L785 362V662L512 819L239 662V362Z" fill="none" stroke="#c4a06a" stroke-opacity=".1" stroke-width="2"/>
+<g fill="none" stroke="#a17b48" stroke-opacity=".22" stroke-width="2"><path d="M240 720L512 562 784 720M240 304L512 462 784 304"/><path d="M320 765L512 654 704 765M320 259L512 370 704 259"/></g>
+<path d="M512 510C425 390 282 380 212 465C135 558 265 681 390 615L637 403C757 300 899 427 820 549C752 653 610 615 512 510Z" fill="none" stroke="#3b2a18" stroke-width="124" stroke-linecap="round"/>
+<path d="M512 510C425 390 282 380 212 465C135 558 265 681 390 615L637 403C757 300 899 427 820 549C752 653 610 615 512 510Z" fill="none" stroke="url(#gold)" stroke-width="88" stroke-linecap="round"/>
+<path d="M512 510C425 390 282 380 212 465C135 558 265 681 390 615L637 403C757 300 899 427 820 549C752 653 610 615 512 510Z" fill="none" stroke="url(#silvergold)" stroke-width="4" stroke-linecap="round"/>
+<path d="M512 510C425 390 282 380 212 465" fill="none" stroke="#fff8e7" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+<g fill="#d9bd8b"><circle cx="512" cy="145" r="4"/><circle cx="840" cy="334" r="4"/><circle cx="840" cy="690" r="4"/><circle cx="512" cy="879" r="4"/><circle cx="184" cy="690" r="4"/><circle cx="184" cy="334" r="4"/></g>
+</svg>
