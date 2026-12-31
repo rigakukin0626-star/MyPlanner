@@ -173,6 +173,8 @@ const holdingFX=x=>rate(x.currency)??(x.fx!=null&&Number.isFinite(Number(x.fx))&
 const priceValue=x=>{const original=qty(x)*effectivePrice(x);if(!original)return 0;const fx=holdingFX(x);return fx===null?NaN:original*fx};
 function totals(){const b=balances();let assets=0,debt=0;for(const a of doc.accounts){if(credit(a))debt+=toJPY(b.get(a.id),a.currency);else assets+=toJPY(b.get(a.id),a.currency)}for(const x of doc.holdings)assets+=priceValue(x);return {assets,debt,net:assets-debt}}
 let financeReadBlocked=false;
+// Keep the finance UI hidden until the initial local/cloud owner and payload are settled.
+let financeBootReady=false,financeBootLoading=true;
 function read(){
  financeReadBlocked=false;revision=null;dirty=false;
  try{const raw=localStorage.getItem(BASE+owner);doc=raw===null?blank():validateFinance(JSON.parse(raw));ensurePrefs()}
@@ -1095,7 +1097,7 @@ function settings(){
  (owner!=='guest'&&localStorage.getItem(BASE+'guest')?'<div class="fin-sync-guest">'+button(t('guest'),'guest')+'</div>':''));
 }
 function render(){
- const root=document.getElementById('financeRoot');if(!root)return;
+ const root=document.getElementById('financeRoot');if(!root||!financeBootReady||financeBootLoading)return;
  try{
  if(financeReadBlocked){root.innerHTML=section(t('title'),'','<p class="fin-note">'+syncWords('本机财务记录读取失败，已停止写入以保护原始数据。请导出原始备份或检查云端。','端末の資産記録を読み込めません。元データ保護のため書き込みを停止しました。','Unable to read local finance data. Writes are blocked to protect the original records.')+'</p><div class="fin-actions">'+button(t('export'),'rawBackup')+button(t('sync'),'sync')+button(t('import'),'import')+(remote?.payload&&cloud==='conflict'?button(t('useCloud'),'useCloud'):'')+'</div>');return}
  const x=nativeTotals();
@@ -1560,14 +1562,16 @@ async function fetchCloud(){
  }
 }
 async function login(){
- api=typeof supabaseClient!=='undefined'?supabaseClient:null;if(!api)return;
+ api=typeof supabaseClient!=='undefined'?supabaseClient:null;
+ if(!api){financeBootReady=true;financeBootLoading=false;render();return}
  try{
   const {data}=await api.auth.getSession();const next=data.session?.user?.id||'guest';
-  if(next!==owner){++financeSyncEpoch;clearTimeout(pushTimer);if(modal?.open)modal.close();owner=next;liveQuotes.clear();liveAttempt=0;read();cloud='local';remote=null;render()}
+  if(next!==owner){financeBootLoading=true;++financeSyncEpoch;clearTimeout(pushTimer);if(modal?.open)modal.close();owner=next;liveQuotes.clear();liveAttempt=0;read();cloud='local';remote=null}
   if(owner!=='guest')await fetchCloud();
-   captureFinanceDay(true);
-   if(owner!=='guest')void refreshQuotes();
- }catch(e){cloud='failed';render()}
+  captureFinanceDay(true);
+  if(owner!=='guest')void refreshQuotes();
+ }catch(e){cloud='failed';console.warn('Initial finance hydration failed:',e)}
+ finally{financeBootReady=true;financeBootLoading=false;render()}
 }
 async function checkSyncNow(){
  if(syncCheckBusy)return;
