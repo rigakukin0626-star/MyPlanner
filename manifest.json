@@ -1,7 +1,7 @@
 {
-  "name": "基盤",
-  "short_name": "基盤",
-  "description": "基盤 — private wealth, daily plans, calendar and personal communication",
+  "name": "NEXUS",
+  "short_name": "NEXUS",
+  "description": "NEXUS — private wealth, daily plans, calendar and personal communication",
   "start_url": "/MyPlanner/",
   "display": "standalone",
   "background_color": "#070708",
