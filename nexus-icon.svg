@@ -1,35 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-  <radialGradient id="bg" cx="48%" cy="34%" r="82%">
-    <stop stop-color="#202225"/><stop offset=".58" stop-color="#101113"/><stop offset="1" stop-color="#070809"/>
+  <radialGradient id="bg" cx="48%" cy="36%" r="80%">
+    <stop stop-color="#1c1e20"/><stop offset=".58" stop-color="#101214"/><stop offset="1" stop-color="#070809"/>
   </radialGradient>
-  <linearGradient id="steelA" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="#f0f1ef"/><stop offset=".22" stop-color="#9da3a5"/><stop offset=".48" stop-color="#d8dcda"/><stop offset=".72" stop-color="#737a7e"/><stop offset="1" stop-color="#c5c9c7"/>
+  <linearGradient id="platinum" x1="0" y1="0" x2="0.9" y2="1">
+    <stop stop-color="#f5f7f6"/><stop offset=".2" stop-color="#aeb6b8"/>
+    <stop offset=".43" stop-color="#e2e6e4"/><stop offset=".66" stop-color="#7e898d"/>
+    <stop offset=".84" stop-color="#d4d9d7"/><stop offset="1" stop-color="#f4f5f2"/>
   </linearGradient>
-  <linearGradient id="steelB" x1="1" y1="0" x2="0" y2="1">
-    <stop stop-color="#858c90"/><stop offset=".3" stop-color="#d9ddda"/><stop offset=".62" stop-color="#9da4a5"/><stop offset="1" stop-color="#eef0ed"/>
+  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+    <stop stop-color="#fff" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/>
   </linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-    <feGaussianBlur stdDeviation="16"/>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="13"/>
   </filter>
 </defs>
 <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
-<rect x="2" y="2" width="1020" height="1020" rx="222" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="4"/>
-<!-- Two independent bands, woven once: a quiet symbol of connection. -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M312 345 C365 258 493 236 594 289 C682 335 721 424 676 493 C631 562 510 573 423 627 C335 682 303 769 371 811"
-        stroke="#000" stroke-width="112" opacity=".7" filter="url(#shadow)"/>
-  <path d="M312 345 C365 258 493 236 594 289 C682 335 721 424 676 493 C631 562 510 573 423 627 C335 682 303 769 371 811"
-        stroke="url(#steelA)" stroke-width="72"/>
-  <path d="M712 345 C659 258 531 236 430 289 C342 335 303 424 348 493 C393 562 514 573 601 627 C689 682 721 769 653 811"
-        stroke="#050607" stroke-width="112" opacity=".95"/>
-  <path d="M712 345 C659 258 531 236 430 289 C342 335 303 424 348 493 C393 562 514 573 601 627 C689 682 721 769 653 811"
-        stroke="url(#steelB)" stroke-width="72"/>
-</g>
-<!-- Fine edge highlights give the woven form depth without ornament. -->
-<g fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".22" stroke-width="3">
-  <path d="M324 340 C380 270 491 251 582 297"/>
-  <path d="M700 340 C644 270 533 251 442 297"/>
-</g>
-<path d="M480 486 C496 476 528 476 544 486" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<rect x="2" y="2" width="1020" height="1020" rx="222" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="3"/>
+<!-- A restrained, continuous infinity ribbon: connection without ornament. -->
+<path d="M512 512
+ C421 414 350 350 267 390
+ C151 446 169 579 286 625
+ C378 661 448 572 512 512
+ C576 452 646 363 738 399
+ C855 445 873 578 757 627
+ C674 663 603 610 512 512"
+ fill="none" stroke="#000" stroke-opacity=".75" stroke-width="104" stroke-linecap="round" filter="url(#soft)"/>
+<path d="M512 512
+ C421 414 350 350 267 390
+ C151 446 169 579 286 625
+ C378 661 448 572 512 512
+ C576 452 646 363 738 399
+ C855 445 873 578 757 627
+ C674 663 603 610 512 512"
+ fill="none" stroke="#51595c" stroke-width="76" stroke-linecap="round"/>
+<path d="M512 512
+ C421 414 350 350 267 390
+ C151 446 169 579 286 625
+ C378 661 448 572 512 512
+ C576 452 646 363 738 399
+ C855 445 873 578 757 627
+ C674 663 603 610 512 512"
+ fill="none" stroke="url(#platinum)" stroke-width="62" stroke-linecap="round"/>
+<!-- Subtle machined highlight -->
+<path d="M224 447 C245 406 294 389 337 399 M687 398 C733 383 783 404 807 445"
+ fill="none" stroke="url(#edge)" stroke-width="3" stroke-linecap="round"/>
 </svg>
