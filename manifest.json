@@ -1,6 +1,6 @@
 {
-  "name": "NEXUS",
-  "short_name": "NEXUS",
+  "name": "CENTRAL",
+  "short_name": "CENTRAL",
   "description": "NEXUS — private wealth, daily plans, calendar and personal communication",
   "start_url": "/MyPlanner/",
   "display": "standalone",
