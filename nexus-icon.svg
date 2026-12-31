@@ -1,96 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-  <radialGradient id="night" cx="50%" cy="36%" r="78%">
-    <stop stop-color="#242321"/><stop offset=".52" stop-color="#11110f"/><stop offset="1" stop-color="#040404"/>
+  <radialGradient id="bg" cx="48%" cy="34%" r="82%">
+    <stop stop-color="#202225"/><stop offset=".58" stop-color="#101113"/><stop offset="1" stop-color="#070809"/>
   </radialGradient>
-  <linearGradient id="ribbonA" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fff3d5"/><stop offset=".16" stop-color="#b49a6b"/>
-    <stop offset=".36" stop-color="#e8d5af"/><stop offset=".57" stop-color="#685438"/>
-    <stop offset=".78" stop-color="#d4ba89"/><stop offset="1" stop-color="#f8ebce"/>
+  <linearGradient id="steelA" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#f0f1ef"/><stop offset=".22" stop-color="#9da3a5"/><stop offset=".48" stop-color="#d8dcda"/><stop offset=".72" stop-color="#737a7e"/><stop offset="1" stop-color="#c5c9c7"/>
   </linearGradient>
-  <linearGradient id="ribbonB" x1="1" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#f6e6c3"/><stop offset=".2" stop-color="#806944"/>
-    <stop offset=".46" stop-color="#e3c995"/><stop offset=".68" stop-color="#6b5738"/>
-    <stop offset=".88" stop-color="#c4a777"/><stop offset="1" stop-color="#fff1d1"/>
+  <linearGradient id="steelB" x1="1" y1="0" x2="0" y2="1">
+    <stop stop-color="#858c90"/><stop offset=".3" stop-color="#d9ddda"/><stop offset=".62" stop-color="#9da4a5"/><stop offset="1" stop-color="#eef0ed"/>
   </linearGradient>
-  <filter id="shade" x="-40%" y="-40%" width="180%" height="180%">
-    <feGaussianBlur stdDeviation="18"/>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="16"/>
   </filter>
 </defs>
-<rect width="1024" height="1024" rx="224" fill="url(#night)"/>
-<!-- quiet architectural rise: a restrained foundation, not a stock chart -->
-<path d="M210 760H814M270 700H754M330 640H694" fill="none" stroke="#c7ad7d" stroke-opacity=".12" stroke-width="2"/>
-<path d="M210 760 330 690 450 620 570 550 690 480 814 408" fill="none" stroke="#c7ad7d" stroke-opacity=".09" stroke-width="2"/>
-<!-- original knot mark: two broad, folded bands tied into one compact bond -->
-<!-- rear band forms the upper and lower turns -->
-<path d="M512 206
- C630 206 706 280 706 382
- C706 450 655 486 596 512
- C655 538 706 574 706 642
- C706 744 630 818 512 818
- C394 818 318 744 318 642
- C318 574 369 538 428 512
- C369 486 318 450 318 382
- C318 280 394 206 512 206Z"
- fill="none" stroke="#000" stroke-width="116" stroke-linejoin="round" filter="url(#shade)"/>
-<path d="M512 206
- C630 206 706 280 706 382
- C706 450 655 486 596 512
- C655 538 706 574 706 642
- C706 744 630 818 512 818
- C394 818 318 744 318 642
- C318 574 369 538 428 512
- C369 486 318 450 318 382
- C318 280 394 206 512 206Z"
- fill="none" stroke="#4a3923" stroke-width="104" stroke-linejoin="round"/>
-<path d="M512 206
- C630 206 706 280 706 382
- C706 450 655 486 596 512
- C655 538 706 574 706 642
- C706 744 630 818 512 818
- C394 818 318 744 318 642
- C318 574 369 538 428 512
- C369 486 318 450 318 382
- C318 280 394 206 512 206Z"
- fill="none" stroke="url(#ribbonA)" stroke-width="76" stroke-linejoin="round"/>
-<!-- front band: a horizontal weave, deliberately interrupted at the crossings -->
-<path d="M208 512
- C208 394 282 318 384 318
- C452 318 486 369 512 428
- C538 369 572 318 640 318
- C742 318 816 394 816 512
- C816 630 742 706 640 706
- C572 706 538 655 512 596
- C486 655 452 706 384 706
- C282 706 208 630 208 512Z"
- fill="none" stroke="#050505" stroke-width="116" stroke-linejoin="round"/>
-<path d="M208 512
- C208 394 282 318 384 318
- C452 318 486 369 512 428
- C538 369 572 318 640 318
- C742 318 816 394 816 512
- C816 630 742 706 640 706
- C572 706 538 655 512 596
- C486 655 452 706 384 706
- C282 706 208 630 208 512Z"
- fill="none" stroke="#4b3a25" stroke-width="104" stroke-linejoin="round"/>
-<path d="M208 512
- C208 394 282 318 384 318
- C452 318 486 369 512 428
- C538 369 572 318 640 318
- C742 318 816 394 816 512
- C816 630 742 706 640 706
- C572 706 538 655 512 596
- C486 655 452 706 384 706
- C282 706 208 630 208 512Z"
- fill="none" stroke="url(#ribbonB)" stroke-width="76" stroke-linejoin="round"/>
-<!-- weave shadows at the center make the over-under relationship legible -->
-<path d="M428 512Q512 430 596 512M428 512Q512 594 596 512"
- fill="none" stroke="#17130d" stroke-width="18" stroke-linecap="round" opacity=".88"/>
-<path d="M512 428Q594 512 512 596M512 428Q430 512 512 596"
- fill="none" stroke="#f2dfb9" stroke-opacity=".72" stroke-width="3" stroke-linecap="round"/>
-<!-- fine metal glints -->
-<path d="M512 206C630 206 706 280 706 382M208 512C208 394 282 318 384 318"
- fill="none" stroke="#fff5df" stroke-opacity=".68" stroke-width="3" stroke-linecap="round"/>
-<circle cx="512" cy="512" r="5" fill="#f2dfb9"/>
+<rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+<rect x="2" y="2" width="1020" height="1020" rx="222" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="4"/>
+<!-- Two independent bands, woven once: a quiet symbol of connection. -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M312 345 C365 258 493 236 594 289 C682 335 721 424 676 493 C631 562 510 573 423 627 C335 682 303 769 371 811"
+        stroke="#000" stroke-width="112" opacity=".7" filter="url(#shadow)"/>
+  <path d="M312 345 C365 258 493 236 594 289 C682 335 721 424 676 493 C631 562 510 573 423 627 C335 682 303 769 371 811"
+        stroke="url(#steelA)" stroke-width="72"/>
+  <path d="M712 345 C659 258 531 236 430 289 C342 335 303 424 348 493 C393 562 514 573 601 627 C689 682 721 769 653 811"
+        stroke="#050607" stroke-width="112" opacity=".95"/>
+  <path d="M712 345 C659 258 531 236 430 289 C342 335 303 424 348 493 C393 562 514 573 601 627 C689 682 721 769 653 811"
+        stroke="url(#steelB)" stroke-width="72"/>
+</g>
+<!-- Fine edge highlights give the woven form depth without ornament. -->
+<g fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".22" stroke-width="3">
+  <path d="M324 340 C380 270 491 251 582 297"/>
+  <path d="M700 340 C644 270 533 251 442 297"/>
+</g>
+<path d="M480 486 C496 476 528 476 544 486" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
 </svg>
