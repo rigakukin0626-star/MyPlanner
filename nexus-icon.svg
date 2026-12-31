@@ -1,1 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><radialGradient id="bg" cx="48%" cy="34%" r="82%"><stop stop-color="#20201e"/><stop offset=".58" stop-color="#10100f"/><stop offset="1" stop-color="#060606"/></radialGradient><linearGradient id="gold" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fff0cf"/><stop offset=".18" stop-color="#c9a873"/><stop offset=".38" stop-color="#f4dfb4"/><stop offset=".58" stop-color="#9b7948"/><stop offset=".78" stop-color="#dfc18d"/><stop offset="1" stop-color="#fff0d2"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="1024" height="1024" rx="224" fill="url(#bg)"/><rect x="2" y="2" width="1020" height="1020" rx="222" fill="none" stroke="#fff" stroke-opacity=".04" stroke-width="3"/><path id="loop" d="M512 512 C435 426 366 356 281 356 C180 356 112 424 112 512 C112 600 180 668 281 668 C366 668 435 598 512 512 C589 426 658 356 743 356 C844 356 912 424 912 512 C912 600 844 668 743 668 C658 668 589 598 512 512" fill="none" stroke="#000" stroke-opacity=".78" stroke-width="112" stroke-linecap="round" filter="url(#shadow)"/><use href="#loop" stroke="#6f5735" stroke-width="92"/><use href="#loop" stroke="url(#gold)" stroke-width="72"/><path d="M171 453 C196 405 244 382 292 384 M732 384 C780 382 828 405 853 453" fill="none" stroke="#fff0d2" stroke-opacity=".34" stroke-width="3" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+  <radialGradient id="bg" cx="48%" cy="34%" r="82%">
+    <stop stop-color="#211f1b"/><stop offset=".58" stop-color="#100f0d"/><stop offset="1" stop-color="#050505"/>
+  </radialGradient>
+  <linearGradient id="champagne" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff2d2"/>
+    <stop offset=".12" stop-color="#d8bd8b"/>
+    <stop offset=".27" stop-color="#f8e5bb"/>
+    <stop offset=".43" stop-color="#a9854f"/>
+    <stop offset=".58" stop-color="#e8d09e"/>
+    <stop offset=".76" stop-color="#b18e5b"/>
+    <stop offset=".9" stop-color="#f4dfb2"/>
+    <stop offset="1" stop-color="#fff0cf"/>
+  </linearGradient>
+  <linearGradient id="specular" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff4d9" stop-opacity="0"/>
+    <stop offset=".22" stop-color="#fff4d9" stop-opacity=".62"/>
+    <stop offset=".5" stop-color="#fffaf0" stop-opacity=".82"/>
+    <stop offset=".78" stop-color="#fff4d9" stop-opacity=".5"/>
+    <stop offset="1" stop-color="#fff4d9" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+    <feGaussianBlur stdDeviation="17"/>
+  </filter>
+  <path id="infinity" d="M512 512
+    C435 426 366 356 281 356
+    C180 356 112 424 112 512
+    C112 600 180 668 281 668
+    C366 668 435 598 512 512
+    C589 426 658 356 743 356
+    C844 356 912 424 912 512
+    C912 600 844 668 743 668
+    C658 668 589 598 512 512"/>
+</defs>
+<rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+<rect x="2" y="2" width="1020" height="1020" rx="222" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="3"/>
+<use href="#infinity" fill="none" stroke="#000" stroke-opacity=".85" stroke-width="112" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)"/>
+<use href="#infinity" fill="none" stroke="#725633" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#infinity" fill="none" stroke="url(#champagne)" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+<use href="#infinity" fill="none" stroke="url(#specular)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 449 C194 408 238 385 284 384 M740 384 C786 385 830 408 852 449"
+ fill="none" stroke="#fff1d1" stroke-opacity=".52" stroke-width="3" stroke-linecap="round"/>
+</svg>
