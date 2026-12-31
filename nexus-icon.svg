@@ -1,64 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 <defs>
-  <radialGradient id="field" cx="50%" cy="38%" r="78%">
-    <stop offset="0" stop-color="#242321"/>
-    <stop offset=".55" stop-color="#10100f"/>
-    <stop offset="1" stop-color="#050505"/>
+  <radialGradient id="bg" cx="48%" cy="36%" r="78%">
+    <stop stop-color="#242321"/><stop offset=".52" stop-color="#11110f"/><stop offset="1" stop-color="#040404"/>
   </radialGradient>
-  <linearGradient id="platinum" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f5ead1"/>
-    <stop offset=".18" stop-color="#bca477"/>
-    <stop offset=".38" stop-color="#66583f"/>
-    <stop offset=".58" stop-color="#e4d2ac"/>
-    <stop offset=".78" stop-color="#8e7955"/>
-    <stop offset="1" stop-color="#f1e3c5"/>
+  <linearGradient id="alloy" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#fff4dc"/><stop offset=".14" stop-color="#a88c5d"/><stop offset=".3" stop-color="#e8d2a6"/><stop offset=".48" stop-color="#625139"/><stop offset=".66" stop-color="#d7bd8c"/><stop offset=".84" stop-color="#806a46"/><stop offset="1" stop-color="#f5e7c8"/>
   </linearGradient>
-  <linearGradient id="shadowMetal" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#9e8967"/>
-    <stop offset=".48" stop-color="#40382b"/>
-    <stop offset="1" stop-color="#171512"/>
+  <linearGradient id="inner" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#f2dfb9"/><stop offset=".48" stop-color="#79613c"/><stop offset="1" stop-color="#342b1e"/>
   </linearGradient>
-  <linearGradient id="champagne" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#6f5a3a"/>
-    <stop offset=".5" stop-color="#e6d1a6"/>
-    <stop offset="1" stop-color="#8a7049"/>
-  </linearGradient>
-  <filter id="depth" x="-35%" y="-35%" width="170%" height="170%">
-    <feGaussianBlur stdDeviation="24"/>
+  <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%">
+    <feGaussianBlur stdDeviation="20"/>
   </filter>
 </defs>
-<rect width="1024" height="1024" rx="224" fill="url(#field)"/>
-<ellipse cx="512" cy="520" rx="300" ry="330" fill="#b49a6c" opacity=".08" filter="url(#depth)"/>
-<!-- A new architectural mark: three interlocked planes around a quiet central void. -->
-<path d="M512 178 770 326 770 654 512 802 254 654 254 326Z"
-      fill="none" stroke="#c5ad80" stroke-opacity=".13" stroke-width="2"/>
-<path d="M512 236 714 352 714 608 512 724 310 608 310 352Z"
-      fill="none" stroke="#d5c19a" stroke-opacity=".09" stroke-width="2"/>
-<!-- left rising plane -->
-<path d="M282 350 474 240 474 364 390 413 390 611 282 673Z"
-      fill="url(#shadowMetal)" stroke="#d9c39a" stroke-opacity=".7" stroke-width="2"/>
-<path d="M282 350 390 413 390 611 282 673Z" fill="#28231a"/>
-<path d="M282 350 474 240 582 302 390 413Z" fill="url(#platinum)"/>
-<path d="M390 413 582 302 582 426 498 475 498 673 390 611Z"
-      fill="url(#champagne)" stroke="#e6d3ad" stroke-opacity=".52" stroke-width="2"/>
-<path d="M498 475 582 426 582 624 498 673Z" fill="#292319"/>
-<!-- right descending plane -->
-<path d="M742 350 550 240 550 364 634 413 634 611 742 673Z"
-      fill="url(#shadowMetal)" stroke="#d9c39a" stroke-opacity=".65" stroke-width="2"/>
-<path d="M742 350 634 413 634 611 742 673Z" fill="#211d17"/>
-<path d="M742 350 550 240 442 302 634 413Z" fill="url(#platinum)"/>
-<path d="M634 413 442 302 442 426 526 475 526 673 634 611Z"
-      fill="url(#champagne)" stroke="#e6d3ad" stroke-opacity=".5" stroke-width="2"/>
-<path d="M526 475 442 426 442 624 526 673Z" fill="#171512"/>
-<!-- central keystone, deliberately offset to create a distinct silhouette -->
-<path d="M512 344 602 396 602 628 512 680 422 628 422 396Z"
-      fill="#0b0b0a" stroke="#c7ad7d" stroke-opacity=".8" stroke-width="3"/>
-<path d="M512 378 570 412 570 594 512 628 454 594 454 412Z"
-      fill="none" stroke="#e6d3ad" stroke-opacity=".7" stroke-width="3"/>
-<path d="M512 378 570 412 512 446 454 412Z" fill="#b79b69" opacity=".8"/>
-<path d="M454 594 512 560 570 594 512 628Z" fill="#76603d" opacity=".65"/>
-<!-- precise edge glints -->
-<path d="M282 350 474 240M742 350 550 240M390 413 390 611M634 413 634 611"
-      fill="none" stroke="#fff4dc" stroke-opacity=".62" stroke-width="3"/>
-<path d="M512 178V222M512 802V846" stroke="#cbb487" stroke-opacity=".32" stroke-width="2"/>
+<rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+<circle cx="512" cy="512" r="350" fill="none" stroke="#bba071" stroke-opacity=".12" stroke-width="2"/>
+<circle cx="512" cy="512" r="316" fill="none" stroke="#bba071" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="2 15"/>
+<!-- Two separate links, physically interlocked: the NEXUS connection. -->
+<!-- rear link: diagonal from upper-left to lower-right -->
+<g transform="rotate(-38 512 512)">
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#000" stroke-width="118" filter="url(#shadow)"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#4a3924" stroke-width="108"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="url(#alloy)" stroke-width="82"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#fff5df" stroke-opacity=".62" stroke-width="3"/>
+</g>
+<!-- foreground link: opposite diagonal, with a deliberate over-under break at the crossing -->
+<g transform="rotate(38 512 512)">
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#000" stroke-width="122" filter="url(#shadow)"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#57442b" stroke-width="112"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="url(#alloy)" stroke-width="84"/>
+  <rect x="330" y="240" width="364" height="544" rx="178" fill="none" stroke="#fff5df" stroke-opacity=".66" stroke-width="3"/>
+</g>
+<!-- dark cutouts sharpen the weave and make the two links read as separate pieces -->
+<path d="M422 392Q512 322 602 392" fill="none" stroke="#090908" stroke-width="17" stroke-linecap="round"/>
+<path d="M422 632Q512 702 602 632" fill="none" stroke="#090908" stroke-width="17" stroke-linecap="round"/>
+<path d="M512 142V182M512 842V882M142 512H182M842 512H882" stroke="#c8ad7c" stroke-opacity=".36" stroke-width="2"/>
 </svg>
