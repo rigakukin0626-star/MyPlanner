@@ -1846,3 +1846,6 @@ dialog.fin-dialog .fin-dialog-fields button.sv-trade-action::before,
 dialog.fin-dialog .fin-dialog-fields button.sv-trade-action::after{
  content:none!important;display:none!important;
 }
+
+/* Keep the cash-flow expense tooltip aligned with its green series. */
+#financeRoot .fin-cashflow-expense-value{fill:#35b779!important}
