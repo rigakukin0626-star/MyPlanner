@@ -1682,7 +1682,9 @@ function bind(){
    const incomeValue=group.querySelector('.fin-cashflow-income-value');
    const expenseValue=group.querySelector('.fin-cashflow-expense-value');
    const dateLabel=group.querySelector('.fin-cashflow-date');
-   dateLabel.textContent=String(selected.date||'').slice(0,7).replace('-','/');
+   const rawDate=String(selected.date||'');
+   const dateParts=rawDate.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+   dateLabel.textContent=dateParts?`${dateParts[1]}年${Number(dateParts[2])}月${Number(dateParts[3])}日`:rawDate;
    dateLabel.setAttribute('x',String(labelX));dateLabel.setAttribute('y','15');dateLabel.setAttribute('fill','#ffffff');dateLabel.setAttribute('font-size','13');dateLabel.setAttribute('font-weight','600');
    incomeValue.textContent='收入  ¥'+Math.round(selected.income).toLocaleString('ja-JP');
    expenseValue.textContent='支出  ¥'+Math.round(selected.expense).toLocaleString('ja-JP');
@@ -1694,7 +1696,8 @@ function bind(){
    const value=group.querySelector('.fin-daily-tooltip-value');
    const dateLabel=group.querySelector('.fin-daily-tooltip-date');
    const rawDate=String(selected.date||'');
-   dateLabel.textContent=svg.dataset.finPeriod==='month'?rawDate.slice(0,7).replace('-','/'):rawDate.replace(/-/g,'/');
+   const dateParts=rawDate.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+    dateLabel.textContent=dateParts?`${dateParts[1]}年${Number(dateParts[2])}月${Number(dateParts[3])}日`:rawDate;
    dateLabel.setAttribute('x',String(labelX));dateLabel.setAttribute('y','15');dateLabel.setAttribute('fill','#ffffff');dateLabel.setAttribute('font-size','13');dateLabel.setAttribute('font-weight','600');
    value.textContent='¥'+Math.round(selected.value).toLocaleString('ja-JP');
    // Date sits directly above the selected amount on all three charts.
