@@ -1,6 +1,6 @@
-const CACHE_NAME = "sovereign-v474-local-first-cache-alignment";
+const CACHE_NAME = "sovereign-v475-verified-finance-first-render";
 const SDK_URL="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-const FILES = ["./","./index.html","./sovereign-core.css?v=100","./script.js?v=283","./finance-v196.js?v=257","./journal-v256.js?v=271","./manifest.json?v=278","./nexus-icon.svg?v=11","./nexus-touch.png?v=4"];
+const FILES = ["./","./index.html","./sovereign-core.css?v=100","./script.js?v=283","./finance-v196.js?v=258","./journal-v256.js?v=271","./manifest.json?v=278","./nexus-icon.svg?v=11","./nexus-touch.png?v=4"];
 async function cacheResource(cache,url){
  let last;
  for(let attempt=0;attempt<3;attempt++){
@@ -12,7 +12,7 @@ async function cacheResource(cache,url){
 self.addEventListener("install", event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_NAME);
-    const essential=["./","./index.html","./sovereign-core.css?v=100","./script.js?v=283","./finance-v196.js?v=257","./journal-v256.js?v=271"];
+    const essential=["./","./index.html","./sovereign-core.css?v=100","./script.js?v=283","./finance-v196.js?v=258","./journal-v256.js?v=271"];
     for(const url of essential) await cacheResource(cache,url);
     const optional=FILES.filter(url=>!essential.includes(url));
     for(let i=0;i<optional.length;i+=8){
