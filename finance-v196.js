@@ -1567,11 +1567,16 @@ async function login(){
  try{
   const {data}=await api.auth.getSession();const next=data.session?.user?.id||'guest';
   if(next!==owner){financeBootLoading=true;++financeSyncEpoch;clearTimeout(pushTimer);if(modal?.open)modal.close();owner=next;liveQuotes.clear();liveAttempt=0;read();cloud='local';remote=null}
-  if(owner!=='guest')await fetchCloud();
-  // Resolve live market quotes before the first visible render. Otherwise the
-  // saved/manual holding prices flash briefly before the current quote arrives.
-  if(owner!=='guest')await refreshQuotes();
+  // Render the validated local snapshot as soon as the signed-in owner is known.
+  // Cloud reconciliation and market quotes run after the first useful render.
   captureFinanceDay(true);
+  financeBootReady=true;financeBootLoading=false;render();
+  if(owner!=='guest'){
+   await fetchCloud();
+   captureFinanceDay(true);
+   render();
+   void refreshQuotes();
+  }
  }catch(e){cloud='failed';console.warn('Initial finance hydration failed:',e)}
  finally{financeBootReady=true;financeBootLoading=false;render()}
 }
